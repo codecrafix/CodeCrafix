@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dil Se — Admin Dashboard v2</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f5f7;color:#1c1c22}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:#6d28d9;color:#fff}
+  .btn-green{background:#15803d;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}
+  .btn-amber{background:#b45309;color:#fff}
+  .btn-ghost{background:#fff;color:#222;border:1px solid #d6d6de}
+  .btn-small{padding:6px 10px;font-size:12.5px;border-radius:8px}
+  a.btn{display:inline-block;text-decoration:none}
+  .hidden{display:none!important}
+  .small{font-size:12px;color:#777783}
+  .error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:14px;white-space:pre-wrap;word-break:break-word}
+  .notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+  .empty,.loading{color:#777783;font-size:13.5px;padding:18px;text-align:center;border:1px dashed #d9d9e0;border-radius:12px;background:#fff}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;text-transform:capitalize;white-space:nowrap}
+  .badge-pending{background:#fef3c7;color:#92400e}
+  .badge-approved,.badge-paid,.badge-ended{background:#dcfce7;color:#166534}
+  .badge-rejected,.badge-aborted{background:#fee2e2;color:#991b1b}
+  .badge-active{background:#dbeafe;color:#1e40af}
+  .badge-other{background:#e5e7eb;color:#374151}
+  .badge-creator{background:#ede9fe;color:#5b21b6}
+  .badge-banned{background:#111827;color:#fff}
+  .badge-online{background:#dcfce7;color:#166534}
+  .badge-plan{background:#ffedd5;color:#9a3412}
+  /* Layout */
+  #appLayout{display:flex;min-height:100vh}
+  #sidebar{width:230px;flex:0 0 230px;background:#12121a;color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  #sidebar h1{margin:0 0 2px;font-size:19px}
+  #sidebar .sub{color:#b9b9c7;font-size:12px;margin-bottom:16px}
+  .navbtn{display:block;width:100%;text-align:left;background:transparent;border:0;color:#d6d6e2;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:4px}
+  .navbtn:hover{background:#23232f}
+  .navbtn.active{background:#6d28d9;color:#fff}
+  #content{flex:1;min-width:0}
+  #topbar{background:#fff;border-bottom:1px solid #e4e4ea;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  main{max-width:1180px;margin:0 auto;padding:22px 16px 48px}
+  .card{background:#fff;border:1px solid #e4e4ea;border-radius:16px;padding:18px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card h3{margin:16px 0 8px;font-size:15px}
+  .card .hint{color:#6b6b78;font-size:12.5px;margin:0 0 14px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .row-card{border:1px solid #e7e7ee;border-radius:12px;padding:14px;margin-bottom:10px;background:#fcfcfd}
+  .row-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .name{font-weight:800;font-size:15px}
+  .meta{color:#55555f;font-size:13px;line-height:1.55;word-break:break-word}
+  .meta code{background:#f0f0f4;padding:1px 6px;border-radius:6px;font-size:12px;word-break:break-all}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  /* Stat cards */
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .stat{background:#fff;border:1px solid #e4e4ea;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .stat .num{font-size:26px;font-weight:800;margin:4px 0 2px}
+  .stat .lbl{color:#6b6b78;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .stat .sub2{color:#777783;font-size:12px}
+  /* Tables */
+  .tblwrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:9px 10px;border-bottom:1px solid #eeeef3;text-align:left;vertical-align:middle}
+  th{color:#6b6b78;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  tr.clickable{cursor:pointer}
+  tr.clickable:hover{background:#f6f3ff}
+  .thumb{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#e5e7eb;vertical-align:middle}
+  .bigphoto{width:110px;height:110px;border-radius:16px;object-fit:cover;background:#e5e7eb}
+  .avatar-fallback{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#ede9fe;color:#5b21b6;font-weight:800;vertical-align:middle}
+  /* Filters / search */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+  .chip{border:1px solid #d6d6de;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .chip.active{background:#6d28d9;color:#fff;border-color:#6d28d9}
+  input[type=text],input[type=number],input[type=search],select{padding:9px 12px;border:1px solid #d6d6de;border-radius:10px;font-size:14px;background:#fff}
+  input[type=search]{min-width:240px;flex:1;max-width:420px}
+  .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;font-size:13.5px}
+  .kv div b{display:block;color:#6b6b78;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+  #loginWrap{max-width:560px;margin:40px auto;padding:0 16px}
+  #loginBox{text-align:center;padding:36px 18px}
+  #loginBox p{color:#55555f}
+  @media (max-width:760px){
+    #appLayout{flex-direction:column}
+    #sidebar{width:100%;flex:none;height:auto;position:static}
+    .navbtn{display:inline-block;width:auto;margin-right:4px}
+    input[type=search]{min-width:160px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginWrap">
+  <section id="loginBox" class="card">
+    <h2>Dil Se — Admin Dashboard</h2>
+    <p>Google account se sign in karo. Sirf <strong>codecrafix.official@gmail.com</strong> ko access milega.</p>
+    <button id="signInBtn" class="btn btn-primary" type="button">Sign in with Google</button>
+    <div id="loginError" class="error hidden" style="margin-top:16px;text-align:left"></div>
+  </section>
+  <section id="deniedBox" class="card hidden">
+    <h2 style="color:#991b1b">Access Denied</h2>
+    <p id="deniedText" class="meta">This account is not authorised for the Dil Se admin dashboard.</p>
+    <p class="meta">Aap sign out kar diye gaye hain. Sahi admin account se dobara sign in karo.</p>
+  </section>
+</div>
+
+<!-- App -->
+<div id="appLayout" class="hidden">
+  <aside id="sidebar">
+    <h1>Dil Se — Admin</h1>
+    <div class="sub">Complete Dashboard v2</div>
+    <button class="navbtn active" data-nav="overview" type="button">1. Overview</button>
+    <button class="navbtn" data-nav="users" type="button">2. Users</button>
+    <button class="navbtn" data-nav="partners" type="button">3. Partner Applications</button>
+    <button class="navbtn" data-nav="withdraws" type="button">4. Withdraw Requests</button>
+    <button class="navbtn" data-nav="plans" type="button">5. Plans</button>
+    <button class="navbtn" data-nav="reports" type="button">6. Reports</button>
+    <button class="navbtn" data-nav="agora" type="button">7. Agora Usage</button>
+    <button class="navbtn" data-nav="settings" type="button">8. Settings</button>
+  </aside>
+
+  <div id="content">
+    <div id="topbar">
+      <strong id="topTitle">Overview</strong>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="userInfo" class="small"></span>
+        <button id="signOutBtn" class="btn btn-ghost btn-small" type="button">Logout</button>
+      </div>
+    </div>
+
+    <main>
+      <div id="globalError" class="error hidden"></div>
+
+      <!-- ============ 1. OVERVIEW ============ -->
+      <section data-section="overview">
+        <div class="stats">
+          <div class="stat"><div class="lbl">Total Users</div><div class="num" id="ovUsers">…</div><div class="sub2">users collection (count)</div></div>
+          <div class="stat"><div class="lbl">Online Now</div><div class="num" id="ovOnline">…</div><div class="sub2">presence — pichhle 5 min me active</div></div>
+          <div class="stat"><div class="lbl">Total Creators</div><div class="num" id="ovCreators">…</div><div class="sub2">partnerInterest approved (count)</div></div>
+          <div class="stat"><div class="lbl">Pending Partner Applications</div><div class="num" id="ovPendPartners">…</div><div class="sub2">partnerInterest pending (count)</div></div>
+          <div class="stat"><div class="lbl">Pending Withdraws</div><div class="num" id="ovPendWithdraws">…</div><div class="sub2" id="ovPendWithdrawAmt">₹ pending: …</div></div>
+          <div class="stat"><div class="lbl">Total Video Calls</div><div class="num" id="ovCalls">…</div><div class="sub2" id="ovCallMins">Total minutes: …</div></div>
+          <div class="stat"><div class="lbl">Total Coins (circulation)</div><div class="num" id="ovCoins">…</div><div class="sub2" id="ovCoinsNote">users ke coinBalance ka yog</div></div>
+          <div class="stat"><div class="lbl">Pending Reports</div><div class="num" id="ovReports">…</div><div class="sub2">status resolved nahi / status hi nahi</div></div>
+        </div>
+        <div id="ovError" class="error hidden" style="margin-top:14px"></div>
+        <p class="small" style="margin-top:12px">Call minutes app ke <code>calls</code> data ka <strong>andaz (estimate)</strong> hai — jahan <code>durationSec</code> hai wahi, warna <code>endedAt − startedAt</code>. Asal billing Agora Console me dikhta hai.</p>
+      </section>
+
+      <!-- ============ 2. USERS ============ -->
+      <section data-section="users" class="hidden">
+        <div id="usersListView">
+          <div class="card">
+            <div class="toolbar"><div><h2>Users</h2><p class="hint">Collection: <code>users</code> · Row par click = user detail · Max <span id="usersCapNote">500</span> users load hote hain</p></div>
+            <button class="btn btn-ghost btn-small" type="button" id="usersRefresh">Refresh</button></div>
+            <input type="search" id="usersSearch" placeholder="Search — name, email ya city…">
+            <div class="filters" id="usersFilters">
+              <button class="chip active" data-ufilter="all" type="button">All</button>
+              <button class="chip" data-ufilter="creators" type="button">Creators</button>
+              <button class="chip" data-ufilter="paid" type="button">Paid plan</button>
+              <button class="chip" data-ufilter="free" type="button">Free</button>
+              <button class="chip" data-ufilter="banned" type="button">Banned</button>
+              <button class="chip" data-ufilter="online" type="button">Online</button>
+            </div>
+            <div id="usersError" class="error hidden"></div>
+            <div id="usersLoading" class="loading">Loading users…</div>
+            <div id="usersEmpty" class="empty hidden">Koi user nahi mila.</div>
+            <div class="tblwrap"><table id="usersTable" class="hidden">
+              <thead><tr><th>Photo</th><th>Name</th><th>Email</th><th>Gender</th><th>Age</th><th>City</th><th>Plan</th><th>Coins</th><th>Joined</th><th>Last active</th><th>Badges</th></tr></thead>
+              <tbody id="usersTbody"></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div id="userDetailView" class="hidden">
+          <button class="btn btn-ghost" type="button" id="userBackBtn">← Back to Users</button>
+          <div id="userDetailError" class="error hidden" style="margin-top:14px"></div>
+          <div id="userDetailLoading" class="loading" style="margin-top:14px">Loading user detail…</div>
+          <div id="userDetailBody" class="hidden" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <!-- ============ 3. PARTNER APPLICATIONS ============ -->
+      <section data-section="partners" class="hidden">
+        <div class="card">
+          <div class="toolbar"><div><h2>Partner Applications</h2><p class="hint">Collection: <code>partnerInterest</code> · Pending pehle · Approve/Reject se app me status badalta hai</p></div>
+          <button class="btn btn-ghost btn-small" type="button" id="partnersRefresh">Refresh</button></div>
+          <div class="filters" id="partnersFilters">
+            <button class="chip active" data-pfilter="pending" type="button">Pending</button>
+            <button class="chip" data-pfilter="approved" type="button">Approved</button>
+            <button class="chip" data-pfilter="rejected" type="button">Rejected</button>
+            <button class="chip" data-pfilter="all" type="button">All</button>
+          </div>
+          <div id="partnersError" class="error hidden"></div>
+          <div id="partnersLoading" class="loading">Loading partner applications…</div>
+          <div id="partnersEmpty" class="empty hidden">Is filter me koi application nahi hai.</div>
+          <div id="partnersList"></div>
+        </div>
+      </section>
+
+      <!-- ============ 4. WITHDRAW REQUESTS ============ -->
+      <section data-section="withdraws" class="hidden">
+        <div class="card">
+          <div class="toolbar"><div><h2>Withdraw Requests</h2><p class="hint">Collection: <code>withdrawRequests</code> · Amount ₹ (rupees) me hai · Pending pehle · Payment ke baad Paid mark karo</p></div>
+          <button class="btn btn-ghost btn-small" type="button" id="withdrawsRefresh">Refresh</button></div>
+          <div id="withdrawsError" class="error hidden"></div>
+          <div id="withdrawsLoading" class="loading">Loading withdraw requests…</div>
+          <div id="withdrawsEmpty" class="empty hidden">Abhi koi withdraw request nahi hai.</div>
+          <div id="withdrawsList"></div>
+        </div>
+      </section>
+
+      <!-- ============ 5. PLANS ============ -->
+      <section data-section="plans" class="hidden">
+        <div class="card">
+          <h2>Plans</h2>
+          <p class="hint">Effective values: pehle <code>config/plans</code> doc dekha jata hai — wahan jo field hai wahi jeet-ta hai, baaki app ke code defaults (<code>lib/plan_logic.dart</code>) se aate hain. Har row par source label hai. <strong>Note:</strong> abhi app runtime par <code>config/plans</code> NAHI padhta — app ke andar keemat/coins code defaults se hi chalte hain; ye override tab kaam karega jab app ka naya version ise padhna shuru kare. Yahan save karna admin record ke liye hai.</p>
+          <div class="notice">Play Console par in plans ki keemat alag se wahi rakhni hogi jo yahan hai — wahan badlaav automatic nahi hota.</div>
+          <div id="plansError" class="error hidden"></div>
+          <div id="plansLoading" class="loading">Loading plans…</div>
+          <div id="plansBody" class="hidden">
+            <div class="tblwrap"><table>
+              <thead><tr><th>Plan</th><th>Price ₹</th><th>Coins (total)</th><th>Call rate / min (coins)</th><th>Profile unlocks</th><th>Chat unlocks</th><th>Validity (days)</th><th>Source</th></tr></thead>
+              <tbody id="plansTbody"></tbody>
+            </table></div>
+            <p class="small">Validity khaali = kabhi expire nahi (Starter). Super VIP par sab unlocked hota hai — unlock counts wahan lagu nahi.</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="plansSave">Save (config/plans)</button>
+              <button class="btn btn-red" type="button" id="plansReset">Reset — override hatao</button>
+              <span id="plansMsg" class="small"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. REPORTS ============ -->
+      <section data-section="reports" class="hidden">
+        <div class="card">
+          <div class="toolbar"><div><h2>Reports</h2><p class="hint">Collection: <code>reports</code> · App in-call report se banata hai (reason: 'in-call report') · Pending pehle</p></div>
+          <button class="btn btn-ghost btn-small" type="button" id="reportsRefresh">Refresh</button></div>
+          <div id="reportsError" class="error hidden"></div>
+          <div id="reportsLoading" class="loading">Loading reports…</div>
+          <div id="reportsEmpty" class="empty hidden">Abhi koi report nahi hai.</div>
+          <div id="reportsList"></div>
+        </div>
+      </section>
+
+      <!-- ============ 7. AGORA USAGE ============ -->
+      <section data-section="agora" class="hidden">
+        <div class="card">
+          <h2>Agora Usage (app data se andaz)</h2>
+          <p class="hint">Ye hisaab Firestore <code>calls</code> collection se hai — duration jahan <code>durationSec</code> hai wahi, warna <code>endedAt − startedAt</code>. Ye <strong>estimate</strong> hai, asal usage Agora Console me dikhta hai.</p>
+          <div id="agoraError" class="error hidden"></div>
+          <div id="agoraLoading" class="loading">Loading calls data…</div>
+          <div id="agoraBody" class="hidden">
+            <div class="stats">
+              <div class="stat"><div class="lbl">Total Calls</div><div class="num" id="agTotal">…</div></div>
+              <div class="stat"><div class="lbl">Completed (ended)</div><div class="num" id="agEnded">…</div></div>
+              <div class="stat"><div class="lbl">Aborted</div><div class="num" id="agAborted">…</div></div>
+              <div class="stat"><div class="lbl">Total Minutes</div><div class="num" id="agMins">…</div></div>
+              <div class="stat"><div class="lbl">Minutes — Aaj</div><div class="num" id="agToday">…</div></div>
+              <div class="stat"><div class="lbl">Minutes — Is Hafte</div><div class="num" id="agWeek">…</div></div>
+              <div class="stat"><div class="lbl">Minutes — Is Mahine</div><div class="num" id="agMonth">…</div></div>
+            </div>
+            <h3>Top 10 Users (minutes ke hisaab se)</h3>
+            <div id="agoraTopEmpty" class="empty hidden">Abhi koi completed call data nahi hai.</div>
+            <div class="tblwrap"><table id="agoraTopTable" class="hidden"><thead><tr><th>#</th><th>User</th><th>UID</th><th>Minutes</th><th>Calls</th></tr></thead><tbody id="agoraTopTbody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Quota</h2>
+          <p class="meta">Free plan: 10,000 standard minutes/month (HD par ~4x count hota hai) — ye app ke data ka andaz hai, asal billing Agora Console me dikhta hai</p>
+          <div class="actions"><a class="btn btn-primary" href="https://console.agora.io" target="_blank" rel="noopener">Agora Console kholo</a></div>
+        </div>
+      </section>
+
+      <!-- ============ 8. SETTINGS ============ -->
+      <section data-section="settings" class="hidden">
+        <div class="card">
+          <h2>Force Update Setting</h2>
+          <p class="hint">Firestore <code>config/app</code> doc ka <code>forceUpdateBelow</code> (versionCode). Is se neeche wale installs ko app blocking update dikhayega. 0 = force update band.</p>
+          <div id="settingsError" class="error hidden"></div>
+          <div id="settingsLoading" class="loading">Loading config/app…</div>
+          <div id="settingsBody" class="hidden">
+            <div class="kv"><div><b>Current forceUpdateBelow</b><span id="forceCurrent">—</span></div></div>
+            <div class="actions" style="margin-top:14px">
+              <input type="number" id="forceInput" min="0" step="1" placeholder="e.g. 3024" style="width:160px">
+              <button class="btn btn-primary" type="button" id="forceSave">Save</button>
+              <span id="forceMsg" class="small"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Quick Links</h2>
+          <div class="actions">
+            <a class="btn btn-ghost" href="https://console.firebase.google.com/project/dilse-c7e77" target="_blank" rel="noopener">Firebase Console</a>
+            <a class="btn btn-ghost" href="https://supabase.com/dashboard/project/luccpfzrxhsezzmnbzsg" target="_blank" rel="noopener">Supabase</a>
+            <a class="btn btn-ghost" href="https://console.agora.io" target="_blank" rel="noopener">Agora Console</a>
+            <a class="btn btn-ghost" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a>
+            <a class="btn btn-ghost" href="https://github.com/codecrafix/dilse-app" target="_blank" rel="noopener">GitHub Repo</a>
+          </div>
+        </div>
+        <div class="card">
+          <h2>App Info</h2>
+          <div class="kv">
+            <div><b>App Name</b>Dil Se</div>
+            <div><b>Package</b>com.dilse.app</div>
+            <div><b>Version</b>1.1.0+3023</div>
+          </div>
+        </div>
+      </section>
+
+      <p class="small">Note: Verification videos / PAN images / QR images private Supabase bucket <code>partner-verifications</code> me hain — buttons Supabase Dashboard kholte hain, wahan object path se file dhoondh kar dekho.</p>
+    </main>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, getDoc, getDocs, updateDoc, setDoc, deleteDoc, query, where, limit, getCountFromServer, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+// Firebase web config — v1 se verbatim (public web config).
+const firebaseConfig = {
+  apiKey: "AIzaSyAFMeY0AincvqMDp5s5-PULHtfG6ZgovKY",
+  authDomain: "dilse-c7e77.firebaseapp.com",
+  projectId: "dilse-c7e77",
+  storageBucket: "dilse-c7e77.firebasestorage.app",
+  messagingSenderId: "771664190939",
+  appId: "1:771664190939:web:7faa439927996c9b1b5bfe"
+};
+
+const ADMIN_EMAIL = "codecrafix.official@gmail.com";
+const SUPABASE_BUCKET_URL = "https://supabase.com/dashboard/project/luccpfzrxhsezzmnbzsg/storage/buckets/partner-verifications";
+const PARTNER_APPROVED = "approved", PARTNER_REJECTED = "rejected";
+const WITHDRAW_PAID = "paid", WITHDRAW_REJECTED = "rejected";
+const USERS_LIMIT = 500, CALLS_LIMIT = 1000, REPORTS_LIMIT = 300;
+
+// Plan defaults — lib/plan_logic.dart se verbatim (PlanDef values).
+// coins = totalCoins, callRatePerMin = ratePerMinute, validityDays null = no expiry.
+const PLAN_DEFAULTS = {
+  plan1: { name:"Starter",   price:49,   coins:3000,  callRatePerMin:1000, profileUnlocks:0, chatUnlocks:0, validityDays:null },
+  plan2: { name:"Premium",   price:199,  coins:8000,  callRatePerMin:1200, profileUnlocks:3, chatUnlocks:3, validityDays:2 },
+  plan3: { name:"VIP",       price:599,  coins:15000, callRatePerMin:1300, profileUnlocks:6, chatUnlocks:6, validityDays:4 },
+  plan4: { name:"Super VIP", price:1499, coins:30000, callRatePerMin:1500, profileUnlocks:0, chatUnlocks:0, validityDays:7 }
+};
+const PLAN_IDS = ["plan1","plan2","plan3","plan4"];
+const PLAN_FIELDS = ["price","coins","callRatePerMin","profileUnlocks","chatUnlocks","validityDays"];
+
+const $ = (id) => document.getElementById(id);
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toDate(v){
+  if(v == null) return null;
+  try{
+    if(typeof v.toDate === "function") return v.toDate();
+    if(typeof v.seconds === "number") return new Date(v.seconds*1000);
+    if(typeof v === "number" && v > 0) return new Date(v);
+    if(v instanceof Date) return v;
+    const d = new Date(v); return isNaN(d) ? null : d;
+  }catch(e){ return null; }
+}
+function fmtDate(v){ const d = toDate(v); return d ? d.toLocaleString("en-IN") : ""; }
+function fmtNum(n){ return Number(n||0).toLocaleString("en-IN"); }
+function badgeClass(status){
+  const s = String(status||"pending").toLowerCase();
+  if(s==="pending") return "badge-pending";
+  if(s==="approved"||s==="paid"||s==="ended") return "badge-approved";
+  if(s==="rejected"||s==="aborted") return "badge-rejected";
+  if(s==="active") return "badge-active";
+  return "badge-other";
+}
+function statusRank(status){ return String(status||"pending").toLowerCase()==="pending" ? 0 : 1; }
+function showError(el, err){
+  if(!el) return;
+  el.textContent = "Firestore error: " + (err && err.message ? err.message : String(err)) +
+    "\nAgar 'Missing or insufficient permissions' hai to Firestore rules me admin access add hona baki hai — page theek hai, rules block kar rahe hain. Baaki sections chalte rahenge.";
+  el.classList.remove("hidden");
+}
+function hideError(el){ if(el) el.classList.add("hidden"); }
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); const old=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=old,1400); }
+  catch(e){ prompt("Copy karo:", text); }
+}
+function photoImg(photoData, photoUrl, cls){
+  if(photoData) return `<img class="${cls}" src="data:image/jpeg;base64,${esc(photoData)}" alt="">`;
+  if(photoUrl) return `<img class="${cls}" src="${esc(photoUrl)}" alt="">`;
+  return `<span class="avatar-fallback">?</span>`;
+}
+// Call duration (seconds) — sirf asal fields se: durationSec, warna endedAt-startedAt. Na mile to null.
+function callDurationSec(d){
+  if(typeof d.durationSec === "number" && d.durationSec >= 0) return d.durationSec;
+  const s = toDate(d.startedAt), e = toDate(d.endedAt);
+  if(s && e && e >= s) return Math.round((e - s)/1000);
+  return null;
+}
+function planName(planId){ return planId && PLAN_DEFAULTS[planId] ? PLAN_DEFAULTS[planId].name : (planId || "Free"); }
+
+let app, auth, db;
+try{
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+}catch(e){
+  $("loginError").textContent = "Firebase init error: " + e.message;
+  $("loginError").classList.remove("hidden");
+}
+
+// ---------- shared state ----------
+let usersCache = new Map();       // uid -> data
+let presenceCache = new Map();    // uid -> data
+let partnerCache = new Map();     // uid -> data
+let callsCache = [];              // [{id, data}]
+let unsubs = [];
+function stopListeners(){ unsubs.forEach(u=>{ try{u()}catch(e){} }); unsubs = []; }
+function isOnline(uid){
+  const p = presenceCache.get(uid);
+  if(!p || typeof p.lastActiveAt !== "number") return false;
+  return Date.now() - p.lastActiveAt < 5*60*1000;
+}
+function userName(uid){ const u = usersCache.get(uid); return (u && u.name) || ""; }
+
+// ---------- navigation ----------
+const SECTION_TITLES = { overview:"Overview", users:"Users", partners:"Partner Applications", withdraws:"Withdraw Requests", plans:"Plans", reports:"Reports", agora:"Agora Usage", settings:"Settings" };
+let plansLoaded = false, settingsLoaded = false;
+function showSection(name){
+  document.querySelectorAll("[data-section]").forEach(s=> s.classList.toggle("hidden", s.getAttribute("data-section") !== name));
+  document.querySelectorAll(".navbtn").forEach(b=> b.classList.toggle("active", b.getAttribute("data-nav") === name));
+  $("topTitle").textContent = SECTION_TITLES[name] || name;
+  $("userDetailView").classList.add("hidden"); $("usersListView").classList.remove("hidden");
+  if(name === "plans" && !plansLoaded) loadPlans();
+  if(name === "settings" && !settingsLoaded) loadSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".navbtn").forEach(b=> b.addEventListener("click", ()=> showSection(b.getAttribute("data-nav"))));
+
+// ---------- OVERVIEW ----------
+async function loadOverviewCounts(){
+  const errs = [];
+  const safe = async (label, fn) => { try{ return await fn(); }catch(e){ errs.push(label + ": " + (e.message||e)); return null; } };
+  const cutoff = Date.now() - 5*60*1000;
+  const [totalUsers, online, creators, pendPartners] = await Promise.all([
+    safe("users count", async ()=> (await getCountFromServer(collection(db,"users"))).data().count),
+    safe("presence count", async ()=> (await getCountFromServer(query(collection(db,"presence"), where("lastActiveAt",">",cutoff)))).data().count),
+    safe("creators count", async ()=> (await getCountFromServer(query(collection(db,"partnerInterest"), where("status","==","approved")))).data().count),
+    safe("pending partners count", async ()=> (await getCountFromServer(query(collection(db,"partnerInterest"), where("status","==","pending")))).data().count),
+  ]);
+  if(totalUsers !== null) $("ovUsers").textContent = fmtNum(totalUsers);
+  if(online !== null) $("ovOnline").textContent = fmtNum(online);
+  if(creators !== null) $("ovCreators").textContent = fmtNum(creators);
+  if(pendPartners !== null) $("ovPendPartners").textContent = fmtNum(pendPartners);
+  // Pending reports: reports ka koi status field app nahi likhta — client-side ginati (limit ke saath).
+  const pendReports = await safe("reports", async ()=>{
+    const snap = await getDocs(query(collection(db,"reports"), limit(REPORTS_LIMIT)));
+    return snap.docs.filter(d=> String((d.data()||{}).status||"") !== "resolved").length;
+  });
+  if(pendReports !== null) $("ovReports").textContent = fmtNum(pendReports);
+  if(errs.length){ const el = $("ovError"); el.textContent = "Kuch counts load nahi hue (rules pending ho sakte hain):\n" + errs.join("\n"); el.classList.remove("hidden"); }
+}
+// Withdraw pending count + ₹ yog aur calls totals listeners se aate hain (neeche).
+
+// ---------- USERS LIST ----------
+let userFilter = "all";
+function userMatchesFilter(d, uid){
+  if(userFilter === "all") return true;
+  if(userFilter === "creators") return d.isCreator === true || (partnerCache.get(uid)||{}).status === "approved";
+  if(userFilter === "paid") return !!d.planId && !(typeof d.planExpiresAt === "number" && d.planExpiresAt > 0 && Date.now() > d.planExpiresAt);
+  if(userFilter === "free") return !d.planId;
+  if(userFilter === "banned") return d.banned === true;
+  if(userFilter === "online") return isOnline(uid);
+  return true;
+}
+function renderUsers(){
+  const q = ($("usersSearch").value || "").trim().toLowerCase();
+  const rows = [];
+  usersCache.forEach((d, uid)=>{
+    if(!userMatchesFilter(d, uid)) return;
+    if(q && !((d.name||"").toLowerCase().includes(q) || (d.email||"").toLowerCase().includes(q) || (d.city||"").toLowerCase().includes(q))) return;
+    rows.push([uid, d]);
+  });
+  rows.sort((a,b)=> (toDate(b[1].createdAt)?.getTime()||0) - (toDate(a[1].createdAt)?.getTime()||0));
+  $("usersLoading").classList.add("hidden");
+  $("usersEmpty").classList.toggle("hidden", rows.length !== 0);
+  $("usersTable").classList.toggle("hidden", rows.length === 0);
+  const tb = $("usersTbody"); tb.innerHTML = "";
+  rows.forEach(([uid, d])=>{
+    const tr = document.createElement("tr"); tr.className = "clickable";
+    const badges = [];
+    if(d.isCreator === true || (partnerCache.get(uid)||{}).status === "approved") badges.push('<span class="badge badge-creator">Creator</span>');
+    if(d.banned === true) badges.push('<span class="badge badge-banned">Banned</span>');
+    if(isOnline(uid)) badges.push('<span class="badge badge-online">Online</span>');
+    const lastAct = presenceCache.get(uid)?.lastActiveAt || d.lastCallAt;
+    tr.innerHTML = `<td>${photoImg(d.photoData, d.photoUrl, "thumb")}</td>
+      <td><b>${esc(d.name||"(no name)")}</b></td><td>${esc(d.email||"")}</td><td>${esc(d.gender||"")}</td>
+      <td>${esc(d.age ?? "")}</td><td>${esc(d.city||"")}</td>
+      <td>${d.planId ? `<span class="badge badge-plan">${esc(planName(d.planId))}</span>` : "Free"}</td>
+      <td>${fmtNum(d.coinBalance)}</td><td>${esc(fmtDate(d.createdAt))}</td><td>${esc(fmtDate(lastAct))}</td>
+      <td>${badges.join(" ")}</td>`;
+    tr.addEventListener("click", ()=> openUserDetail(uid));
+    tb.appendChild(tr);
+  });
+}
+$("usersSearch").addEventListener("input", renderUsers);
+document.querySelectorAll("[data-ufilter]").forEach(c=> c.addEventListener("click", ()=>{
+  userFilter = c.getAttribute("data-ufilter");
+  document.querySelectorAll("[data-ufilter]").forEach(x=> x.classList.toggle("active", x === c));
+  renderUsers();
+}));
+$("usersRefresh").addEventListener("click", ()=>{ startDataListeners(); });
+
+// ---------- USER DETAIL ----------
+let currentDetailUid = null;
+$("userBackBtn").addEventListener("click", ()=>{
+  currentDetailUid = null;
+  $("userDetailView").classList.add("hidden"); $("usersListView").classList.remove("hidden");
+});
+function openUserDetail(uid){
+  currentDetailUid = uid;
+  showSection("users");
+  $("usersListView").classList.add("hidden"); $("userDetailView").classList.remove("hidden");
+  $("userDetailLoading").classList.remove("hidden"); $("userDetailBody").classList.add("hidden");
+  hideError($("userDetailError"));
+  loadUserDetail(uid);
+}
+window.__openUserDetail = openUserDetail; // dusre sections ke 'User dekho' buttons ke liye
+
+async function loadUserDetail(uid){
+  const body = $("userDetailBody");
+  try{
+    const snap = await getDoc(doc(db,"users",uid));
+    if(!snap.exists()){
+      $("userDetailLoading").classList.add("hidden");
+      body.classList.remove("hidden");
+      body.innerHTML = `<div class="empty">User doc nahi mila (uid: <code>${esc(uid)}</code>). Shayad delete ho chuka hai.</div>`;
+      return;
+    }
+    const d = snap.data() || {};
+    const partner = partnerCache.get(uid) || null;
+    const presence = presenceCache.get(uid) || null;
+    const planDef = d.planId ? PLAN_DEFAULTS[d.planId] : null;
+    const unlocksProfile = d.profileUnlocks && typeof d.profileUnlocks === "object" ? Object.keys(d.profileUnlocks).length : 0;
+    const unlocksChat = d.chatUnlocks && typeof d.chatUnlocks === "object" ? Object.keys(d.chatUnlocks).length : 0;
+    let html = "";
+    // Profile card
+    html += `<div class="card"><h2>Profile</h2><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:10px">
+      <div>${photoImg(d.photoData, d.photoUrl, "bigphoto")}</div>
+      <div class="kv" style="flex:1;min-width:260px">
+        <div><b>Name</b>${esc(d.name||"")}</div><div><b>Email</b>${esc(d.email||"")}</div>
+        <div><b>UID</b><code>${esc(uid)}</code></div><div><b>Age</b>${esc(d.age ?? "")}</div>
+        <div><b>Gender</b>${esc(d.gender||"")}</div><div><b>City / State</b>${esc(d.city||"")}${d.state ? " / " + esc(d.state) : ""}</div>
+        <div><b>Joined</b>${esc(fmtDate(d.createdAt))}</div>
+        <div><b>Last active (presence)</b>${presence ? esc(fmtDate(presence.lastActiveAt)) + (isOnline(uid) ? ' · <span class="badge badge-online">Online</span>' : "") : "—"}</div>
+        <div><b>Last call</b>${esc(fmtDate(d.lastCallAt) || "—")}</div>
+        <div><b>Banned</b>${d.banned === true ? "Haan" + (d.bannedReason ? " — " + esc(d.bannedReason) : "") + (d.bannedAt ? " (" + esc(fmtDate(d.bannedAt)) + ")" : "") : "Nahi"}</div>
+      </div></div>
+      <p class="small">Note: mood aur wantsGender users doc par save NAHI hote — ye sirf live matching ke time <code>queue/{uid}</code> doc par hote hain, isliye yahan nahi dikhaye ja sakte.</p></div>`;
+    // Wallet & Plan card
+    html += `<div class="card"><h2>Wallet &amp; Plan</h2><div class="kv" style="margin-top:10px">
+      <div><b>Coin balance</b>${fmtNum(d.coinBalance)}</div>
+      <div><b>Active plan</b>${d.planId ? esc(planName(d.planId)) + " (" + esc(d.planId) + ")" : "Free (koi plan nahi)"}</div>
+      <div><b>Plan activated</b>${esc(fmtDate(d.planActivatedAt) || "—")}</div>
+      <div><b>Plan expiry</b>${d.planExpiresAt ? esc(fmtDate(d.planExpiresAt)) : (planDef && planDef.validityDays === null ? "Kabhi nahi (Starter)" : "—")}</div>
+      <div><b>Profile unlocks left</b>${esc(d.profileUnlocksLeft ?? 0)}</div>
+      <div><b>Chat unlocks left</b>${esc(d.chatUnlocksLeft ?? 0)}</div>
+      <div><b>Unlocked profiles (records)</b>${unlocksProfile}</div>
+      <div><b>Unlocked chats (records)</b>${unlocksChat}</div>
+      <div><b>Free pool</b>${d.freePoolUsedSec != null ? esc(d.freePoolUsedSec) + " sec used" : "—"}${d.freePoolStartMs ? " · window start: " + esc(fmtDate(d.freePoolStartMs)) : ""}</div>
+      </div>
+      <p class="small">Plan history users doc par store NAHI hoti — sirf current plan ki haalat milti hai (planId / planActivatedAt / planExpiresAt).</p></div>`;
+    // Creator card (earnings + withdraw history JS se bharega)
+    html += `<div class="card"><h2>Creator</h2><div class="kv" style="margin-top:10px">
+      <div><b>isCreator (users doc)</b>${d.isCreator === true ? "Haan" + (d.creatorSince ? " · since " + esc(fmtDate(d.creatorSince)) : "") : "Nahi"}</div>
+      <div><b>Gems balance</b>${fmtNum(d.gemsBalance)}</div>
+      <div><b>Total earned gems</b>${fmtNum(d.totalEarnedGems)}</div>
+      <div><b>Withdraw verification status</b>${esc(d.withdrawStatus || "none")}</div>
+      <div><b>PAN number (user doc)</b>${d.panNumber ? "<code>" + esc(d.panNumber) + "</code>" : "—"}</div>
+      </div><div id="udPartner"></div>
+      <h3>Earnings (users/{uid}/earnings)</h3><div id="udEarnings"><div class="loading">Loading earnings…</div></div>
+      <h3>Withdraw History</h3><div id="udWithdraws"><div class="loading">Loading withdraw history…</div></div></div>`;
+    if(partner){
+      const st = partner.status || "pending";
+      html = html.replace('<div id="udPartner"></div>', `<div class="row-card" style="margin-top:12px"><div class="row-top"><div><div class="name">Partner Application</div>
+        <div class="meta">Status: <span class="badge ${badgeClass(st)}">${esc(st)}</span><br>Date: ${esc(fmtDate(partner.createdAt || partner.updatedAt))}
+        ${partner.videoPath ? `<br>Video: <code>${esc(partner.videoPath)}</code>` : ""}${partner.panImagePath ? `<br>PAN image: <code>${esc(partner.panImagePath)}</code>` : ""}</div></div></div>
+        <div class="actions">
+        ${partner.videoPath ? `<a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">▶ Video dekho</a>` : ""}
+        ${partner.panImagePath ? `<a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">🖼 PAN dekho</a>` : ""}
+        </div><div class="small">Private bucket — Supabase me object path se file dhoondho.</div></div>`);
+    } else {
+      html = html.replace('<div id="udPartner"></div>', `<p class="small" style="margin-top:10px">Is user ki koi partner application (partnerInterest doc) nahi hai.</p>`);
+    }
+    // Activity card
+    html += `<div class="card"><h2>Activity</h2>
+      <h3>Call History (history/{uid}/calls)</h3><div id="udHistory"><div class="loading">Loading call history…</div></div>
+      <h3>Calls (calls collection — userA/userB)</h3><div id="udCalls"><div class="loading">Loading calls…</div></div>
+      <h3>Chats (chats — users array-contains)</h3><div id="udChats"><div class="loading">Loading chats…</div></div>
+      <h3>Blocked (users/{uid}/blocked)</h3><div id="udBlocked"><div class="loading">Loading blocked list…</div></div></div>`;
+    // Actions card
+    html += `<div class="card"><h2>Actions</h2><div class="actions">
+      ${d.banned === true
+        ? `<button class="btn btn-green" type="button" id="udUnblock">Unblock karo</button>`
+        : `<button class="btn btn-amber" type="button" id="udBlock">Block karo (ban)</button>`}
+      <button class="btn btn-red" type="button" id="udDelete">Delete user data</button>
+      </div>
+      <p class="small">Note: app abhi <code>banned</code> field padhta NAHI hai — ban ka write doc par ho jayega, par app-side enforcement ke liye app update + rules chahiye honge. Delete: neeche wala order app ke apne delete-account flow jaisa hai.</p>
+      <div id="udActionMsg" class="small"></div></div>`;
+
+    $("userDetailLoading").classList.add("hidden");
+    body.classList.remove("hidden");
+    body.innerHTML = html;
+
+    // Actions wiring
+    const blockBtn = $("udBlock"), unblockBtn = $("udUnblock");
+    if(blockBtn) blockBtn.addEventListener("click", async ()=>{
+      const reason = prompt("Ban ki wajah (bannedReason) likho:", "");
+      if(reason === null) return;
+      if(!confirm("Pakka block karna hai? users doc par banned=true likha jayega.")) return;
+      try{ await updateDoc(doc(db,"users",uid), { banned:true, bannedAt: serverTimestamp(), bannedReason: reason }); $("udActionMsg").textContent = "Blocked ✓ — detail refresh ho raha hai."; loadUserDetail(uid); }
+      catch(e){ showError($("userDetailError"), e); }
+    });
+    if(unblockBtn) unblockBtn.addEventListener("click", async ()=>{
+      if(!confirm("Unblock karna hai? banned=false ho jayega.")) return;
+      try{ await updateDoc(doc(db,"users",uid), { banned:false }); $("udActionMsg").textContent = "Unblocked ✓"; loadUserDetail(uid); }
+      catch(e){ showError($("userDetailError"), e); }
+    });
+    $("udDelete").addEventListener("click", async ()=>{
+      const ok = confirm("⚠️ DELETE USER DATA — ye wapas nahi hoga.\n\nOrder: earnings + blocked + history subcollections, partnerInterest doc, presence doc, queue doc, is user ki withdrawRequests, aur AAKHIR me users/{uid} doc delete hoga.\n\nDhyan do: Firebase Auth login (email/Google account) isse delete NAHI hota — wo alag se Firebase Console → Authentication se remove karna hoga.\n\nPakka delete karna hai?");
+      if(!ok) return;
+      const msg = $("udActionMsg"); msg.textContent = "Delete chal raha hai…";
+      try{
+        const delAll = async (q)=>{ const s = await getDocs(q); for(const dd of s.docs){ try{ await deleteDoc(dd.ref); }catch(e){} } };
+        await delAll(collection(db,"users",uid,"earnings"));
+        await delAll(collection(db,"users",uid,"blocked"));
+        await delAll(collection(db,"history",uid,"calls"));
+        try{ await deleteDoc(doc(db,"partnerInterest",uid)); }catch(e){}
+        try{ await deleteDoc(doc(db,"presence",uid)); }catch(e){}
+        try{ await deleteDoc(doc(db,"queue",uid)); }catch(e){}
+        await delAll(query(collection(db,"withdrawRequests"), where("uid","==",uid)));
+        await deleteDoc(doc(db,"users",uid));
+        msg.textContent = "User data delete ho gaya ✓ (Auth login Firebase Console se alag se hatao).";
+        usersCache.delete(uid);
+      }catch(e){ showError($("userDetailError"), e); msg.textContent = ""; }
+    });
+
+    // Sub-loads (har ek apni error state ke saath)
+    loadEarnings(uid); loadUserWithdraws(uid); loadUserHistory(uid); loadUserCalls(uid); loadUserChats(uid); loadUserBlocked(uid);
+  }catch(e){
+    $("userDetailLoading").classList.add("hidden");
+    showError($("userDetailError"), e);
+  }
+}
+async function loadEarnings(uid){
+  const el = $("udEarnings"); if(!el) return;
+  try{
+    const snap = await getDocs(query(collection(db,"users",uid,"earnings"), limit(100)));
+    if(snap.empty){ el.innerHTML = '<div class="empty">Koi earning entry nahi hai.</div>'; return; }
+    let total = 0; let rows = "";
+    const docs = snap.docs.slice().sort((a,b)=> (toDate(b.data().ts)?.getTime()||0) - (toDate(a.data().ts)?.getTime()||0));
+    docs.forEach(s=>{ const e = s.data()||{}; total += Number(e.gems||0);
+      rows += `<tr><td>${esc(fmtDate(e.ts))}</td><td>${fmtNum(e.gems)} Gems (₹${(Number(e.gems||0)/10).toLocaleString("en-IN")})</td><td>Call minute kamai — callId: <code>${esc(e.callId||"")}</code>, minute #${esc(e.minuteIndex ?? "")}</td></tr>`; });
+    el.innerHTML = `<p class="meta">Total (in entries): <b>${fmtNum(total)} Gems</b> · Entries: ${docs.length}${snap.size>=100 ? " (limit 100 — aur ho sakti hain)" : ""}</p><div class="tblwrap"><table><thead><tr><th>Date</th><th>Gems / ₹</th><th>Label</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(e){ el.innerHTML = `<div class="error">Earnings error: ${esc(e.message||e)}</div>`; }
+}
+async function loadUserWithdraws(uid){
+  const el = $("udWithdraws"); if(!el) return;
+  try{
+    const snap = await getDocs(query(collection(db,"withdrawRequests"), where("uid","==",uid)));
+    if(snap.empty){ el.innerHTML = '<div class="empty">Koi withdraw request nahi hai.</div>'; return; }
+    let rows = "";
+    snap.docs.slice().sort((a,b)=> (toDate(b.data().ts)?.getTime()||0) - (toDate(a.data().ts)?.getTime()||0)).forEach(s=>{
+      const w = s.data()||{};
+      rows += `<tr><td>₹${esc(w.amount ?? "")}</td><td><code>${esc(w.upiId||"")}</code></td><td>${w.qrImagePath ? `<code>${esc(w.qrImagePath)}</code> <a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">QR dekho</a>` : "—"}</td><td><span class="badge ${badgeClass(w.status||"pending")}">${esc(w.status||"pending")}</span></td><td>${esc(fmtDate(w.ts))}</td></tr>`;
+    });
+    el.innerHTML = `<div class="tblwrap"><table><thead><tr><th>Amount</th><th>UPI</th><th>QR image</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(e){ el.innerHTML = `<div class="error">Withdraw history error: ${esc(e.message||e)}</div>`; }
+}
+async function loadUserHistory(uid){
+  const el = $("udHistory"); if(!el) return;
+  try{
+    const snap = await getDocs(query(collection(db,"history",uid,"calls"), limit(50)));
+    if(snap.empty){ el.innerHTML = '<div class="empty">Call history khaali hai.</div>'; return; }
+    let rows = "";
+    snap.docs.slice().sort((a,b)=> (toDate(b.data().ts)?.getTime()||0) - (toDate(a.data().ts)?.getTime()||0)).forEach(s=>{
+      const h = s.data()||{}; const sec = typeof h.durationSec === "number" ? h.durationSec : null;
+      rows += `<tr><td>${esc(h.partnerName||"")} <button class="btn btn-ghost btn-small" type="button" data-jump="${esc(h.partnerUid||"")}">Profile</button></td><td>${sec !== null ? Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0") + " min" : "—"}</td><td>${esc(fmtDate(h.ts))}</td></tr>`;
+    });
+    el.innerHTML = `<div class="tblwrap"><table><thead><tr><th>Partner</th><th>Duration</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    el.querySelectorAll("[data-jump]").forEach(b=> b.addEventListener("click", ()=>{ const t=b.getAttribute("data-jump"); if(t) openUserDetail(t); }));
+  }catch(e){ el.innerHTML = `<div class="error">History error: ${esc(e.message||e)}</div>`; }
+}
+async function loadUserCalls(uid){
+  const el = $("udCalls"); if(!el) return;
+  try{
+    const [qa, qb] = await Promise.all([
+      getDocs(query(collection(db,"calls"), where("userA","==",uid), limit(50))),
+      getDocs(query(collection(db,"calls"), where("userB","==",uid), limit(50)))
+    ]);
+    const seen = new Set(); const all = [];
+    [...qa.docs, ...qb.docs].forEach(s=>{ if(!seen.has(s.id)){ seen.add(s.id); all.push(s); } });
+    if(!all.length){ el.innerHTML = '<div class="empty">Calls collection me is user ki koi call nahi mili.</div>'; return; }
+    let rows = "";
+    all.sort((a,b)=> (toDate(b.data().startedAt)?.getTime()||0) - (toDate(a.data().startedAt)?.getTime()||0)).forEach(s=>{
+      const c = s.data()||{}; const iAmA = c.userA === uid;
+      const pUid = iAmA ? c.userB : c.userA; const pName = iAmA ? c.bName : c.aName;
+      const sec = callDurationSec(c);
+      rows += `<tr><td>${esc(pName||"")} <button class="btn btn-ghost btn-small" type="button" data-jump="${esc(pUid||"")}">Profile</button></td><td>${sec !== null ? (sec/60).toFixed(1) + " min (andaz)" : "—"}</td><td><span class="badge ${badgeClass(c.status||"")}">${esc(c.status||"")}</span></td><td>${esc(fmtDate(c.startedAt))}</td></tr>`;
+    });
+    el.innerHTML = `<div class="tblwrap"><table><thead><tr><th>Partner</th><th>Duration</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    el.querySelectorAll("[data-jump]").forEach(b=> b.addEventListener("click", ()=>{ const t=b.getAttribute("data-jump"); if(t) openUserDetail(t); }));
+  }catch(e){ el.innerHTML = `<div class="error">Calls error: ${esc(e.message||e)}</div>`; }
+}
+async function loadUserChats(uid){
+  const el = $("udChats"); if(!el) return;
+  try{
+    const snap = await getDocs(query(collection(db,"chats"), where("users","array-contains",uid), limit(50)));
+    if(snap.empty){ el.innerHTML = '<div class="empty">Koi chat nahi hai.</div>'; return; }
+    let rows = "";
+    snap.docs.forEach(s=>{
+      const c = s.data()||{}; const others = (Array.isArray(c.users) ? c.users : []).filter(u=> u !== uid);
+      const prof = c.profiles && others[0] ? (c.profiles[others[0]]||{}) : {};
+      rows += `<tr><td>${esc(prof.name||"")} <button class="btn btn-ghost btn-small" type="button" data-jump="${esc(others[0]||"")}">Profile</button><br><span class="small">Partner UID: <code>${esc(others[0]||"")}</code></span></td><td>${esc(c.lastMessage||"")}</td><td>${esc(fmtDate(c.updatedAt))}</td></tr>`;
+    });
+    el.innerHTML = `<div class="tblwrap"><table><thead><tr><th>Partner</th><th>Last message</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    el.querySelectorAll("[data-jump]").forEach(b=> b.addEventListener("click", ()=>{ const t=b.getAttribute("data-jump"); if(t) openUserDetail(t); }));
+  }catch(e){ el.innerHTML = `<div class="error">Chats error: ${esc(e.message||e)}</div>`; }
+}
+async function loadUserBlocked(uid){
+  const el = $("udBlocked"); if(!el) return;
+  try{
+    const snap = await getDocs(collection(db,"users",uid,"blocked"));
+    if(snap.empty){ el.innerHTML = '<div class="empty">Blocked list khaali hai.</div>'; return; }
+    let rows = "";
+    snap.docs.forEach(s=>{ const b = s.data()||{};
+      rows += `<tr><td>${esc(userName(s.id) || "(naam users list me nahi)")} <button class="btn btn-ghost btn-small" type="button" data-jump="${esc(s.id)}">Profile</button><br><span class="small"><code>${esc(s.id)}</code></span></td><td>${esc(fmtDate(b.blockedAt))}</td></tr>`; });
+    el.innerHTML = `<div class="tblwrap"><table><thead><tr><th>Blocked user</th><th>Blocked at</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    el.querySelectorAll("[data-jump]").forEach(b=> b.addEventListener("click", ()=> openUserDetail(b.getAttribute("data-jump"))));
+  }catch(e){ el.innerHTML = `<div class="error">Blocked error: ${esc(e.message||e)}</div>`; }
+}
+
+// ---------- PARTNER APPLICATIONS ----------
+let partnerFilter = "pending";
+let partnerDocsCache = [];
+function renderPartners(){
+  const list = $("partnersList");
+  $("partnersLoading").classList.add("hidden");
+  const docs = partnerDocsCache.filter(s=>{
+    if(partnerFilter === "all") return true;
+    return String((s.data()||{}).status || "pending").toLowerCase() === partnerFilter;
+  });
+  docs.sort((a,b)=> statusRank(a.data().status) - statusRank(b.data().status));
+  $("partnersEmpty").classList.toggle("hidden", docs.length !== 0);
+  list.innerHTML = "";
+  docs.forEach(snap=>{
+    const d = snap.data() || {};
+    const status = d.status || "pending";
+    const div = document.createElement("div"); div.className = "row-card";
+    let html = `<div class="row-top"><div><div class="name">${esc(d.name||"(no name)")}</div>
+      <div class="meta">${esc(d.email||"")}<br>UID: <code>${esc(snap.id)}</code>`;
+    const created = fmtDate(d.createdAt || d.updatedAt);
+    if(created) html += `<br>Date: ${esc(created)}`;
+    html += `</div></div><span class="badge ${badgeClass(status)}">${esc(status)}</span></div>`;
+    if(d.videoPath){
+      html += `<div class="meta" style="margin-top:8px">Verification video (Supabase object path):<br><code>${esc(d.videoPath)}</code>
+        <button class="btn btn-ghost btn-small" type="button" data-copy="${esc(d.videoPath)}">Copy</button>
+        <a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">▶ Video dekho</a>
+        <div class="small">Private bucket 'partner-verifications' — wahan is file par tap karke video chalega/download hoga.</div></div>`;
+    }
+    if(d.panImagePath){
+      html += `<div class="meta" style="margin-top:8px">PAN image (Supabase object path):<br><code>${esc(d.panImagePath)}</code>
+        <button class="btn btn-ghost btn-small" type="button" data-copy="${esc(d.panImagePath)}">Copy</button>
+        <a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">🖼 PAN dekho</a>
+        <div class="small">Private bucket 'partner-verifications' — wahan is file par tap karke image khulegi.</div></div>`;
+    }
+    if(d.panNumber) html += `<div class="meta" style="margin-top:6px">PAN: <code>${esc(d.panNumber)}</code></div>`;
+    html += `<div class="actions">
+      <button class="btn btn-ghost btn-small" type="button" data-user-jump="${esc(snap.id)}">User dekho</button>
+      <button class="btn btn-green btn-small" type="button" data-partner-action="approved" data-id="${esc(snap.id)}" ${status==="approved"?"disabled":""}>Approve karo</button>
+      <button class="btn btn-red btn-small" type="button" data-partner-action="rejected" data-id="${esc(snap.id)}" ${status==="rejected"?"disabled":""}>Reject karo</button>
+    </div>`;
+    div.innerHTML = html;
+    list.appendChild(div);
+  });
+  list.querySelectorAll("[data-copy]").forEach(b=> b.addEventListener("click", ()=>copyText(b.getAttribute("data-copy"), b)));
+  list.querySelectorAll("[data-user-jump]").forEach(b=> b.addEventListener("click", ()=> openUserDetail(b.getAttribute("data-user-jump"))));
+  list.querySelectorAll("[data-partner-action]").forEach(b=> b.addEventListener("click", async ()=>{
+    const newStatus = b.getAttribute("data-partner-action") === "approved" ? PARTNER_APPROVED : PARTNER_REJECTED;
+    if(!confirm(`Status '${newStatus}' set karna hai?`)) return;
+    b.disabled = true;
+    try{ await updateDoc(doc(db,"partnerInterest", b.getAttribute("data-id")), { status: newStatus }); }
+    catch(e){ showError($("partnersError"), e); b.disabled = false; }
+  }));
+}
+document.querySelectorAll("[data-pfilter]").forEach(c=> c.addEventListener("click", ()=>{
+  partnerFilter = c.getAttribute("data-pfilter");
+  document.querySelectorAll("[data-pfilter]").forEach(x=> x.classList.toggle("active", x === c));
+  renderPartners();
+}));
+$("partnersRefresh").addEventListener("click", ()=> startDataListeners());
+
+// ---------- WITHDRAW REQUESTS ----------
+let withdrawDocsCache = [];
+function renderWithdraws(){
+  const list = $("withdrawsList");
+  $("withdrawsLoading").classList.add("hidden");
+  const docs = withdrawDocsCache.slice();
+  docs.sort((a,b)=> statusRank(a.data().status) - statusRank(b.data().status));
+  $("withdrawsEmpty").classList.toggle("hidden", docs.length !== 0);
+  list.innerHTML = "";
+  docs.forEach(snap=>{
+    const d = snap.data() || {};
+    const status = d.status || "pending";
+    const isPaid = String(status).toLowerCase() === WITHDRAW_PAID;
+    const isRejected = String(status).toLowerCase() === WITHDRAW_REJECTED;
+    const div = document.createElement("div"); div.className = "row-card";
+    let html = `<div class="row-top"><div><div class="name">₹${esc(d.amount ?? "")}</div>
+      <div class="meta">UID: <code>${esc(d.uid||"")}</code>`;
+    if(d.name) html += `<br>Name: ${esc(d.name)}`;
+    if(d.email) html += `<br>Email: ${esc(d.email)}`;
+    html += `<br>UPI: <code>${esc(d.upiId||"")}</code>`;
+    const created = fmtDate(d.ts || d.createdAt);
+    if(created) html += `<br>Date: ${esc(created)}`;
+    html += `</div></div><span class="badge ${badgeClass(status)}">${esc(status)}</span></div>`;
+    if(d.qrImagePath){
+      html += `<div class="meta" style="margin-top:8px">UPI QR image (Supabase object path):<br><code>${esc(d.qrImagePath)}</code>
+        <button class="btn btn-ghost btn-small" type="button" data-copy="${esc(d.qrImagePath)}">Copy</button>
+        <a class="btn btn-green btn-small" href="${SUPABASE_BUCKET_URL}" target="_blank" rel="noopener">🖼 QR dekho</a></div>`;
+    }
+    html += `<div class="actions">
+      ${d.uid ? `<button class="btn btn-ghost btn-small" type="button" data-user-jump="${esc(d.uid)}">User dekho</button>` : ""}
+      <button class="btn btn-green btn-small" type="button" data-withdraw-paid="${esc(snap.id)}" ${isPaid?"disabled":""}>${isPaid ? "Paid ✓" : "Paid — Success mark karo"}</button>
+      <button class="btn btn-red btn-small" type="button" data-withdraw-reject="${esc(snap.id)}" ${isRejected||isPaid?"disabled":""}>Reject karo</button>
+      ${d.upiId ? `<button class="btn btn-ghost btn-small" type="button" data-copy="${esc(d.upiId)}">Copy UPI</button>` : ""}
+    </div>`;
+    div.innerHTML = html;
+    list.appendChild(div);
+  });
+  list.querySelectorAll("[data-copy]").forEach(b=> b.addEventListener("click", ()=>copyText(b.getAttribute("data-copy"), b)));
+  list.querySelectorAll("[data-user-jump]").forEach(b=> b.addEventListener("click", ()=> openUserDetail(b.getAttribute("data-user-jump"))));
+  list.querySelectorAll("[data-withdraw-paid]").forEach(b=> b.addEventListener("click", async ()=>{
+    if(!confirm("Payment sach me bhej diya hai? Status 'paid' ho jayega aur app me user ko 'Paid ✓' dikhega.")) return;
+    b.disabled = true;
+    try{ await updateDoc(doc(db,"withdrawRequests", b.getAttribute("data-withdraw-paid")), { status: WITHDRAW_PAID }); }
+    catch(e){ showError($("withdrawsError"), e); b.disabled = false; }
+  }));
+  list.querySelectorAll("[data-withdraw-reject]").forEach(b=> b.addEventListener("click", async ()=>{
+    if(!confirm("Withdraw request reject karna hai? Status 'rejected' ho jayega.")) return;
+    b.disabled = true;
+    try{ await updateDoc(doc(db,"withdrawRequests", b.getAttribute("data-withdraw-reject")), { status: WITHDRAW_REJECTED }); }
+    catch(e){ showError($("withdrawsError"), e); b.disabled = false; }
+  }));
+}
+$("withdrawsRefresh").addEventListener("click", ()=> startDataListeners());
+
+// ---------- PLANS ----------
+let planOverride = null; // config/plans doc data (null = doc nahi / load nahi hua)
+async function loadPlans(){
+  plansLoaded = true;
+  $("plansLoading").classList.remove("hidden"); $("plansBody").classList.add("hidden"); hideError($("plansError"));
+  try{
+    const snap = await getDoc(doc(db,"config","plans"));
+    planOverride = snap.exists() ? (snap.data()||{}) : {};
+  }catch(e){ showError($("plansError"), e); planOverride = {}; }
+  renderPlans();
+}
+function renderPlans(){
+  $("plansLoading").classList.add("hidden"); $("plansBody").classList.remove("hidden");
+  const tb = $("plansTbody"); tb.innerHTML = "";
+  PLAN_IDS.forEach(pid=>{
+    const def = PLAN_DEFAULTS[pid];
+    const ov = (planOverride && planOverride[pid]) || {};
+    const eff = {}; const srcs = [];
+    PLAN_FIELDS.forEach(f=>{
+      if(ov[f] !== undefined && ov[f] !== null || (f === "validityDays" && ov[f] !== undefined)){ eff[f] = ov[f]; srcs.push("config"); }
+      else { eff[f] = def[f]; }
+    });
+    const sourceLabel = srcs.length === PLAN_FIELDS.length ? "config/plans" : (srcs.length === 0 ? "code default" : "mix (config + code)");
+    const tr = document.createElement("tr");
+    const numInput = (f, val)=> `<input type="number" min="0" step="1" style="width:110px" data-plan="${pid}" data-field="${f}" value="${val === null || val === undefined ? "" : esc(val)}" placeholder="${f==="validityDays" ? "no expiry" : ""}">`;
+    tr.innerHTML = `<td><b>${esc(def.name)}</b><br><span class="small">${esc(pid)}</span></td>
+      <td>${numInput("price", eff.price)}</td><td>${numInput("coins", eff.coins)}</td>
+      <td>${numInput("callRatePerMin", eff.callRatePerMin)}</td><td>${numInput("profileUnlocks", eff.profileUnlocks)}</td>
+      <td>${numInput("chatUnlocks", eff.chatUnlocks)}</td><td>${numInput("validityDays", eff.validityDays)}</td>
+      <td><span class="badge ${sourceLabel==="code default" ? "badge-other" : "badge-active"}">${esc(sourceLabel)}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+$("plansSave").addEventListener("click", async ()=>{
+  const payload = {};
+  PLAN_IDS.forEach(pid=>{
+    const m = {};
+    document.querySelectorAll(`[data-plan="${pid}"]`).forEach(inp=>{
+      const f = inp.getAttribute("data-field"); const raw = inp.value.trim();
+      if(f === "validityDays"){ m[f] = raw === "" ? null : parseInt(raw,10); }
+      else { const n = parseInt(raw,10); if(!isNaN(n)) m[f] = n; }
+    });
+    payload[pid] = m;
+  });
+  if(!confirm("config/plans par ye values save karni hain? (Dhyan: app abhi ye doc nahi padhta — app ke andar values code defaults se chalti hain.)")) return;
+  try{
+    await setDoc(doc(db,"config","plans"), payload, { merge:true });
+    planOverride = { ...(planOverride||{}), ...payload };
+    $("plansMsg").textContent = "Saved ✓ — " + new Date().toLocaleString("en-IN");
+    renderPlans();
+  }catch(e){ showError($("plansError"), e); }
+});
+$("plansReset").addEventListener("click", async ()=>{
+  if(!confirm("Override hatana hai? config/plans doc delete ho jayega aur sab values code defaults par wapas aa jayengi.")) return;
+  try{
+    await deleteDoc(doc(db,"config","plans"));
+    planOverride = {};
+    $("plansMsg").textContent = "Reset ho gaya ✓ — ab sab code defaults hain.";
+    renderPlans();
+  }catch(e){ showError($("plansError"), e); }
+});
+
+// ---------- REPORTS ----------
+let reportDocsCache = [];
+function renderReports(){
+  const list = $("reportsList");
+  $("reportsLoading").classList.add("hidden");
+  const docs = reportDocsCache.slice().sort((a,b)=>{
+    const ra = String((a.data()||{}).status||"") === "resolved" ? 1 : 0;
+    const rb = String((b.data()||{}).status||"") === "resolved" ? 1 : 0;
+    if(ra !== rb) return ra - rb;
+    return (toDate(b.data().ts)?.getTime()||0) - (toDate(a.data().ts)?.getTime()||0);
+  });
+  $("reportsEmpty").classList.toggle("hidden", docs.length !== 0);
+  // Overview pending count taaza rakho
+  const pend = reportDocsCache.filter(s=> String((s.data()||{}).status||"") !== "resolved").length;
+  $("ovReports").textContent = fmtNum(pend);
+  list.innerHTML = "";
+  docs.forEach(snap=>{
+    const d = snap.data() || {};
+    const resolved = String(d.status||"") === "resolved";
+    const div = document.createElement("div"); div.className = "row-card";
+    let html = `<div class="row-top"><div><div class="name">Report — ${esc(d.reason || "in-call report")}</div>
+      <div class="meta">Reporter: ${esc(userName(d.reporter) || "")} <code>${esc(d.reporter||"")}</code><br>
+      Reported user: ${esc(userName(d.reported) || "")} <code>${esc(d.reported||"")}</code>`;
+    if(d.callId) html += `<br>Call ID: <code>${esc(d.callId)}</code>`;
+    if(d.details) html += `<br>Details: ${esc(d.details)}`;
+    const t = fmtDate(d.ts); if(t) html += `<br>Time: ${esc(t)}`;
+    if(resolved) html += `<br>Resolved: ${esc(fmtDate(d.resolvedAt))}`;
+    html += `</div></div><span class="badge ${resolved ? "badge-approved" : "badge-pending"}">${resolved ? "resolved" : "pending"}</span></div>`;
+    html += `<div class="actions">
+      ${d.reported ? `<button class="btn btn-ghost btn-small" type="button" data-user-jump="${esc(d.reported)}">Reported user dekho</button>` : ""}
+      ${d.reported ? `<button class="btn btn-amber btn-small" type="button" data-report-block="${esc(d.reported)}">Block karo</button>` : ""}
+      ${!resolved ? `<button class="btn btn-green btn-small" type="button" data-report-resolve="${esc(snap.id)}">Resolved mark karo</button>` : ""}
+    </div>`;
+    div.innerHTML = html;
+    list.appendChild(div);
+  });
+  list.querySelectorAll("[data-user-jump]").forEach(b=> b.addEventListener("click", ()=> openUserDetail(b.getAttribute("data-user-jump"))));
+  list.querySelectorAll("[data-report-block]").forEach(b=> b.addEventListener("click", async ()=>{
+    const target = b.getAttribute("data-report-block");
+    const reason = prompt("Ban ki wajah (bannedReason) likho:", "Report ke baad admin action");
+    if(reason === null) return;
+    if(!confirm("Reported user ko block karna hai? users doc par banned=true likha jayega.")) return;
+    try{ await updateDoc(doc(db,"users",target), { banned:true, bannedAt: serverTimestamp(), bannedReason: reason }); alert("User block ho gaya ✓"); }
+    catch(e){ showError($("reportsError"), e); }
+  }));
+  list.querySelectorAll("[data-report-resolve]").forEach(b=> b.addEventListener("click", async ()=>{
+    if(!confirm("Report ko resolved mark karna hai?")) return;
+    b.disabled = true;
+    try{ await updateDoc(doc(db,"reports", b.getAttribute("data-report-resolve")), { status:"resolved", resolvedAt: serverTimestamp() }); }
+    catch(e){ showError($("reportsError"), e); b.disabled = false; }
+  }));
+}
+$("reportsRefresh").addEventListener("click", ()=> startDataListeners());
+
+// ---------- AGORA USAGE ----------
+function renderAgora(){
+  $("agoraLoading").classList.add("hidden"); $("agoraBody").classList.remove("hidden");
+  let total = 0, ended = 0, aborted = 0, active = 0, totalSec = 0;
+  let secToday = 0, secWeek = 0, secMonth = 0;
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const weekStart = dayStart - ((now.getDay() + 6) % 7) * 24*60*60*1000; // Monday se hafta
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const perUser = new Map();
+  callsCache.forEach(({data:d})=>{
+    total++;
+    const st = String(d.status||"");
+    if(st === "ended") ended++; else if(st === "aborted") aborted++; else if(st === "active") active++;
+    const sec = callDurationSec(d);
+    if(sec === null) return;
+    totalSec += sec;
+    const t = toDate(d.startedAt)?.getTime() || 0;
+    if(t >= dayStart) secToday += sec;
+    if(t >= weekStart) secWeek += sec;
+    if(t >= monthStart) secMonth += sec;
+    [d.userA, d.userB].forEach(u=>{
+      if(!u) return;
+      const cur = perUser.get(u) || { sec:0, calls:0 };
+      cur.sec += sec; cur.calls += 1; perUser.set(u, cur);
+    });
+  });
+  const mins = (s)=> (s/60).toFixed(1);
+  $("agTotal").textContent = fmtNum(total) + (callsCache.length >= CALLS_LIMIT ? "+" : "");
+  $("agEnded").textContent = fmtNum(ended);
+  $("agAborted").textContent = fmtNum(aborted) + (active ? ` (+${active} active)` : "");
+  $("agMins").textContent = mins(totalSec);
+  $("agToday").textContent = mins(secToday);
+  $("agWeek").textContent = mins(secWeek);
+  $("agMonth").textContent = mins(secMonth);
+  // Overview calls card bhi yahi se
+  $("ovCalls").textContent = fmtNum(total) + (callsCache.length >= CALLS_LIMIT ? "+" : "");
+  $("ovCallMins").textContent = "Total minutes (andaz): " + mins(totalSec);
+  const top = [...perUser.entries()].sort((a,b)=> b[1].sec - a[1].sec).slice(0,10);
+  $("agoraTopEmpty").classList.toggle("hidden", top.length !== 0);
+  $("agoraTopTable").classList.toggle("hidden", top.length === 0);
+  const tb = $("agoraTopTbody"); tb.innerHTML = "";
+  top.forEach(([uid, v], i)=>{
+    const tr = document.createElement("tr"); tr.className = "clickable";
+    tr.innerHTML = `<td>${i+1}</td><td><b>${esc(userName(uid) || "(naam nahi mila)")}</b></td><td><code>${esc(uid)}</code></td><td>${(v.sec/60).toFixed(1)}</td><td>${v.calls}</td>`;
+    tr.addEventListener("click", ()=> openUserDetail(uid));
+    tb.appendChild(tr);
+  });
+}
+
+// ---------- SETTINGS ----------
+async function loadSettings(){
+  settingsLoaded = true;
+  $("settingsLoading").classList.remove("hidden"); $("settingsBody").classList.add("hidden"); hideError($("settingsError"));
+  try{
+    const snap = await getDoc(doc(db,"config","app"));
+    const v = snap.exists() ? snap.data()?.forceUpdateBelow : undefined;
+    $("forceCurrent").textContent = (typeof v === "number") ? String(v) : "Set nahi hai (0 — force update band)";
+    if(typeof v === "number") $("forceInput").value = v;
+  }catch(e){ showError($("settingsError"), e); $("forceCurrent").textContent = "Load nahi hua"; }
+  $("settingsLoading").classList.add("hidden"); $("settingsBody").classList.remove("hidden");
+}
+$("forceSave").addEventListener("click", async ()=>{
+  const n = parseInt($("forceInput").value, 10);
+  if(isNaN(n) || n < 0){ $("forceMsg").textContent = "Sahi number daalo (0 ya us se bada)."; return; }
+  if(!confirm(`forceUpdateBelow = ${n} save karna hai? Is versionCode se neeche wale users ko blocking update milega.`)) return;
+  try{
+    await setDoc(doc(db,"config","app"), { forceUpdateBelow: n }, { merge:true });
+    $("forceCurrent").textContent = String(n);
+    $("forceMsg").textContent = "Saved ✓ — " + new Date().toLocaleString("en-IN");
+  }catch(e){ showError($("settingsError"), e); }
+});
+
+// ---------- DATA LISTENERS (har section apni error state ke saath) ----------
+function startDataListeners(){
+  stopListeners();
+  loadOverviewCounts();
+  // presence (online badges + users last active)
+  unsubs.push(onSnapshot(collection(db,"presence"),
+    snap => { presenceCache = new Map(snap.docs.map(s=> [s.id, s.data()||{}])); if(usersCache.size) renderUsers(); },
+    err => { /* presence fail ho to sirf online badges nahi dikhenge */ }));
+  // users (limit ke saath)
+  $("usersLoading").classList.remove("hidden");
+  unsubs.push(onSnapshot(query(collection(db,"users"), limit(USERS_LIMIT)),
+    snap => {
+      usersCache = new Map(snap.docs.map(s=> [s.id, s.data()||{}]));
+      hideError($("usersError"));
+      // Coins circulation — loaded users par yog (cap note ke saath)
+      let coins = 0; usersCache.forEach(d=> coins += Number(d.coinBalance||0));
+      $("ovCoins").textContent = fmtNum(coins);
+      $("ovCoinsNote").textContent = snap.size >= USERS_LIMIT
+        ? `⚠️ Sirf pehle ${USERS_LIMIT} users load hue — yog capped hai`
+        : "users ke coinBalance ka yog";
+      renderUsers();
+    },
+    err => { $("usersLoading").classList.add("hidden"); showError($("usersError"), err); }));
+  // partnerInterest
+  $("partnersLoading").classList.remove("hidden");
+  unsubs.push(onSnapshot(collection(db,"partnerInterest"),
+    snap => { hideError($("partnersError")); partnerDocsCache = snap.docs; partnerCache = new Map(snap.docs.map(s=> [s.id, s.data()||{}])); renderPartners(); if(usersCache.size) renderUsers(); },
+    err => { $("partnersLoading").classList.add("hidden"); showError($("partnersError"), err); }));
+  // withdrawRequests (+ overview pending count/₹)
+  $("withdrawsLoading").classList.remove("hidden");
+  unsubs.push(onSnapshot(collection(db,"withdrawRequests"),
+    snap => {
+      hideError($("withdrawsError")); withdrawDocsCache = snap.docs; renderWithdraws();
+      const pend = snap.docs.filter(s=> String((s.data()||{}).status||"pending").toLowerCase() === "pending");
+      $("ovPendWithdraws").textContent = fmtNum(pend.length);
+      $("ovPendWithdrawAmt").textContent = "₹ pending: " + fmtNum(pend.reduce((a,s)=> a + Number((s.data()||{}).amount||0), 0));
+    },
+    err => { $("withdrawsLoading").classList.add("hidden"); showError($("withdrawsError"), err); }));
+  // reports
+  $("reportsLoading").classList.remove("hidden");
+  unsubs.push(onSnapshot(query(collection(db,"reports"), limit(REPORTS_LIMIT)),
+    snap => { hideError($("reportsError")); reportDocsCache = snap.docs; renderReports(); },
+    err => { $("reportsLoading").classList.add("hidden"); showError($("reportsError"), err); }));
+  // calls (Agora + overview)
+  $("agoraLoading").classList.remove("hidden");
+  unsubs.push(onSnapshot(query(collection(db,"calls"), limit(CALLS_LIMIT)),
+    snap => { hideError($("agoraError")); callsCache = snap.docs.map(s=> ({ id:s.id, data:s.data()||{} })); renderAgora(); },
+    err => { $("agoraLoading").classList.add("hidden"); showError($("agoraError"), err); }));
+}
+
+// ---------- AUTH (v1 jaisa hi gate) ----------
+$("signInBtn").addEventListener("click", async ()=>{
+  $("loginError").classList.add("hidden");
+  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ $("loginError").textContent = "Sign-in error: " + e.message; $("loginError").classList.remove("hidden"); }
+});
+$("signOutBtn").addEventListener("click", async ()=>{ stopListeners(); await signOut(auth); });
+
+if(auth){
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      stopListeners();
+      $("loginWrap").classList.remove("hidden"); $("loginBox").classList.remove("hidden"); $("deniedBox").classList.add("hidden");
+      $("appLayout").classList.add("hidden"); $("userInfo").textContent = ""; return;
+    }
+    if((user.email||"").toLowerCase() !== ADMIN_EMAIL){
+      stopListeners();
+      $("loginBox").classList.add("hidden"); $("appLayout").classList.add("hidden"); $("loginWrap").classList.remove("hidden"); $("deniedBox").classList.remove("hidden");
+      $("deniedText").textContent = `Access denied for ${user.email || "this account"}. Only ${ADMIN_EMAIL} is authorised. You have been signed out.`;
+      $("userInfo").textContent = "";
+      await signOut(auth);
+      return;
+    }
+    // Authorised admin
+    $("loginWrap").classList.add("hidden"); $("appLayout").classList.remove("hidden");
+    $("userInfo").textContent = user.email;
+    startDataListeners();
+  });
+}
+</script>
+</body>
+</html>
