@@ -358,40 +358,152 @@
     </div>
   </section>
 
+<style>
+  .ccp-hero{background:linear-gradient(120deg,#0B1220 0%,#0E2A1D 55%,#14532D 100%);border-radius:24px;padding:46px 28px 96px;text-align:center}
+  .ccp-hero h2{color:#fff;font-size:clamp(2rem,4.6vw,2.9rem);font-weight:800;letter-spacing:-.015em;line-height:1.12;margin:0}
+  .ccp-hero h2 .g{color:#4ADE80}
+  .ccp-sub{color:#B9CFC2;font-size:1.05rem;margin-top:12px}
+  .ccp-pills{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ccp-pills span{background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);color:#A7F3C9;font-size:.83rem;font-weight:700;padding:7px 16px;border-radius:999px;letter-spacing:.04em}
+  .ccp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:-64px;padding:0 14px;position:relative;z-index:2}
+  .ccp-card{background:#fff;border:1px solid #E5ECF3;border-radius:20px;padding:28px 18px 22px;box-shadow:0 18px 40px rgba(11,18,32,.13);display:flex;flex-direction:column;position:relative}
+  .ccp-card.pop{border:2px solid #16A34A;box-shadow:0 24px 48px rgba(22,163,74,.20)}
+  .ccp-badge{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16A34A,#22C55E);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.12em;padding:7px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 18px rgba(22,163,74,.35)}
+  .ccp-name{font-size:.95rem;font-weight:800;letter-spacing:.18em;text-align:center;color:#0B1220}
+  .ccp-card.pop .ccp-name{color:#16A34A}
+  .ccp-for{color:#64748B;font-size:.85rem;text-align:center;margin-top:6px;line-height:1.45;min-height:2.5em}
+  .ccp-fast{text-align:center;margin-top:10px;min-height:26px}
+  .ccp-fast span{background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:.74rem;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+  .ccp-price{text-align:center;margin-top:4px}
+  .ccp-amt{font-size:2.3rem;font-weight:900;color:#0B1220;letter-spacing:-.02em}
+  .ccp-per{color:#64748B;font-size:.9rem}
+  .ccp-meta{text-align:center;color:#64748B;font-size:.83rem;margin-top:6px}
+  .ccp-meta b{color:#15803D}
+  .ccp-feat{list-style:none;margin:16px 0 18px;padding:0}
+  .ccp-feat li{position:relative;padding:8px 0 8px 26px;border-top:1px solid #EFF3F8;font-size:.92rem;color:#1E293B;line-height:1.45}
+  .ccp-feat li::before{content:"\2713";position:absolute;left:2px;top:8px;color:#16A34A;font-weight:900}
+  .ccp-feat li.no{color:#94A3B8}
+  .ccp-feat li.no::before{content:"\2014";color:#CBD5E1;font-weight:400}
+  .ccp-buy{margin-top:auto;display:flex;justify-content:center;background:#0B1220;color:#fff!important;font-size:.95rem;font-weight:800;letter-spacing:.12em;padding:13px 0;border-radius:10px;text-decoration:none}
+  .ccp-card.pop .ccp-buy{background:linear-gradient(90deg,#16A34A,#22C55E);box-shadow:0 10px 22px rgba(22,163,74,.3)}
+  .ccp-card.dark{background:#0B1220;border-color:#0B1220}
+  .ccp-card.dark .ccp-name{color:#fff}
+  .ccp-card.dark .ccp-for{color:#94A3B8}
+  .ccp-card.dark .ccp-amt{color:#fff;font-size:1.95rem}
+  .ccp-card.dark .ccp-meta{color:#94A3B8}
+  .ccp-card.dark .ccp-meta b{color:#4ADE80}
+  .ccp-card.dark .ccp-feat li{color:#E2E8F0;border-top-color:#1E293B}
+  .ccp-card.dark .ccp-feat li::before{color:#4ADE80}
+  .ccp-more{color:#94A3B8;font-size:.88rem;padding:2px 0 16px;line-height:1.5}
+  .ccp-contact{margin-top:auto;display:flex;justify-content:center;background:#25D366;color:#fff!important;font-size:.95rem;font-weight:800;padding:13px 0;border-radius:10px;text-decoration:none;box-shadow:0 8px 20px rgba(37,211,102,.35)}
+  .ccp-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .ccp-sbox{background:#fff;border:1px solid #E5ECF3;border-radius:16px;padding:20px 24px;box-shadow:0 8px 20px rgba(11,18,32,.05)}
+  .ccp-sbox .k{color:#16A34A;font-size:.72rem;font-weight:800;letter-spacing:.16em}
+  .ccp-sbox b{display:block;color:#0B1220;font-size:1.08rem;margin-top:5px}
+  .ccp-sbox span{color:#64748B;font-size:.93rem;line-height:1.5;display:block;margin-top:3px}
+  .ccp-renew{margin-top:20px;background:#0B1220;border-radius:18px;padding:24px 32px;display:flex;align-items:center;gap:28px}
+  .ccp-renew .big{color:#fff;font-size:1.18rem;font-weight:800;white-space:nowrap;line-height:1.4}
+  .ccp-renew .big span{color:#4ADE80}
+  .ccp-renew p{color:#94A3B8;font-size:.95rem;line-height:1.55;margin:0}
+  .ccp-renew p b{color:#E2E8F0}
+  @media(max-width:1024px){.ccp-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:680px){.ccp-grid{grid-template-columns:1fr 1fr}.ccp-split{grid-template-columns:1fr}.ccp-renew{flex-direction:column;align-items:flex-start;gap:10px}.ccp-renew .big{white-space:normal}}
+  @media(max-width:460px){.ccp-grid{grid-template-columns:1fr}}
+</style>
   <section class="section" id="plans">
     <div class="container">
-      <div class="section-head"><span class="eyebrow">Pricing</span><h2>Simple plans, no lock-in</h2><p>Choose hosting &amp; publishing, monetisation, or both. Cancel any time &mdash; you keep your source code and your app.</p></div>
-      <div class="plans-grid">
-        <div class="plan reveal">
-          <div class="picon">&#128640;</div><h3>Standard Hosting &amp; Publishing</h3>
-          <div class="amt">&#8377;799 <small>/ month</small></div>
-          <p class="for">For developers who just need their app live on the Play Store under our organisation account.</p><hr class="sep">
-          <ul class="feat">
-            <li>Publishing under our verified console</li>
-            <li>Signing key management &amp; secure build hosting</li>
-            <li>Listing, screenshots &amp; ASO description</li>
-            <li>1 app update per month included</li>
-            <li>Latest Play policy compliance checks</li>
-            <li>Email support within 48 hours</li>
+      <div class="ccp-hero reveal">
+        <h2>Publishing Packs, <span class="g">Bina Confusion.</span></h2>
+        <p class="ccp-sub">Ek baar pack lo, apne hisaab se use karo &mdash; ginti kabhi expire nahi hoti.</p>
+        <div class="ccp-pills"><span>ONE-TIME PACK</span><span>KOI MONTHLY NAHI</span><span>KOI VALIDITY NAHI</span></div>
+      </div>
+      <div class="ccp-grid">
+        <div class="ccp-card reveal">
+          <div class="ccp-name">STARTER</div>
+          <div class="ccp-for">Pehla app publish karne ke liye</div>
+          <div class="ccp-fast"></div>
+          <div class="ccp-price"><span class="ccp-amt">&#8377;599</span> <span class="ccp-per">one-time</span></div>
+          <div class="ccp-meta">Per app <b>&#8377;599</b></div>
+          <ul class="ccp-feat">
+            <li><b>1 App / Game</b> publish</li>
+            <li>Listing + screenshots setup</li>
+            <li class="no">AdMob nahi</li>
+            <li><b>5 din ke andar</b> publish</li>
+            <li>Transfer: &#8377;499 add-on</li>
+            <li>Apps / Games Live &mdash; <b>Lifetime</b></li>
           </ul>
-          <a class="btn btn-primary go" href="booking.html?plan=standard">Book Now &mdash; &#8377;799/mo</a>
+          <a class="ccp-buy" href="https://wa.me/916262262913?text=Namaste%2C%20mujhe%20CodeCrafix%20ka%20Starter%20Pack%20%28%E2%82%B9599%29%20lena%20hai." target="_blank" rel="noopener">BUY NOW</a>
         </div>
-        <div class="plan popular reveal">
-          <span class="pop">MOST POPULAR</span>
-          <div class="picon">&#128176;</div><h3>AdMob Monetisation Plan</h3>
-          <div class="amt">&#8377;1,499 <small>/month · hosting included</small></div>
-          <p class="for">Everything in Standard, plus a complete ad monetisation setup so your app starts earning.</p><hr class="sep">
-          <ul class="feat">
-            <li>Everything in the Standard plan</li>
-            <li>3 app updates per month included</li>
-            <li>AdMob account created &amp; linked to your app</li>
-            <li>Ad units, mediation &amp; placement strategy</li>
-            <li>Banner, interstitial, native &amp; rewarded ads</li>
-            <li>Revenue dashboard walkthrough</li>
-            <li>Policy-safe placement review</li>
+        <div class="ccp-card pop reveal">
+          <span class="ccp-badge">SABSE ZYADA PASAND</span>
+          <div class="ccp-name">CREATOR</div>
+          <div class="ccp-for">Regular publish karne walo ke liye</div>
+          <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
+          <div class="ccp-price"><span class="ccp-amt">&#8377;999</span> <span class="ccp-per">one-time</span></div>
+          <div class="ccp-meta">Per app <b>&#8377;500</b></div>
+          <ul class="ccp-feat">
+            <li><b>2 App / Game</b> publish</li>
+            <li>Listing + ASO setup</li>
+            <li class="no">AdMob nahi</li>
+            <li><b>2 Transfer</b> FREE</li>
+            <li>Apps / Games Live &mdash; <b>Lifetime</b></li>
           </ul>
-          <a class="btn btn-primary go" href="booking.html?plan=admob">Book Now &mdash; &#8377;1,499</a>
+          <a class="ccp-buy" href="https://wa.me/916262262913?text=Namaste%2C%20mujhe%20CodeCrafix%20ka%20Creator%20Pack%20%28%E2%82%B9999%29%20lena%20hai." target="_blank" rel="noopener">BUY NOW</a>
         </div>
+        <div class="ccp-card reveal">
+          <div class="ccp-name">GROWTH</div>
+          <div class="ccp-for">AdMob se kamai shuru karne ke liye</div>
+          <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
+          <div class="ccp-price"><span class="ccp-amt">&#8377;1,499</span> <span class="ccp-per">one-time</span></div>
+          <div class="ccp-meta">Per app <b>&#8377;750</b> &middot; AdMob ke saath</div>
+          <ul class="ccp-feat">
+            <li><b>2 App / Game</b> publish</li>
+            <li>Listing + ASO setup</li>
+            <li><b>AdMob setup</b> shamil</li>
+            <li><b>2 Transfer</b> FREE</li>
+            <li>Apps / Games Live &mdash; <b>Lifetime</b></li>
+          </ul>
+          <a class="ccp-buy" href="https://wa.me/916262262913?text=Namaste%2C%20mujhe%20CodeCrafix%20ka%20Growth%20Pack%20%28%E2%82%B91%2C499%29%20lena%20hai." target="_blank" rel="noopener">BUY NOW</a>
+        </div>
+        <div class="ccp-card reveal">
+          <div class="ccp-name">PRO</div>
+          <div class="ccp-for">Professionals &middot; clients ke app ke liye bhi</div>
+          <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
+          <div class="ccp-price"><span class="ccp-amt">&#8377;1,999</span> <span class="ccp-per">one-time</span></div>
+          <div class="ccp-meta">Per app <b>&#8377;500</b> &middot; AdMob ke saath</div>
+          <ul class="ccp-feat">
+            <li><b>4 App / Game</b> publish</li>
+            <li>Listing + ASO setup</li>
+            <li><b>AdMob setup</b> shamil</li>
+            <li><b>4 Transfer</b> FREE</li>
+            <li>Apps / Games Live &mdash; <b>Lifetime</b></li>
+          </ul>
+          <a class="ccp-buy" href="https://wa.me/916262262913?text=Namaste%2C%20mujhe%20CodeCrafix%20ka%20Pro%20Pack%20%28%E2%82%B91%2C999%29%20lena%20hai." target="_blank" rel="noopener">BUY NOW</a>
+        </div>
+        <div class="ccp-card dark reveal">
+          <div class="ccp-name">CUSTOM</div>
+          <div class="ccp-for">Bulk ke liye &middot; zyada apps/games walo ke liye</div>
+          <div class="ccp-fast"></div>
+          <div class="ccp-price"><span class="ccp-amt">Custom Rate</span></div>
+          <div class="ccp-meta">Rate <b>baat karke</b> tay hoga</div>
+          <ul class="ccp-feat">
+            <li><b>Bulk Publish</b> &mdash; zyada apps/games ke liye</li>
+            <li>Sab par <b>AdMob setup</b></li>
+            <li>Transfer <b>FREE</b> &mdash; sab apps</li>
+            <li>Fast publish &mdash; <b>sabse pehle</b></li>
+            <li>Personal support &mdash; seedhi baat</li>
+          </ul>
+          <div class="ccp-more">aur bhi bahut kuch, tumhari zaroorat ke hisaab se&hellip;</div>
+          <a class="ccp-contact" href="https://wa.me/916262262913?text=Namaste%2C%20mujhe%20bulk%20publishing%20ke%20liye%20Custom%20plan%20chahiye." target="_blank" rel="noopener">Contact Sales</a>
+        </div>
+      </div>
+      <div class="ccp-split">
+        <div class="ccp-sbox"><div class="k">CONSOLE NAHI HAI</div><b>&#8377;2,100 ka console kharidne ki zaroorat nahi</b><span>Hamare verified organisation console par publish karo &mdash; khud ke console se kam kharche me live.</span></div>
+        <div class="ccp-sbox"><div class="k">CONSOLE HAI</div><b>Testers aur time ki dikkat humari</b><span>12 testers, 14 din ka intezaar &mdash; sab hum dekhte hain. Tum sirf app banao.</span></div>
+      </div>
+      <div class="ccp-renew">
+        <div class="big">Console Hosting<br>Renewal <span>&#8377;199 / 30 din</span></div>
+        <p>Sirf unke liye jinka app <b>hamare console par rehta hai</b> (transfer nahi karaya). Dashboard me <b>bacha hua time hamesha dikhta rahega</b> &mdash; renew karo to app live rahega. <b>Transfer kar liya? Renewal khatm</b> &mdash; phir koi charge nahi.</p>
       </div>
       <div class="pay-chips"><span class="pay-chip">UPI</span><span class="pay-chip">Credit &amp; Debit Cards</span><span class="pay-chip">Net Banking</span><span class="pay-chip">Wallets</span></div>
       <p class="pay-note">All prices in INR. Revenue from ads is settled directly to your account. &#128274; Secure online payments through our payment gateway partner &mdash; we never see or store your card details.</p>
