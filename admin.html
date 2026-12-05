@@ -280,6 +280,7 @@ body{background:#070b09}
           var u = profs[b.user_id] || {};
           var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(599), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
           var plan = PL[b.plan] || PL.standard;
+          var updN = b.description ? (b.description.match(/\[UPD:/g) || []).length : 0;
           var admob = (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types) ? '<p class="kv"><b>AdMob:</b> ' + esc(b.admob_email || '-') + (b.admob_app_id ? ' &middot; App ID: ' + esc(b.admob_app_id) : '') + (b.admob_pub_id ? ' &middot; Pub ID: ' + esc(b.admob_pub_id) : '') + (b.admob_ad_types ? ' &middot; Ads: ' + esc(b.admob_ad_types) : '') + '</p>' : '';
           return '<div class="card item"><div class="grow"><h3>' + esc(b.app_name || 'App details pending') + '</h3>' +
             '<div class="mt-1"><span class="pill2">' + plan + '</span> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span></div>' +
@@ -290,6 +291,7 @@ body{background:#070b09}
             (b.file_links ? '<p class="kv"><b>Files:</b> ' + esc(b.file_links) + '</p>' : '') + admob +
             '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
             '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + STS.map(function (s) { return '<option' + (s === b.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+            (b.description && b.description.indexOf('PACKAPP:') === 0 ? '<button class=\"btn btn-sm\" data-bu=\"' + b.id + '\" type=\"button\">🔄 Update mark karo' + (updN ? ' (' + updN + ' lage)' : '') + '</button>' : '') +
             '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div></div></div>';
         }).join('') || '<div class="empty-state">No bookings yet.</div>');
       $('#view').onchange = function (e) {
@@ -309,6 +311,18 @@ body{background:#070b09}
         } else { go(); }
       };
       $('#view').onclick = function (e) {
+        var ub = e.target.closest('[data-bu]');
+        if (ub) {
+          if (!confirm('Is app par ek update mark karna hai? Pack ka 1 update quota use hoga.')) { return; }
+          var uid = ub.getAttribute('data-bu');
+          api('/rest/v1/bookings?id=eq.' + uid + '&select=description').then(function (rows) {
+            var dd = (rows && rows[0] && rows[0].description) || '';
+            var nw = new Date();
+            var iso2 = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0') + '-' + String(nw.getDate()).padStart(2, '0');
+            return api('/rest/v1/bookings?id=eq.' + uid, { method: 'PATCH', body: { description: (dd ? dd + '\n' : '') + '[UPD:' + iso2 + ']' } });
+          }).then(show).catch(function (er) { alert(er.message); show(); });
+          return;
+        }
         var b = e.target.closest('[data-bx]'); if (!b) { return; }
         if (confirm('Delete this booking?')) { api('/rest/v1/bookings?id=eq.' + b.getAttribute('data-bx'), { method: 'DELETE' }).then(show).catch(fail); }
       };
