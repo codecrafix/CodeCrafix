@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 <link rel="stylesheet" href="assets/css/style.css?v=20261004d">
-<link rel="stylesheet" href="assets/css/theme-v2.css?v=20261125h">
+<link rel="stylesheet" href="assets/css/theme-v2.css?v=20261205a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"CodeCrafix","url":"https://codecrafix.shop/","logo":"https://codecrafix.shop/assets/img/logo.svg","founder":{"@type":"Person","name":"Vivek Barman"},"address":{"@type":"PostalAddress","addressLocality":"Satna","addressRegion":"Madhya Pradesh","addressCountry":"IN"},"sameAs":["https://www.youtube.com/@codecrafix"]}
 </script>
@@ -105,15 +105,15 @@
   .rs-sub{display:block;color:#42534a;font-size:.85rem;text-align:center}
   .rs-side .stars{color:#f5a623;font-size:1.15rem;letter-spacing:2px}
   .rs-side .tiny{color:#42534a!important}
-  .review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,340px));justify-content:center;gap:20px}
-  .review-card{background:#ffffff!important;border:1px solid #d8ecdf!important;border-radius:18px!important;padding:26px!important;box-shadow:0 16px 36px rgba(11,30,20,.09)!important;text-align:left}
+  .review-grid{display:block}
+  .review-card{background:#ffffff!important;border:1px solid #d8ecdf!important;border-radius:16px!important;padding:18px!important;box-shadow:0 12px 26px rgba(11,30,20,.08)!important;text-align:left}
   .review-head{display:flex;align-items:center;gap:13px;margin-bottom:12px}
-  .review-head .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#ffffff!important;font-weight:800;font-size:1.02rem;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(10,122,75,.30)}
-  .review-head b{display:block;color:#0b1220!important;font-size:1.06rem;line-height:1.25}
+  .review-head .avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#ffffff!important;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(10,122,75,.28)}
+  .review-head b{display:block;color:#0b1220!important;font-size:.98rem;line-height:1.25}
   .review-head .role{display:block;color:#42534a!important;font-size:.82rem;margin-top:1px}
-  .review-card .stars{color:#f5a623!important;font-size:1.05rem;letter-spacing:2px;margin-bottom:10px}
-  .review-card p{color:#33463b!important;font-size:.97rem;line-height:1.55}
-  .review-date{margin-top:16px;padding-top:12px;border-top:1px solid #e7f1ea;color:#42534a!important;font-size:.8rem;font-weight:600}
+  .review-card .stars{color:#f5a623!important;font-size:.95rem;letter-spacing:2px;margin-bottom:8px}
+  .review-card p{color:#33463b!important;font-size:.9rem;line-height:1.5}
+  .review-date{margin-top:12px;padding-top:10px;border-top:1px solid #e7f1ea;color:#42534a!important;font-size:.76rem;font-weight:600}
   .rv-play{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 13px;border:1px solid #bfe6cf;background:#eefaf2;color:#0a7a4b!important;font-weight:700;font-size:.85rem;border-radius:999px;text-decoration:none;transition:background .2s ease}
   .rv-play:hover{background:#dff5e7}
   .review-form-card{max-width:760px;margin:0 auto;background:#ffffff!important;border:1px solid #d8ecdf!important;border-radius:20px!important;padding:34px!important;box-shadow:0 20px 44px rgba(11,30,20,.10)!important}
@@ -135,6 +135,15 @@
   .founder-grid img:hover{transform:scale(1.03);box-shadow:0 28px 52px rgba(11,30,20,.26)}
   .review-card{transition:transform .3s ease,box-shadow .3s ease}
   .review-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px rgba(11,30,20,.13)!important}
+  .rev-row{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .rev-row + .rev-row{margin-top:20px}
+  .rev-track{display:flex;gap:20px;width:max-content;padding:6px 2px;animation:revR 34s linear infinite}
+  .rev-row.rev-rev .rev-track{animation-name:revL}
+  .rev-track .review-card{flex:0 0 300px;width:300px;margin:0}
+  .rev-row:hover .rev-track{animation-play-state:paused}
+  @keyframes revR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  @keyframes revL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){.rev-track{animation:none}}
   .review-form-card{transition:box-shadow .3s ease}
   .review-form-card:hover{box-shadow:0 26px 52px rgba(11,30,20,.13)!important}
   #cf-footer a{transition:color .2s ease}
@@ -346,9 +355,9 @@
 
 <footer id="cf-footer"><div class="foot"><div><a class="foot-logo" href="/"><img src="assets/img/logo.svg" alt="" width="64" height="64"><span>Code<b>Crafix</b></span></a><p class="foot-about">An independent tech studio building apps, games and dev tools &mdash; and helping creators ship them to the world.</p></div><div><h4>Explore</h4><a href="/store">Digital Store</a><a href="/custom-dev">Custom Development</a><a href="/publish-app">Publish Your App</a><a href="/tutorials">Tutorials</a><a href="/contact">Contact Us</a></div><div><h4>Company</h4><a href="/#about">About</a><a href="/#services">Services</a><a href="/#reviews">Reviews</a><a href="/custom-dev#hire">Start a project</a><a href="/contact">Contact</a></div><div><h4>Legal</h4><a href="/business-details">Business Details</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund-policy">Refund Policy</a><a href="/return-policy">Return Policy</a><a href="/cancellation-policy">Cancellation Policy</a></div></div></footer>
 
-<script src="assets/js/config.js?v=20261004o"></script>
+<script src="assets/js/config.js?v=20261205a"></script>
 <script src="assets/js/reviews-data.js?v=20261004b"></script>
-<script src="assets/js/app.js?v=20261125a"></script>
+<script src="assets/js/app.js?v=20261205a"></script>
 <script src="assets/js/auth.js?v=1"></script>
 <script>
 (function(){
