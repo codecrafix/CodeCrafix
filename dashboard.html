@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1200">
 <title>My Dashboard | CodeCrafix</title>
-<meta name="description" content="Your CodeCrafix dashboard — see your booked services, track your app publishing and AdMob work, and book new services.">
+<meta name="description" content="Your CodeCrafix dashboard — see your publishing packs, track your apps, renewals and orders, sab ek jagah.">
 <meta name="author" content="Vivek Barman">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://codecrafix.shop/dashboard">
@@ -19,12 +19,6 @@
   .dash-grid{display:grid;grid-template-columns:340px 1fr;gap:24px;max-width:1180px;margin:0 auto;align-items:start}
   .dash-card{background:#ffffff;border:1px solid #e3efe7;border-radius:20px;box-shadow:0 18px 40px rgba(6,40,24,.07);padding:28px}
   .dash-card h3{font-family:Poppins,Inter,sans-serif;font-size:1.12rem;color:#0b1220;margin-bottom:14px}
-  .prof{text-align:center}
-  .prof .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#fff;font-weight:800;font-size:1.7rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .prof .avatar img{width:100%;height:100%;object-fit:cover}
-  .prof b{display:block;font-size:1.15rem;color:#0b1220}
-  .prof span{display:block;color:#42534a;font-size:.88rem;margin-top:3px;word-break:break-all}
-  .prof .since{margin-top:10px;font-size:.8rem;color:#84968c}
   .bk{border:1px solid #e3efe7;border-radius:15px;padding:18px 20px;margin-bottom:14px;background:#fbfefc}
   .bk .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .bk b{color:#0b1220;font-size:1.02rem}
@@ -34,25 +28,75 @@
   .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.03em}
   .pill.green{background:#e9f9f0;color:#0a7a4b;border:1px solid #bde8cd}
   .pill.amber{background:#fff7e8;color:#9a6a00;border:1px solid #f3ddab}
-  .plan-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .plan-card{border:1.5px solid #e3efe7;border-radius:16px;padding:22px;background:#ffffff}
-  .plan-card h4{font-family:Poppins,Inter,sans-serif;color:#0b1220;font-size:1.02rem;margin-bottom:4px}
-  .plan-card .price{font-size:1.45rem;font-weight:800;color:#0a7a4b;margin:6px 0}
-  .plan-card p{color:#42534a;font-size:.88rem;line-height:1.55;margin-bottom:14px}
+  .pill.navy{background:#0b1220;color:#ffffff;border:1px solid #0b1220}
   .empty{border:1.5px dashed #cfe3d6;border-radius:15px;padding:26px;text-align:center;color:#42534a;font-size:.94rem;line-height:1.6}
   .section-head h2{color:#0b1220!important}
   .section-head p{color:#42534a!important}
-  #btn-logout{color:#0a7a4b!important;border:1.5px solid #0a7a4b!important;background:#ffffff!important;font-weight:700;cursor:pointer}
-  #btn-logout:hover{background:#0a7a4b!important;color:#ffffff!important}
   .fld{margin-bottom:12px;text-align:left}
   .fld label{display:block;font-weight:600;font-size:.84rem;color:#0b1220;margin-bottom:5px}
-  .fld input,.fld textarea{width:100%;padding:10px 12px;border:1.5px solid #d8e4dc;border-radius:10px;font-size:.92rem;font-family:Inter,sans-serif;color:#0b1220;background:#ffffff}
-  .fld input:focus,.fld textarea:focus{outline:none;border-color:#0a7a4b;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
+  .fld input,.fld textarea,.fld select{width:100%;padding:10px 12px;border:1.5px solid #d8e4dc;border-radius:10px;font-size:.92rem;font-family:Inter,sans-serif;color:#0b1220;background:#ffffff}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:#0a7a4b;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
   .fld input[readonly]{background:#f2f7f3;color:#42534a}
   .d-msg{border-radius:10px;padding:10px 12px;font-size:.86rem;margin-top:10px;display:none;text-align:left}
   .d-msg.err{display:block;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
   .d-msg.ok{display:block;background:#ecfdf3;border:1px solid #bbe9c9;color:#065f46}
   .mini-btn{width:100%;padding:11px;border-radius:11px;font-weight:700;font-size:.92rem;cursor:pointer}
+  .d2-prof{padding:0;overflow:hidden}
+  .d2-prof-head{background:linear-gradient(135deg,#0b1220 0%,#0d3b26 60%,#0a7a4b 100%);padding:30px 26px 24px;text-align:center;color:#fff}
+  .d2-prof-head .avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 13px;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#fff;font-weight:800;font-size:1.8rem;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .d2-prof-head .avatar img{width:100%;height:100%;object-fit:cover}
+  .d2-prof-head b{display:block;font-family:Poppins,Inter,sans-serif;font-size:1.28rem;color:#ffffff}
+  .d2-prof-head span{display:block;color:#c9e8d4;font-size:.88rem;margin-top:3px;word-break:break-all}
+  .d2-since{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#eafff2;font-size:.74rem;font-weight:700;letter-spacing:.05em;padding:4px 13px;border-radius:999px;text-transform:uppercase}
+  .d2-prof-body{padding:24px 26px 26px}
+  .d2-prof-body .fld input,.d2-prof-body .fld textarea{padding:12px 14px;border-radius:12px}
+  .d2-sec-label{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#84968c;margin:2px 0 14px}
+  .d2-divider{border:none;border-top:1px dashed #d8e4dc;margin:20px 0}
+  #btn-logout{color:#b3261e!important;border:1.5px solid #e5b4b0!important;background:#ffffff!important;font-weight:700;cursor:pointer;width:100%}
+  #btn-logout:hover{background:#b3261e!important;color:#ffffff!important}
+  .d2-forgot{color:#0a7a4b!important;border:1.5px solid #0a7a4b!important;background:#ffffff!important;font-weight:700;cursor:pointer}
+  .d2-forgot:hover{background:#0a7a4b!important;color:#ffffff!important}
+  .d2-pack{border:1.5px solid #dcebe1;border-radius:18px;overflow:hidden;margin-bottom:18px;background:#ffffff;box-shadow:0 10px 26px rgba(6,40,24,.06)}
+  .d2-pack-head{background:linear-gradient(120deg,#0b1220,#123524);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .d2-pack-head .nm{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:1.08rem}
+  .d2-pack-head .pr{font-weight:800;font-size:1.05rem;color:#7ee2a8}
+  .d2-badge{display:inline-block;background:#f5c518;color:#0b1220;font-size:.68rem;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .d2-badge.blue{background:#dbeafe;color:#1e40af}
+  .d2-pack-body{padding:18px 20px}
+  .d2-quota{display:flex;justify-content:space-between;font-size:.86rem;color:#33463b;font-weight:600;margin-bottom:6px}
+  .d2-bar{height:9px;border-radius:99px;background:#e7f2ea;overflow:hidden;margin-bottom:14px}
+  .d2-bar i{display:block;height:100%;background:linear-gradient(90deg,#0a7a4b,#22c55e);border-radius:99px}
+  .d2-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .d2-stat{flex:1;min-width:120px;background:#f4fbf6;border:1px solid #dcebe1;border-radius:12px;padding:10px 13px;font-size:.82rem;color:#42534a;line-height:1.5}
+  .d2-stat b{display:block;color:#0b1220;font-size:.98rem}
+  .d2-app{border:1px solid #e3efe7;border-radius:13px;padding:13px 15px;margin-top:12px;background:#fbfefc}
+  .d2-app .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .d2-app b{color:#0b1220}
+  .d2-app .meta{color:#42534a;font-size:.84rem;margin-top:4px;line-height:1.55}
+  .d2-app .meta a{color:#0a7a4b;font-weight:600}
+  .d2-renew{margin-top:10px;border-radius:11px;padding:11px 13px;font-size:.86rem;line-height:1.55;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .d2-renew.ok{background:#e9f9f0;border:1px solid #bde8cd;color:#14532d}
+  .d2-renew.warn{background:#fff7e8;border:1px solid #f3ddab;color:#7c4a03}
+  .d2-renew.due{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .d2-renew a{flex:none;background:#0a7a4b;color:#fff!important;font-weight:700;padding:8px 16px;border-radius:9px;text-decoration:none;font-size:.84rem}
+  .d2-renew.due a{background:#b3261e}
+  .d2-form .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .d2-admob{border:1.5px solid #bde8cd;background:#f4fbf6;border-radius:15px;padding:16px 18px 6px;margin:4px 0 14px}
+  .d2-admob h4{font-family:Poppins,Inter,sans-serif;color:#0a7a4b;font-size:.96rem;margin-bottom:10px}
+  .d2-checks{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .d2-checks label{display:flex;align-items:center;gap:7px;font-weight:500;font-size:.9rem;color:#33463b}
+  .d2-checks input{width:auto}
+  .d2-form-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .d2-wa-btn{background:#25d366!important;border:none;color:#08340f!important}
+  .d2-buy{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .d2-buy-card{border:1.5px solid #e3efe7;border-radius:16px;padding:20px;background:#ffffff;position:relative}
+  .d2-buy-card.pop{border-color:#0a7a4b;background:linear-gradient(180deg,#f2fbf5,#ffffff)}
+  .d2-buy-card h4{font-family:Poppins,Inter,sans-serif;color:#0b1220;font-size:1rem;margin-bottom:2px}
+  .d2-buy-card .price{font-size:1.4rem;font-weight:800;color:#0a7a4b;margin:5px 0}
+  .d2-buy-card .price span{font-size:.82rem;color:#42534a;font-weight:600}
+  .d2-buy-card p{color:#42534a;font-size:.86rem;line-height:1.55;margin-bottom:13px}
+  .d2-buy-card .btn{width:100%}
+  .d2-pop-tag{position:absolute;top:-11px;right:14px;background:#f5c518;color:#0b1220;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:3px 10px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -62,42 +106,82 @@
     <div class="section-head" style="max-width:720px;margin:0 auto 40px;text-align:center">
       <span class="eyebrow">👋 My Account</span>
       <h2 id="dash-title">My Dashboard</h2>
-      <p>Your bookings, your apps and your services — sab ek jagah.</p>
+      <p>Your packs, your apps and your services — sab ek jagah.</p>
     </div>
     <div class="dash-grid">
       <div>
-      <div class="dash-card prof">
-        <div class="avatar" id="pf-avatar">?</div>
-        <b id="pf-name">Loading…</b>
-        <span id="pf-email"></span>
-        <div class="since" id="pf-since"></div>
-        <div style="margin-top:20px;border-top:1px dashed #d8e4dc;padding-top:18px">
+      <div class="dash-card d2-prof">
+        <div class="d2-prof-head">
+          <div class="avatar" id="pf-avatar">?</div>
+          <b id="pf-name">Loading…</b>
+          <span id="pf-email"></span>
+          <div><span class="d2-since" id="pf-since" style="display:none"></span></div>
+        </div>
+        <div class="d2-prof-body">
+          <div class="d2-sec-label">Profile details</div>
           <div class="fld"><label for="pf-f-name">Name</label><input id="pf-f-name" type="text" autocomplete="name"></div>
-          <div class="fld"><label for="pf-f-email">Email</label><input id="pf-f-email" type="email" readonly></div>
-          <div class="fld"><label for="pf-f-phone">Phone / WhatsApp</label><input id="pf-f-phone" type="tel" placeholder="e.g. 98765 43210" autocomplete="tel"></div>
+          <div class="fld"><label for="pf-f-email">Email (login ID)</label><input id="pf-f-email" type="email" readonly></div>
+          <div class="fld"><label for="pf-f-phone">Phone / WhatsApp number</label><input id="pf-f-phone" type="tel" placeholder="e.g. 98765 43210" autocomplete="tel"></div>
           <div class="fld"><label for="pf-f-address">Address</label><textarea id="pf-f-address" rows="2" placeholder="City, State — poora address"></textarea></div>
           <button class="btn btn-primary mini-btn" id="btn-profile-save" type="button">Save profile</button>
           <div class="d-msg" id="profile-msg"></div>
+          <hr class="d2-divider">
+          <div class="d2-sec-label">Password &amp; security</div>
+          <div class="fld"><label for="sec-pass">New password</label><input id="sec-pass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password"></div>
+          <div class="fld"><label for="sec-pass2">Confirm new password</label><input id="sec-pass2" type="password" placeholder="Wahi password dobara" autocomplete="new-password"></div>
+          <button class="btn btn-primary mini-btn" id="btn-pass-save" type="button">Change password</button>
+          <button class="btn btn-outline mini-btn d2-forgot" id="btn-forgot" type="button" style="margin-top:10px">Forgot password? Email reset link</button>
+          <div class="d-msg" id="sec-msg"></div>
+          <hr class="d2-divider">
+          <button class="btn btn-outline" id="btn-logout" type="button">Logout</button>
         </div>
-        <button class="btn btn-outline btn-block" id="btn-logout" style="margin-top:20px;width:100%">Logout</button>
-      </div>
-      <div class="dash-card" style="margin-top:24px">
-        <h3>🔐 Security</h3>
-        <div class="fld"><label for="sec-pass">New password</label><input id="sec-pass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password"></div>
-        <div class="fld"><label for="sec-pass2">Confirm new password</label><input id="sec-pass2" type="password" placeholder="Wahi password dobara" autocomplete="new-password"></div>
-        <button class="btn btn-primary mini-btn" id="btn-pass-save" type="button">Change password</button>
-        <button class="btn btn-outline mini-btn" id="btn-forgot" type="button" style="margin-top:10px;color:#0a7a4b;border:1.5px solid #0a7a4b;background:#ffffff">Forgot password? Email reset link</button>
-        <div class="d-msg" id="sec-msg"></div>
       </div>
       </div>
       <div>
         <div class="dash-card" id="pay-banner" style="margin-bottom:24px;display:none;border-color:#bde8cd;background:#f4fbf6">
           <h3 style="color:#0a7a4b">🎉 Payment ho gaya!</h3>
-          <p style="color:#33463b;font-size:.94rem;line-height:1.6">Tumhari booking niche <b>My Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.</p>
+          <p style="color:#33463b;font-size:.94rem;line-height:1.6" id="pay-banner-text">Tumhara pack niche <b>My Packs &amp; Orders</b> me activate ho gaya hai. Ab neeche wale form se apne app ki details bhej do — hamari team 24 ghante ke andar kaam shuru karegi.</p>
         </div>
         <div class="dash-card" style="margin-bottom:24px">
-          <h3>📦 My Orders</h3>
+          <h3>📦 My Packs &amp; Orders</h3>
           <div id="bk-list"><div class="empty">Loading your orders…</div></div>
+        </div>
+        <div class="dash-card d2-form" id="app-form-card" style="margin-bottom:24px;display:none">
+          <h3>📱 Apne App ki Details Bhejo</h3>
+          <p style="color:#42534a;font-size:.9rem;line-height:1.6;margin-bottom:16px">Pack activate ho gaya hai. Jis app ko publish karna hai, uski details yahan bhar do — ya seedha WhatsApp par bhej do, dono chalega.</p>
+          <div class="d-msg" id="af-msg" style="margin:0 0 14px"></div>
+          <div class="fld"><label for="af-pack">Kaun se pack se publish karna hai?</label><select id="af-pack"></select></div>
+          <div class="two">
+            <div class="fld"><label for="af-app">App name *</label><input id="af-app" type="text" placeholder="e.g. Kirana Billing App"></div>
+            <div class="fld"><label for="af-pkg">Package name (applicationId)</label><input id="af-pkg" type="text" placeholder="e.g. com.yourname.app"></div>
+          </div>
+          <div class="two">
+            <div class="fld"><label for="af-cat">App category</label>
+              <select id="af-cat"><option>Utility / Tool</option><option>Game</option><option>Business</option><option>Education</option><option>Entertainment</option><option>Shopping</option><option>Other</option></select></div>
+            <div class="fld"><label for="af-links">App file / screenshot links</label><input id="af-links" type="text" placeholder="Google Drive link (AAB, icon, screenshots)"></div>
+          </div>
+          <div class="fld"><label for="af-desc">App ke baare me short me</label><textarea id="af-desc" rows="3" placeholder="App kya karta hai, kis ke liye hai — 2-3 line me"></textarea></div>
+          <div class="fld"><label for="af-file">AAB / APK file upload karo (max 50MB)</label><input id="af-file" type="file" accept=".aab,.apk"><p style="font-size:.8rem;color:#61766a;margin-top:5px">File 50MB se badi hai to upar Drive link de do — ya baad me WhatsApp par bhej dena.</p></div>
+          <div class="d2-admob" id="af-admob-box" style="display:none">
+            <h4>📢 AdMob details (tumhare pack me AdMob shamil hai)</h4>
+            <div class="two">
+              <div class="fld"><label for="af-am-email">AdMob account email</label><input id="af-am-email" type="email" placeholder="AdMob wala Gmail"></div>
+              <div class="fld"><label for="af-am-appid">AdMob App ID (agar hai to)</label><input id="af-am-appid" type="text" placeholder="ca-app-pub-xxxx~yyyy"></div>
+            </div>
+            <div class="fld"><label for="af-am-pubid">AdMob Publisher ID (agar hai to)</label><input id="af-am-pubid" type="text" placeholder="pub-xxxxxxxxxxxxxxxx"></div>
+            <div class="fld" style="margin-bottom:8px"><label>Kaun se ads chahiye?</label>
+              <div class="d2-checks">
+                <label><input type="checkbox" class="af-am-type" value="Banner" checked> Banner</label>
+                <label><input type="checkbox" class="af-am-type" value="Interstitial" checked> Interstitial</label>
+                <label><input type="checkbox" class="af-am-type" value="Rewarded"> Rewarded</label>
+                <label><input type="checkbox" class="af-am-type" value="App Open"> App Open</label>
+              </div>
+            </div>
+          </div>
+          <div class="d2-form-btns">
+            <button class="btn btn-primary mini-btn" id="af-submit" type="button" style="padding:13px">Submit karo →</button>
+            <button class="btn mini-btn d2-wa-btn" id="af-chat" type="button" style="padding:13px">💬 Save karke WhatsApp par bhejo</button>
+          </div>
         </div>
         <div class="dash-card" style="margin-bottom:24px">
           <h3>🛠️ My Enquiries <span style="font-weight:500;font-size:.82rem;color:#61766a">(Custom app / game ke liye)</span></h3>
@@ -108,22 +192,36 @@
           <div id="msg-list"><div class="empty">Loading your messages…</div></div>
         </div>
         <div class="dash-card">
-          <h3>🚀 Book a service</h3>
-          <div class="plan-cards">
-            <div class="plan-card">
-              <h4>Google Play Publishing</h4>
-              <div class="price">₹799<span style="font-size:.85rem;color:#42534a;font-weight:600">/month</span></div>
-              <p>App live within 3 days on our verified console. Listing, screenshots, ASO and 1 update/month included.</p>
-              <a class="btn btn-primary btn-block" href="booking.html?plan=standard" style="width:100%">Book Standard</a>
+          <h3>🚀 Publishing Packs — naya pack lo</h3>
+          <div class="d2-buy">
+            <div class="d2-buy-card">
+              <h4>Starter Pack</h4>
+              <div class="price">₹599 <span>one-time</span></div>
+              <p>1 App/Game publish · Listing + screenshots · 5 din ke andar publish · Transfer ₹499 add-on</p>
+              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
             </div>
-            <div class="plan-card">
-              <h4>Publishing + AdMob</h4>
-              <div class="price">₹1,499<span style="font-size:.85rem;color:#42534a;font-weight:600">/month</span></div>
-              <p>Publishing plus full AdMob setup with hosting — account, ad units and placement, with 3 updates/month.</p>
-              <a class="btn btn-primary btn-block" href="booking.html?plan=admob" style="width:100%">Book AdMob Plan</a>
+            <div class="d2-buy-card pop">
+              <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
+              <h4>Creator Pack</h4>
+              <div class="price">₹999 <span>one-time</span></div>
+              <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE</p>
+              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
+            </div>
+            <div class="d2-buy-card">
+              <h4>Growth Pack</h4>
+              <div class="price">₹1,499 <span>one-time</span></div>
+              <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE</p>
+              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
+            </div>
+            <div class="d2-buy-card">
+              <h4>Pro Pack</h4>
+              <div class="price">₹1,999 <span>one-time</span></div>
+              <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE</p>
+              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
             </div>
           </div>
-          <p style="margin-top:16px;color:#42534a;font-size:.9rem">Custom app ya game banwana hai? <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">Custom Development dekho →</a></p>
+          <p style="margin-top:16px;color:#42534a;font-size:.9rem">Bulk / zyada apps ke liye <a href="https://wa.me/916262262913?text=Hi%20CodeCrafix!%20Mujhe%20Custom%20Pack%20chahiye" target="_blank" rel="noopener" style="color:#0a7a4b;font-weight:600">Custom Pack — WhatsApp par baat karo →</a></p>
+          <p style="margin-top:6px;color:#42534a;font-size:.9rem">Custom app ya game banwana hai? <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">Custom Development dekho →</a></p>
         </div>
       </div>
     </div>
@@ -137,6 +235,45 @@
 (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ini(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
+  function fmtDate(v) { try { return new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  var PACKS = {
+    starter: { name: 'Starter Pack', price: 599, pub: 1, tr: 0, admob: false, fast: false },
+    creator: { name: 'Creator Pack', price: 999, pub: 2, tr: 2, admob: false, fast: true },
+    growth: { name: 'Growth Pack', price: 1499, pub: 2, tr: 2, admob: true, fast: true },
+    pro: { name: 'Pro Pack', price: 1999, pub: 4, tr: 4, admob: true, fast: true }
+  };
+  var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
+  var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
+  var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓' };
+  function descOf(b) { return String((b && b.description) || ''); }
+  function isPackBuy(b) { return !!PACKS[b.plan] && descOf(b).indexOf('RZP:') === 0; }
+  function isAppRow(b) { return descOf(b).indexOf('PACKAPP:') === 0; }
+  function appPackId(b) { var m = descOf(b).match(/^PACKAPP:([^\n]+)/); return m ? m[1].trim() : ''; }
+  function liveDateOf(b) { var m = descOf(b).match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
+  function detailLines(b) {
+    var det = [];
+    var cd = cleanDesc(b);
+    if (cd) { det.push('<div>' + esc(cd) + '</div>'); }
+    if (b.file_links) {
+      String(b.file_links).split(' | ').forEach(function (seg) {
+        seg = seg.trim(); if (!seg) { return; }
+        if (/^https?:\/\//i.test(seg)) { det.push('<div>📎 <a href="' + esc(seg) + '" target="_blank" rel="noopener">App files / screenshots ↗</a></div>'); }
+        else if (seg.indexOf('storage:') === 0) { det.push('<div>📎 <a href="#" data-storage="' + esc(seg.slice(8)) + '">Uploaded AAB/APK file — Download ↗</a></div>'); }
+        else { det.push('<div>📎 ' + esc(seg) + '</div>'); }
+      });
+    }
+    if (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types) {
+      var am = [];
+      if (b.admob_email) { am.push(esc(b.admob_email)); }
+      if (b.admob_app_id) { am.push('App: ' + esc(b.admob_app_id)); }
+      if (b.admob_pub_id) { am.push('Pub: ' + esc(b.admob_pub_id)); }
+      if (b.admob_ad_types) { am.push('Ads: ' + esc(b.admob_ad_types)); }
+      det.push('<div>📢 AdMob — ' + am.join(' · ') + '</div>');
+    }
+    return det;
+  }
   document.getElementById('btn-logout').addEventListener('click', function () { CF_AUTH.signOut(); location.href = 'index.html'; });
   CF_AUTH.ensure().then(function (s) {
     if (!s || !s.user) { location.replace('login.html?next=dashboard.html'); return; }
@@ -146,8 +283,7 @@
     document.getElementById('dash-title').textContent = 'Welcome, ' + name.split(' ')[0];
     var av = document.getElementById('pf-avatar');
     if (m.avatar_url || m.picture) { av.innerHTML = '<img src="' + esc(m.avatar_url || m.picture) + '" alt="">'; } else { av.textContent = ini(name); }
-    if (u.created_at) { try { document.getElementById('pf-since').textContent = 'Member since ' + new Date(u.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) {} }
-    /* keep the profile row in sync, then fill the editable profile form */
+    if (u.created_at) { try { var sd = document.getElementById('pf-since'); sd.textContent = 'Member since ' + new Date(u.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); sd.style.display = 'inline-block'; } catch (e) {} }
     function dmsg(id, text, ok) { var e = document.getElementById(id); e.textContent = text; e.className = 'd-msg ' + (ok ? 'ok' : 'err'); }
     document.getElementById('pf-f-email').value = u.email || '';
     document.getElementById('pf-f-name').value = name;
@@ -181,7 +317,6 @@
         })
         .catch(function () { b.disabled = false; b.textContent = 'Save profile'; dmsg('profile-msg', 'Network error. Dobara try karo.'); });
     });
-    /* security: change password (logged in) + forgot password (reset email) */
     document.getElementById('btn-pass-save').addEventListener('click', function () {
       var p1 = document.getElementById('sec-pass').value, p2 = document.getElementById('sec-pass2').value;
       if (p1.length < 6) { dmsg('sec-msg', 'Password kam se kam 6 characters ka ho.'); return; }
@@ -202,8 +337,6 @@
         .then(function () { b.disabled = false; b.textContent = 'Forgot password? Email reset link'; dmsg('sec-msg', 'Reset link tumhare email (' + u.email + ') par bhej diya hai. Email kholkar link se naya password set karo.', true); })
         .catch(function () { b.disabled = false; b.textContent = 'Forgot password? Email reset link'; dmsg('sec-msg', 'Network error. Dobara try karo.'); });
     });
-    /* everything the user has sent: custom-dev enquiries + contact messages */
-    function fmtDate(v) { try { return new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
     fetch(CF_AUTH.base + '/rest/v1/custom_orders?email=eq.' + encodeURIComponent(u.email) + '&order=created_at.desc&limit=20', { headers: CF_AUTH.headers() })
       .then(function (r) { return r.json(); })
       .then(function (rows) {
@@ -228,90 +361,254 @@
         }).join('');
       })
       .catch(function () { document.getElementById('msg-list').innerHTML = '<div class="empty">Messages load nahi ho paye. Page refresh karke dobara dekho.</div>'; });
-    /* bookings */
+    /* ---------------- bookings: packs, apps, orders ---------------- */
+    var ROWS = [];
+    function statusPill(st) { return '<span class="pill ' + (st === 'published' || st === 'transferred' || st === 'completed' ? 'green' : 'amber') + '">' + esc(STATUS_LABEL[st] || st || 'booked') + '</span>'; }
+    function renewBlock(a) {
+      if (a.status === 'transferred') { return '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai — <b>renewal khatm</b>, ab koi charge nahi.</span></div>'; }
+      if (a.status !== 'published') { return ''; }
+      var ld = liveDateOf(a);
+      if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Renewal countdown yahan jald dikhega.</span></div>'; }
+      var start = new Date(ld + 'T00:00:00');
+      var expiry = new Date(start.getTime() + 30 * 86400000);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var left = Math.round((expiry - today) / 86400000);
+      if (left > 10) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me <b>' + left + ' din</b> bache (₹199 / 30 din).</span></div>'; }
+      if (left > 0) { return '<div class="d2-renew warn"><span>⏳ Renewal me sirf <b>' + left + ' din</b> bache hain — app live rakhne ke liye renew kar lo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>'; }
+      return '<div class="d2-renew due"><span>🔴 <b>Renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>';
+    }
+    function appRowHtml(a) {
+      var det = detailLines(a);
+      return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + '</div>' +
+        '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
+        (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
+        renewBlock(a) + '</div>';
+    }
+    function packCard(p, myApps) {
+      var P = PACKS[p.plan];
+      var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
+      var used = live.length, left = Math.max(0, P.pub - used);
+      var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
+      var trLeft = Math.max(0, P.tr - transferred);
+      var pct = Math.min(100, Math.round(used / P.pub * 100));
+      var badges = (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
+      var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Transfer FREE bache</div>' : '<div class="d2-stat"><b>₹499</b>Transfer add-on se milega</div>';
+      var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
+        '<div class="d2-pack-body">' +
+        '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
+        '<div class="d2-quota"><span>Publish quota</span><span>' + used + ' / ' + P.pub + ' use hua</span></div>' +
+        '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? 'Shamil hai' : 'Nahi hai') + '</b>AdMob setup</div></div>';
+      if (live.length) { html += live.map(appRowHtml).join(''); }
+      else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
+      if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
+      if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer Add-on ₹499 lo →</a></div>'; }
+      return html + '</div></div>';
+    }
+    function legacyCard(b) {
+      var plan = PACKS[b.plan] ? PACKS[b.plan].name + ' — ' + inr(PACKS[b.plan].price) : (LEGACY_LABEL[b.plan] || 'Play Publishing Standard — ₹799/mo');
+      var paid = (b.payment_status || 'pending') === 'paid';
+      var title = b.app_name && b.app_name !== 'App details pending' ? b.app_name : plan;
+      var det = detailLines(b);
+      return '<div class="bk"><div class="row"><b>' + esc(title) + '</b><span class="pill green">' + esc(b.status || 'booked') + '</span></div>' +
+        '<div class="meta">' + (title !== plan ? plan + ' · ' : '') + (b.package_name ? esc(b.package_name) + ' · ' : '') + (b.category ? esc(b.category) + ' · ' : '') + 'Ordered on ' + fmtDate(b.created_at) + ' · Payment: <span class="pill ' + (paid ? 'green' : 'amber') + '">' + esc(b.payment_status || 'pending') + '</span>' + (b.app_name === 'App details pending' && !PACKS[b.plan] ? '<br>App details pending — hamari team tumse details legi.' : '') + '</div>' +
+        (det.length ? '<div class="details">' + det.join('') + '</div>' : '') + '</div>';
+    }
+    function renderBookings() {
+      var box = document.getElementById('bk-list');
+      if (!ROWS.length) { box.innerHTML = '<div class="empty">Abhi tak koi order nahi hai.<br>Niche se apna pehla pack lo — app publish karwana ab bahut asaan hai.</div>'; renderAppForm(); return; }
+      var packs = ROWS.filter(isPackBuy);
+      var apps = ROWS.filter(isAppRow);
+      var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b); });
+      var html = '';
+      packs.forEach(function (p) { html += packCard(p, apps.filter(function (a) { return appPackId(a) === String(p.id); })); });
+      others.forEach(function (b) { html += legacyCard(b); });
+      apps.filter(function (a) { return !packs.some(function (p) { return String(p.id) === appPackId(a); }); }).forEach(function (a) { html += legacyCard(a); });
+      box.innerHTML = html || '<div class="empty">Abhi tak koi order nahi hai.</div>';
+      box.querySelectorAll('a[data-storage]').forEach(function (a) {
+        var path = a.getAttribute('data-storage');
+        fetch(CF_AUTH.base + '/storage/v1/object/sign/app-files/' + path, { method: 'POST', headers: CF_AUTH.headers(), body: JSON.stringify({ expiresIn: 3600 }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.signedURL) { a.href = CF_AUTH.base + '/storage/v1' + d.signedURL; a.target = '_blank'; a.rel = 'noopener'; } })
+          .catch(function () {});
+      });
+      renderAppForm();
+    }
     function loadBookings() {
-      fetch(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&order=created_at.desc', { headers: CF_AUTH.headers() })
+      return fetch(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&order=created_at.desc', { headers: CF_AUTH.headers() })
         .then(function (r) { return r.json(); })
-        .then(function (rows) {
-          var box = document.getElementById('bk-list');
-          if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Abhi tak koi order nahi hai.<br>Niche se apni pehli service book karo — app publish ya AdMob setup.</div>'; return; }
-          box.innerHTML = rows.map(function (b) {
-            var plan = b.plan === 'admob' ? 'Publishing + AdMob — ₹1,499/mo' : 'Play Publishing Standard — ₹799/mo';
-            var dt = ''; try { dt = new Date(b.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) {}
-            var paid = (b.payment_status || 'pending') === 'paid';
-            var title = b.app_name && b.app_name !== 'App details pending' ? b.app_name : plan;
-            var det = [];
-            if (b.description && String(b.description).indexOf('RZP:') !== 0) { det.push('<div>' + esc(b.description) + '</div>'); }
-            if (b.file_links) {
-              String(b.file_links).split(' | ').forEach(function (seg) {
-                seg = seg.trim(); if (!seg) { return; }
-                if (/^https?:\/\//i.test(seg)) { det.push('<div>📎 <a href="' + esc(seg) + '" target="_blank" rel="noopener">App files / screenshots ↗</a></div>'); }
-                else if (seg.indexOf('storage:') === 0) { det.push('<div>📎 <a href="#" data-storage="' + esc(seg.slice(8)) + '">Uploaded AAB/APK file — Download ↗</a></div>'); }
-                else { det.push('<div>📎 ' + esc(seg) + '</div>'); }
-              });
-            }
-            if (b.plan === 'admob' && (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types)) {
-              var am = [];
-              if (b.admob_email) { am.push(esc(b.admob_email)); }
-              if (b.admob_app_id) { am.push('App: ' + esc(b.admob_app_id)); }
-              if (b.admob_pub_id) { am.push('Pub: ' + esc(b.admob_pub_id)); }
-              if (b.admob_ad_types) { am.push('Ads: ' + esc(b.admob_ad_types)); }
-              det.push('<div>📢 AdMob — ' + am.join(' · ') + '</div>');
-            }
-            return '<div class="bk"><div class="row"><b>' + esc(title) + '</b><span class="pill green">' + esc(b.status || 'booked') + '</span></div>' +
-              '<div class="meta">' + (title !== plan ? plan + ' · ' : '') + (b.package_name ? esc(b.package_name) + ' · ' : '') + (b.category ? esc(b.category) + ' · ' : '') + 'Ordered on ' + dt + ' · Payment: <span class="pill ' + (paid ? 'green' : 'amber') + '">' + esc(b.payment_status || 'pending') + '</span>' + (b.app_name === 'App details pending' ? '<br>App details pending — hamari team tumse details legi.' : '') + '</div>' +
-              (det.length ? '<div class="details">' + det.join('') + '</div>' : '') + '</div>';
-          }).join('');
-          box.querySelectorAll('a[data-storage]').forEach(function (a) {
-            var path = a.getAttribute('data-storage');
-            fetch(CF_AUTH.base + '/storage/v1/object/sign/app-files/' + path, { method: 'POST', headers: CF_AUTH.headers(), body: JSON.stringify({ expiresIn: 3600 }) })
-              .then(function (r) { return r.json(); })
-              .then(function (d) { if (d && d.signedURL) { a.href = CF_AUTH.base + '/storage/v1' + d.signedURL; a.target = '_blank'; a.rel = 'noopener'; } })
-              .catch(function () {});
-          });
-        })
+        .then(function (rows) { ROWS = rows || []; renderBookings(); })
         .catch(function () { document.getElementById('bk-list').innerHTML = '<div class="empty">Orders load nahi ho paye. Page refresh karke dobara dekho.</div>'; });
     }
-    /* payment return: Razorpay redirects here after a successful payment —
-       turn it into an order (once per payment id), then show the list. */
+    /* ---------------- app details form ---------------- */
+    function packLeft(p) {
+      var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled'; }).length;
+      return PACKS[p.plan].pub - used;
+    }
+    function syncAdmobBox() {
+      var sel = document.getElementById('af-pack');
+      var p = ROWS.filter(function (r) { return String(r.id) === sel.value; })[0];
+      document.getElementById('af-admob-box').style.display = (p && PACKS[p.plan] && PACKS[p.plan].admob) ? '' : 'none';
+    }
+    function renderAppForm() {
+      var card = document.getElementById('app-form-card');
+      var packs = ROWS.filter(isPackBuy).filter(function (p) { return packLeft(p) > 0; });
+      if (!packs.length) { card.style.display = 'none'; return; }
+      card.style.display = '';
+      var sel = document.getElementById('af-pack');
+      var cur = sel.value;
+      sel.innerHTML = packs.map(function (p) { return '<option value="' + p.id + '">' + esc(PACKS[p.plan].name) + ' — ' + packLeft(p) + ' publish bacha</option>'; }).join('');
+      if (cur && packs.some(function (p) { return String(p.id) === cur; })) { sel.value = cur; }
+      syncAdmobBox();
+    }
+    document.getElementById('af-pack').addEventListener('change', syncAdmobBox);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('[data-pack-link]') : null;
+      if (!a) { return; }
+      var sel = document.getElementById('af-pack');
+      sel.value = a.getAttribute('data-pack-link');
+      syncAdmobBox();
+      document.getElementById('app-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    function afMsg(t, ok) { dmsg('af-msg', t, ok); }
+    function submitApp(viaChat, btn) {
+      var sel = document.getElementById('af-pack');
+      var pack = ROWS.filter(function (r) { return String(r.id) === sel.value; })[0];
+      if (!pack || !PACKS[pack.plan]) { afMsg('Pehle ek pack select karo.'); return; }
+      if (packLeft(pack) <= 0) { afMsg('Is pack ka publish quota khatam ho gaya hai. Naya pack lo ya dusra pack select karo.'); return; }
+      var appName = document.getElementById('af-app').value.trim();
+      if (!appName) { afMsg('App ka name zaroor bharo.'); return; }
+      var P = PACKS[pack.plan];
+      var types = [];
+      document.querySelectorAll('.af-am-type:checked').forEach(function (c) { types.push(c.value); });
+      var fileInput = document.getElementById('af-file');
+      var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (file && file.size > 50 * 1024 * 1024) { afMsg('File 50MB se badi hai — Drive link de do, ya file hata kar aage badho.'); return; }
+      var descText = document.getElementById('af-desc').value.trim();
+      var row = {
+        user_id: u.id, plan: pack.plan, app_name: appName,
+        package_name: document.getElementById('af-pkg').value.trim() || null,
+        category: document.getElementById('af-cat').value,
+        description: 'PACKAPP:' + pack.id + (descText ? '\n' + descText : ''),
+        file_links: null,
+        admob_email: P.admob ? (document.getElementById('af-am-email').value.trim() || null) : null,
+        admob_app_id: P.admob ? (document.getElementById('af-am-appid').value.trim() || null) : null,
+        admob_pub_id: P.admob ? (document.getElementById('af-am-pubid').value.trim() || null) : null,
+        admob_ad_types: P.admob ? types.join(', ') : null,
+        status: 'booked', payment_status: 'paid'
+      };
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      function done(ok) {
+        btn.disabled = false; btn.textContent = oldLabel;
+        if (!ok) { return; }
+        afMsg('✅ App details mil gayi! Tumhara app upar My Packs me dikh raha hai. Hamari team 24 ghante ke andar kaam shuru karegi.', true);
+        var waText = 'Hi CodeCrafix! Maine ' + P.name + ' se app submit kiya hai.\nApp: ' + appName +
+          (row.package_name ? '\nPackage: ' + row.package_name : '') + '\nCategory: ' + row.category +
+          (descText ? '\nDetails: ' + descText : '') + (row.file_links ? '\nFiles: ' + String(row.file_links).replace(' | ', ', ') : '');
+        ['af-app', 'af-pkg', 'af-links', 'af-desc'].forEach(function (id) { document.getElementById(id).value = ''; });
+        if (fileInput) { fileInput.value = ''; }
+        loadBookings();
+        if (viaChat) { window.open('https://wa.me/916262262913?text=' + encodeURIComponent(waText), '_blank'); }
+      }
+      function postRow() {
+        btn.textContent = 'Save ho raha hai…';
+        fetch(CF_AUTH.base + '/rest/v1/bookings', { method: 'POST', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) })
+          .then(function (r) { if (r.ok) { done(true); } else { btn.disabled = false; btn.textContent = oldLabel; afMsg('Details save nahi hui (' + r.status + '). Dobara try karo.'); } })
+          .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('Network error. Dobara try karo.'); });
+      }
+      var driveLink = document.getElementById('af-links').value.trim() || null;
+      if (file) {
+        btn.textContent = 'File upload ho rahi hai…';
+        var safe = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+        var path = u.id + '/' + Date.now() + '-' + safe;
+        var sess = CF_AUTH.getSession();
+        fetch(CF_AUTH.base + '/storage/v1/object/app-files/' + path, { method: 'POST', headers: { apikey: CF_AUTH.key, Authorization: 'Bearer ' + (sess && sess.access_token ? sess.access_token : CF_AUTH.key), 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file })
+          .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+          .then(function () { row.file_links = ['storage:' + path, driveLink].filter(Boolean).join(' | '); postRow(); })
+          .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('File upload nahi hui. Drive link use karo, ya file hata kar dobara try karo.'); });
+      } else {
+        row.file_links = driveLink;
+        postRow();
+      }
+    }
+    document.getElementById('af-submit').addEventListener('click', function () { submitApp(false, this); });
+    document.getElementById('af-chat').addEventListener('click', function () { submitApp(true, this); });
+    /* ---------------- payment return ---------------- */
     var q = new URLSearchParams(location.search);
-    var paidPlan = q.get('paid') === 'admob' ? 'admob' : (q.get('paid') === 'standard' ? 'standard' : null);
+    var KNOWN = { standard: 1, admob: 1, starter: 1, creator: 1, growth: 1, pro: 1, renewal: 1, transfer: 1 };
+    var paidPlan = KNOWN[q.get('paid')] ? q.get('paid') : null;
     var payId = q.get('razorpay_payment_id') || '';
     function getJson(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }); }
-    function finishReturn() {
+    function bannerFor(plan) {
+      var t = document.getElementById('pay-banner-text');
+      if (PACKS[plan]) { var P = PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> activate ho gaya hai — ' + P.pub + ' publish' + (P.tr ? ' + ' + P.tr + ' transfer FREE' : '') + (P.admob ? ' + AdMob setup' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
+      else if (plan === 'renewal') { t.innerHTML = 'Tumhara <b>console renewal</b> ho gaya hai — live app ka hosting time 30 din badha diya gaya hai. Countdown niche app ke saath dikh raha hai.'; }
+      else if (plan === 'transfer') { t.innerHTML = 'Tumhara <b>Transfer Add-on</b> activate ho gaya hai. Hamari team 24 ghante ke andar tumse sampark karke transfer process shuru karegi.'; }
+      else { t.innerHTML = 'Tumhari booking niche <b>My Packs &amp; Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.'; }
       document.getElementById('pay-banner').style.display = '';
+    }
+    function finishReturn() {
+      bannerFor(paidPlan);
       try { history.replaceState({}, '', 'dashboard.html'); } catch (e) {}
       loadBookings();
     }
     function createFallbackOrder() {
       var tag = payId ? 'RZP:' + payId : 'RZP:page-return';
+      var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹499' : 'App details pending');
       var checkUrl = payId
         ? CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&description=eq.' + encodeURIComponent(tag) + '&select=id'
         : CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 30 * 60000).toISOString()) + '&select=id';
       return getJson(checkUrl).then(function (found) {
-        if (found && found.length) { return null; }
-        return fetch(CF_AUTH.base + '/rest/v1/bookings', { method: 'POST', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify({ user_id: u.id, plan: paidPlan, app_name: 'App details pending', description: tag, status: 'booked', payment_status: 'paid' }) });
+        if (found && found.length) { return 'exists'; }
+        return fetch(CF_AUTH.base + '/rest/v1/bookings', { method: 'POST', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify({ user_id: u.id, plan: paidPlan, app_name: appName, description: tag, status: 'booked', payment_status: 'paid' }) }).then(function () { return 'created'; });
       });
     }
+    function isoLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function extendRenewal() {
+      var cands = ROWS.filter(function (b) { return isAppRow(b) && b.status === 'published' && liveDateOf(b); }).map(function (b) {
+        var start = new Date(liveDateOf(b) + 'T00:00:00');
+        return { b: b, expiry: new Date(start.getTime() + 30 * 86400000) };
+      }).sort(function (x, y) { return x.expiry - y.expiry; });
+      if (!cands.length) { return Promise.resolve(); }
+      var c = cands[0];
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var newExpiry = new Date(Math.max(c.expiry.getTime(), today.getTime()) + 30 * 86400000);
+      var newAnchor = new Date(newExpiry.getTime() - 30 * 86400000);
+      var nd = descOf(c.b).replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/, '[LIVE:' + isoLocal(newAnchor) + ']');
+      return fetch(CF_AUTH.base + '/rest/v1/bookings?id=eq.' + c.b.id, { method: 'PATCH', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify({ description: nd }) }).catch(function () {});
+    }
     if (paidPlan) {
-      /* 1) the normal path: the user filled the details form before paying, so a
-         pending order exists — mark THAT order paid (all details stay attached). */
-      getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.pending&order=created_at.desc&limit=1&select=id')
-        .then(function (rows) {
-          if (rows && rows.length) {
-            return fetch(CF_AUTH.base + '/rest/v1/bookings?id=eq.' + rows[0].id, { method: 'PATCH', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify({ payment_status: 'paid' }) });
-          }
-          /* 2) no pending order: maybe this return was already processed — a paid
-             order for this plan from the last 2 hours means do nothing new. */
-          return getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 2 * 3600000).toISOString()) + '&select=id')
-            .then(function (found) {
-              if (found && found.length) { return null; }
-              /* 3) paid via a directly shared payment link (no form): create the order. */
-              return createFallbackOrder();
-            });
-        })
-        .then(finishReturn)
-        .catch(function () { loadBookings(); });
+      if (paidPlan === 'standard' || paidPlan === 'admob') {
+        getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.pending&order=created_at.desc&limit=1&select=id')
+          .then(function (rows) {
+            if (rows && rows.length) {
+              return fetch(CF_AUTH.base + '/rest/v1/bookings?id=eq.' + rows[0].id, { method: 'PATCH', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify({ payment_status: 'paid' }) });
+            }
+            return getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 2 * 3600000).toISOString()) + '&select=id')
+              .then(function (found) {
+                if (found && found.length) { return null; }
+                return createFallbackOrder();
+              });
+          })
+          .then(finishReturn)
+          .catch(function () { loadBookings(); });
+      } else if (paidPlan === 'renewal') {
+        loadBookings().then(function () {
+          return createFallbackOrder().then(function (res) {
+            if (res === 'created') { return extendRenewal().then(function () { return loadBookings(); }); }
+            return null;
+          });
+        }).then(finishReturn).catch(function () { loadBookings(); });
+      } else {
+        getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 2 * 3600000).toISOString()) + '&select=id')
+          .then(function (found) {
+            if (found && found.length) { return null; }
+            return createFallbackOrder();
+          })
+          .then(finishReturn)
+          .catch(function () { loadBookings(); });
+      }
     } else {
       loadBookings();
     }
