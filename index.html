@@ -135,7 +135,10 @@
   .founder-grid img:hover{transform:scale(1.03);box-shadow:0 28px 52px rgba(11,30,20,.26)}
   .review-card{transition:transform .3s ease,box-shadow .3s ease}
   .review-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px rgba(11,30,20,.13)!important}
-  .rev-row{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .rev-row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .rev-row::-webkit-scrollbar{display:none}
+  .rev-row:active{cursor:grabbing}
+  .rev-row.rev-hold .rev-track{animation-play-state:paused}
   .rev-row + .rev-row{margin-top:20px}
   .rev-track{display:flex;gap:20px;width:max-content;padding:6px 2px;animation:revR 34s linear infinite}
   .rev-row.rev-rev .rev-track{animation-name:revL}
@@ -225,7 +228,7 @@
               <li>App live within 3 days</li>
               <li>No $25 console fee for you</li>
               <li>Listing, screenshots &amp; ASO included</li>
-              <li>1 app update every month</li>
+              <li>Lifetime live &mdash; pack kabhi expire nahi hota</li>
             </ul>
             <div class="price">&#8377;599 <small>one-time se shuru</small></div>
             <a class="btn btn-primary go" href="publish-app.html">Check Now</a>
@@ -355,9 +358,9 @@
 
 <footer id="cf-footer"><div class="foot"><div><a class="foot-logo" href="/"><img src="assets/img/logo.svg" alt="" width="64" height="64"><span>Code<b>Crafix</b></span></a><p class="foot-about">An independent tech studio building apps, games and dev tools &mdash; and helping creators ship them to the world.</p></div><div><h4>Explore</h4><a href="/store">Digital Store</a><a href="/custom-dev">Custom Development</a><a href="/publish-app">Publish Your App</a><a href="/tutorials">Tutorials</a><a href="/contact">Contact Us</a></div><div><h4>Company</h4><a href="/#about">About</a><a href="/#services">Services</a><a href="/#reviews">Reviews</a><a href="/custom-dev#hire">Start a project</a><a href="/contact">Contact</a></div><div><h4>Legal</h4><a href="/business-details">Business Details</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund-policy">Refund Policy</a><a href="/return-policy">Return Policy</a><a href="/cancellation-policy">Cancellation Policy</a></div></div></footer>
 
-<script src="assets/js/config.js?v=20261205a"></script>
+<script src="assets/js/config.js?v=20261205b"></script>
 <script src="assets/js/reviews-data.js?v=20261004b"></script>
-<script src="assets/js/app.js?v=20261205a"></script>
+<script src="assets/js/app.js?v=20261205b"></script>
 <script src="assets/js/auth.js?v=1"></script>
 <script>
 (function(){
