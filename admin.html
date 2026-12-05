@@ -270,7 +270,7 @@ body{background:#070b09}
       var l = res[0], profs = {};
       res[1].forEach(function (p) { profs[p.id] = p; });
       var PRICE = { standard: 799, admob: 1499, starter: 599, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
-      var PACKQ = { starter: { pub: 1, tr: 0, upd: 1, admob: false }, creator: { pub: 2, tr: 2, upd: 2, admob: false }, growth: { pub: 2, tr: 2, upd: 3, admob: true }, pro: { pub: 4, tr: 4, upd: 4, admob: true } };
+      var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 2, tr: 2, admob: false }, growth: { pub: 2, tr: 2, admob: true }, pro: { pub: 4, tr: 4, admob: true } };
       var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
       var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
       var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').trim(); };
@@ -283,16 +283,14 @@ body{background:#070b09}
           var u = profs[b.user_id] || {};
           var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(599), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
           var plan = PL[b.plan] || PL.standard;
-          var updN = b.description ? (b.description.match(/\[UPD:/g) || []).length : 0;
           var doneD = doneOf(b);
           var PQ = PACKQ[b.plan], partsLine = '';
           if (PQ && b.description && b.description.indexOf('RZP:') === 0) {
             var myApps = l.filter(function (x) { return x.description && x.description.indexOf('PACKAPP:' + b.id) === 0; });
             var dN = myApps.filter(function (x) { return !!doneOf(x); }).length;
             var tN = myApps.filter(function (x) { return x.status === 'transferred'; }).length;
-            var uN = myApps.reduce(function (a2, x) { return a2 + ((x.description || '').match(/\[UPD:/g) || []).length; }, 0);
             var aD = /\[ADMOBDONE:/.test(b.description || '');
-            partsLine = '<p class="kv" style="background:#0d1f16;border:1px solid #1d3a2a;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + dN + '/' + PQ.pub + ' &middot; Transfer ' + tN + '/' + PQ.tr + ' &middot; Updates ' + uN + '/' + PQ.upd + (PQ.admob ? ' &middot; AdMob: ' + (aD ? '<b>DONE ✓</b>' : 'baki hai') : '') + '</p>' + (PQ.admob && !aD ? '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>' : '');
+            partsLine = '<p class="kv" style="background:#0d1f16;border:1px solid #1d3a2a;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + dN + '/' + PQ.pub + ' &middot; Transfer ' + tN + '/' + PQ.tr + (PQ.admob ? ' &middot; AdMob: ' + (aD ? '<b>DONE ✓</b>' : 'baki hai') : '') + '</p>' + (PQ.admob && !aD ? '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>' : '');
           }
           var admob = (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types) ? '<p class="kv"><b>AdMob:</b> ' + esc(b.admob_email || '-') + (b.admob_app_id ? ' &middot; App ID: ' + esc(b.admob_app_id) : '') + (b.admob_pub_id ? ' &middot; Pub ID: ' + esc(b.admob_pub_id) : '') + (b.admob_ad_types ? ' &middot; Ads: ' + esc(b.admob_ad_types) : '') + '</p>' : '';
           return '<div class="card item"><div class="grow"><h3>' + esc(b.app_name || 'App details pending') + '</h3>' +
@@ -305,8 +303,7 @@ body{background:#070b09}
             partsLine +
             '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
             '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + STS.map(function (s) { return '<option' + (s === b.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-            (b.description && b.description.indexOf('PACKAPP:') === 0 ? '<button class=\"btn btn-sm\" data-bu=\"' + b.id + '\" type=\"button\">🔄 Update mark karo' + (updN ? ' (' + updN + ' lage)' : '') + '</button>' : '') +
-            (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
+                        (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
             '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div></div></div>';
         }).join('') || '<div class="empty-state">No bookings yet.</div>');
       $('#view').onchange = function (e) {
@@ -326,18 +323,6 @@ body{background:#070b09}
         } else { go(); }
       };
       $('#view').onclick = function (e) {
-        var ub = e.target.closest('[data-bu]');
-        if (ub) {
-          if (!confirm('Is app par ek update mark karna hai? Pack ka 1 update quota use hoga.')) { return; }
-          var uid = ub.getAttribute('data-bu');
-          api('/rest/v1/bookings?id=eq.' + uid + '&select=description').then(function (rows) {
-            var dd = (rows && rows[0] && rows[0].description) || '';
-            var nw = new Date();
-            var iso2 = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0') + '-' + String(nw.getDate()).padStart(2, '0');
-            return api('/rest/v1/bookings?id=eq.' + uid, { method: 'PATCH', body: { description: (dd ? dd + '\n' : '') + '[UPD:' + iso2 + ']' } });
-          }).then(show).catch(function (er) { alert(er.message); show(); });
-          return;
-        }
         var db = e.target.closest('[data-bdone]');
         if (db) {
           if (!confirm('Is app ka kaam pura ho gaya hai? DONE mark karne se user ke pack ka 1 publish quota use hoga aur ye part user ke profile me band (done) ho jayega.')) { return; }
