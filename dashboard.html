@@ -196,13 +196,27 @@
         <div class="d3-panel" data-panel="enquiries">
           <div class="dash-card">
             <h3>🛠️ My Enquiries <span style="font-weight:500;font-size:.82rem;color:#61766a">(Custom app / game ke liye)</span></h3>
+            <div style="background:#f0f9f2;border:1px solid #cfe8d6;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:.92rem;line-height:1.65;color:#33463b">
+              <b>Ye section custom app / game banwane ke liye hai.</b><br>
+              Tumhe apna khud ka app ya game banwana hai — jaise shop ke liye billing app, apne business ki app, ya koi game — to neeche diye form se apni requirement bhejo. Hamari team tumse baat karke pehle <b>scope aur rate</b> tay karegi, phir kaam shuru hoga.<br>
+              Humara jawab tumhe isi dashboard ke <b>Messages</b> section me milega — wahi se tum aage ki baat-cheet bhi kar sakte ho.
+              <div style="margin-top:10px"><a href="custom-dev.html#hire" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:9px 16px;border-radius:9px;text-decoration:none;font-size:.9rem">Enquiry form bharo →</a></div>
+            </div>
             <div id="enq-list"><div class="empty">Loading your enquiries…</div></div>
           </div>
         </div>
         <div class="d3-panel" data-panel="messages">
           <div class="dash-card">
-            <h3>✉️ My Messages <span style="font-weight:500;font-size:.82rem;color:#61766a">(Contact form se bheje hue)</span></h3>
+            <h3>✉️ My Messages <span style="font-weight:500;font-size:.82rem;color:#61766a">(Yahi se chat karo — jawab yahi milega)</span></h3>
+            <div style="font-weight:800;font-size:.95rem;color:#22312a;margin-bottom:10px">📨 Contact Us form se bheje hue</div>
             <div id="msg-list"><div class="empty">Loading your messages…</div></div>
+            <div style="font-weight:800;font-size:.95rem;color:#22312a;margin:20px 0 10px">💬 Dashboard chat</div>
+            <div id="chat-list"></div>
+            <div style="margin-top:14px;border-top:1px dashed #d8e4dc;padding-top:14px">
+              <label style="display:block;font-weight:700;font-size:.92rem;margin-bottom:8px;color:#22312a">Naya message bhejo</label>
+              <textarea id="chat-text" rows="3" placeholder="Apna message yahan likho…" style="width:100%;border:1.5px solid #cfddd3;border-radius:12px;padding:12px 14px;font:inherit;font-size:.95rem;resize:vertical"></textarea>
+              <div style="margin-top:10px;display:flex;align-items:center;gap:12px"><button type="button" id="chat-send" style="background:#0a7a4b;color:#fff;font-weight:700;padding:11px 22px;border:0;border-radius:10px;cursor:pointer;font-size:.92rem">📩 Message bhejo</button><span id="chat-msg" style="font-size:.88rem"></span></div>
+            </div>
           </div>
         </div>
         <div class="d3-panel" data-panel="buy">
@@ -274,7 +288,7 @@
 </main>
 <footer id="cf-footer"></footer>
 <script src="assets/js/config.js?v=20261004n"></script>
-<script src="assets/js/app.js?v=20261125a"></script>
+<script src="assets/js/app.js?v=20261205e"></script>
 <script src="assets/js/auth.js?v=1"></script>
 <script>
 (function () {
@@ -297,7 +311,9 @@
   function appPackId(b) { var m = descOf(b).match(/^PACKAPP:([^\n]+)/); return m ? m[1].trim() : ''; }
   function liveDateOf(b) { var m = descOf(b).match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
   function updDatesOf(b) { var out = [], m, re = /\[UPD:(\d{4}-\d{2}-\d{2})\]/g, d = descOf(b); while ((m = re.exec(d))) { out.push(m[1]); } return out; }
-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
+  function doneDateOf(b) { var m = descOf(b).match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
+  function admobDoneOf(b) { return /\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/.test(descOf(b)); }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
     var cd = cleanDesc(b);
@@ -409,19 +425,39 @@
         }).join('');
       })
       .catch(function () { document.getElementById('enq-list').innerHTML = '<div class="empty">Enquiries load nahi ho payi. Page refresh karke dobara dekho.</div>'; });
-    fetch(CF_AUTH.base + '/rest/v1/contact_messages?email=eq.' + encodeURIComponent(u.email) + '&order=created_at.desc&limit=20', { headers: CF_AUTH.headers() })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        var box = document.getElementById('msg-list');
-        var mc = document.getElementById('nav-cnt-msg'); if (rows && rows.length) { mc.textContent = rows.length; mc.style.display = ''; }
-        if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Abhi tak koi message nahi bheja.<br>Kuch puchna ho to <a href="contact.html" style="color:#0a7a4b;font-weight:600">Contact page →</a></div>'; return; }
-        box.innerHTML = rows.map(function (mm2) {
-          return '<div class="bk"><div class="row"><b>' + esc(mm2.topic || 'Message') + '</b><span class="pill green">sent</span></div>' +
-            '<div class="meta">Sent on ' + fmtDate(mm2.created_at) + '</div>' +
-            (mm2.message ? '<div class="details"><div>' + esc(mm2.message) + '</div></div>' : '') + '</div>';
-        }).join('');
-      })
-      .catch(function () { document.getElementById('msg-list').innerHTML = '<div class="empty">Messages load nahi ho paye. Page refresh karke dobara dekho.</div>'; });
+    function loadMessages() {
+      return fetch(CF_AUTH.base + '/rest/v1/contact_messages?email=eq.' + encodeURIComponent(u.email) + '&order=created_at.desc&limit=20', { headers: CF_AUTH.headers() })
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          var box = document.getElementById('msg-list');
+          var cbox = document.getElementById('chat-list');
+          var mc = document.getElementById('nav-cnt-msg'); if (rows && rows.length) { mc.textContent = rows.length; mc.style.display = ''; }
+          rows = rows || [];
+          function msgCard(mm2) {
+            return '<div class="bk"><div class="row"><b>' + esc(mm2.topic || 'Message') + '</b><span class="pill ' + (mm2.admin_reply ? 'green' : 'amber') + '">' + (mm2.admin_reply ? 'jawab mil gaya ✓' : 'sent') + '</span></div>' +
+              '<div class="meta">Sent on ' + fmtDate(mm2.created_at) + '</div>' +
+              (mm2.message ? '<div class="details"><div>' + esc(mm2.message) + '</div></div>' : '') +
+              (mm2.admin_reply ? '<div class="details" style="background:#f0f9f2;border-color:#cfe8d6"><div><b>💬 CodeCrafix ka jawab:</b></div><div>' + esc(mm2.admin_reply) + '</div>' + (mm2.replied_at ? '<div class="meta" style="margin-top:4px">' + fmtDate(mm2.replied_at) + '</div>' : '') + '</div>' : '') + '</div>';
+          }
+          var formMsgs = rows.filter(function (mm2) { return mm2.topic !== 'Dashboard chat'; });
+          var chatMsgs = rows.filter(function (mm2) { return mm2.topic === 'Dashboard chat'; });
+          box.innerHTML = formMsgs.length ? formMsgs.map(msgCard).join('') : '<div class="empty">Contact Us form se abhi koi message nahi bheja.</div>';
+          cbox.innerHTML = chatMsgs.length ? chatMsgs.map(msgCard).join('') : '<div class="empty">Abhi koi chat nahi hui — neeche wale box se pehla message bhejo, jawab yahi milega.</div>';
+        })
+        .catch(function () { document.getElementById('msg-list').innerHTML = '<div class="empty">Messages load nahi ho paye. Page refresh karke dobara dekho.</div>'; });
+    }
+    loadMessages();
+    var chatSend = document.getElementById('chat-send');
+    if (chatSend) { chatSend.addEventListener('click', function () {
+      var ta = document.getElementById('chat-text'), cm = document.getElementById('chat-msg');
+      var text = (ta.value || '').trim();
+      if (text.length < 2) { cm.style.color = '#b91c1c'; cm.textContent = 'Pehle message likho.'; return; }
+      chatSend.disabled = true; cm.style.color = '#61766a'; cm.textContent = 'Bhej rahe hain…';
+      fetch(CF_AUTH.base + '/rest/v1/contact_messages', { method: 'POST', headers: CF_AUTH.headers(), body: JSON.stringify({ name: name || u.email, email: u.email, topic: 'Dashboard chat', message: text }) })
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } ta.value = ''; cm.style.color = '#0a7a4b'; cm.textContent = 'Message bhej diya ✓ Jawab yahi milega.'; return loadMessages(); })
+        .catch(function () { cm.style.color = '#b91c1c'; cm.textContent = 'Message nahi gaya. Dobara try karo.'; })
+        .then(function () { chatSend.disabled = false; });
+    }); }
     /* ---------------- bookings: packs, apps, orders ---------------- */
     var ROWS = [];
     function statusPill(st) { return '<span class="pill ' + (st === 'published' || st === 'transferred' || st === 'completed' ? 'green' : 'amber') + '">' + esc(STATUS_LABEL[st] || st || 'booked') + '</span>'; }
@@ -441,20 +477,21 @@
     function appRowHtml(a) {
       var det = detailLines(a);
       var upds = updDatesOf(a);
-      return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + '</div>' +
+      var doneD = doneDateOf(a);
+      return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + (doneD ? '<span class="pill green">DONE ✓</span>' : '') + '</div>' +
         '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
         (upds.length ? '<div class="meta">🔄 Updates lage: ' + upds.map(function (x) { return fmtDate(x); }).join(', ') + '</div>' : '') +
         (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
         renewBlock(a) + '</div>';
     }
-    function packCard(p, myApps) {
+    function packCard(p, myApps, isActive) {
       var P = PACKS[p.plan];
       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
-      var used = live.length, left = Math.max(0, P.pub - used);
+      var used = live.filter(function (a) { return !!doneDateOf(a); }).length, left = Math.max(0, P.pub - used);
       var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
       var trLeft = Math.max(0, P.tr - transferred);
       var pct = Math.min(100, Math.round(used / P.pub * 100));
-      var badges = (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
+      var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
       var updUsed = myApps.filter(function (a) { return a.status !== 'cancelled'; }).reduce(function (n, a) { return n + updDatesOf(a).length; }, 0);
       var updLeft = Math.max(0, P.upd - updUsed);
       var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Transfer FREE bache</div>' : '<div class="d2-stat"><b>₹499</b>Transfer add-on se milega</div>';
@@ -462,9 +499,9 @@
       var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
         '<div class="d2-pack-body">' +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
-        '<div class="d2-quota"><span>Publish quota</span><span>' + used + ' / ' + P.pub + ' use hua</span></div>' +
+        '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + updStat + '<div class="d2-stat"><b>' + (P.admob ? 'Shamil hai' : 'Nahi hai') + '</b>AdMob setup</div></div>';
+        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + updStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>';
       if (live.length) { html += live.map(appRowHtml).join(''); }
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
@@ -487,7 +524,10 @@
       var apps = ROWS.filter(isAppRow);
       var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b); });
       var html = '';
-      packs.forEach(function (p) { html += packCard(p, apps.filter(function (a) { return appPackId(a) === String(p.id); })); });
+      packs.forEach(function (p, i) {
+        if (i === 1) { html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — sirf record ke liye)</span></h3>'; }
+        html += packCard(p, apps.filter(function (a) { return appPackId(a) === String(p.id); }), i === 0);
+      });
       others.forEach(function (b) { html += legacyCard(b); });
       apps.filter(function (a) { return !packs.some(function (p) { return String(p.id) === appPackId(a); }); }).forEach(function (a) { html += legacyCard(a); });
       box.innerHTML = html || '<div class="empty">Abhi tak koi order nahi hai.</div>';
@@ -508,7 +548,7 @@
     }
     /* ---------------- app details form ---------------- */
     function packLeft(p) {
-      var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled'; }).length;
+      var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled' && !!doneDateOf(a); }).length;
       return PACKS[p.plan].pub - used;
     }
     function syncAdmobBox() {
