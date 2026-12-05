@@ -24,6 +24,8 @@
   '.cf-panel{display:flex;flex-direction:column;gap:6px;position:fixed;top:76px;left:12px;right:12px;z-index:999;padding:12px;border-radius:20px;background:#0a1710;border:1px solid rgba(34,197,94,.35);box-shadow:0 24px 60px rgba(0,0,0,.65);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility 0s .25s}' +
   '#cf-header{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,11,9,.97)}' +
   '.cf-panel.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}' +
+  '.cf-panel .cf-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:11px;border:1px solid rgba(34,197,94,.45);background:rgba(34,197,94,.12);color:#4ade80;font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}' +
+  '.cf-panel a:first-of-type{margin-top:36px}' +
   '.cf-panel a{display:block;padding:14px 16px;font-size:1rem;font-weight:500;border-radius:12px;color:#d6e6dd}' +
   '.cf-panel a:hover{background:rgba(34,197,94,.12);color:#4ade80;transform:translateX(5px);box-shadow:inset 3px 0 0 #22c55e}' +
   '.cf-panel a.active{background:rgba(34,197,94,.14);color:#4ade80;box-shadow:inset 3px 0 0 #22c55e}' +
@@ -31,7 +33,6 @@
   '.cf-panel a.cf-menu-cta:hover,.cf-panel a.cf-menu-cta.active{color:#03120a;background:linear-gradient(135deg,#10b981,#22c55e);transform:translateY(-2px);box-shadow:0 12px 30px rgba(34,197,94,.45)}' +
   '.cf-scrim{display:block;position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}' +
   '.cf-scrim.on{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}' +
-  'html.cf-lock{overflow:hidden}' +
   '}' +
   /* while the screen switches between desktop and mobile layout, freeze every transition/animation so nothing flashes or slides */
   'html.cf-switching #cf-header,html.cf-switching #cf-header *,html.cf-switching .cf-scrim{transition:none!important;animation:none!important}' +
@@ -59,6 +60,7 @@
     done = true;
     document.head.appendChild(st); /* keep our rules last so they win the cascade */
     var panel = document.createElement('div'); panel.className = 'cf-panel'; panel.id = 'cf-menu';
+    var xBtn = document.createElement('button'); xBtn.type = 'button'; xBtn.className = 'cf-x'; xBtn.setAttribute('aria-label', 'Close menu'); xBtn.innerHTML = '&#10005;'; panel.appendChild(xBtn);
     Array.prototype.forEach.call(links.querySelectorAll('a'), function (a) { panel.appendChild(a.cloneNode(true)); });
     var cta = document.createElement('a'); cta.className = 'cf-menu-cta'; cta.href = 'store.html'; cta.innerHTML = 'Explore Store &rarr;'; panel.appendChild(cta);
     document.body.appendChild(panel);
@@ -70,9 +72,9 @@
     function set(open) {
       h.classList.toggle('cf-open', open); panel.classList.toggle('on', open); scrim.classList.toggle('on', open);
       b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      root.classList.toggle('cf-lock', open);
     }
     b.addEventListener('click', function () { set(!h.classList.contains('cf-open')); });
+    xBtn.addEventListener('click', function () { set(false); });
     scrim.addEventListener('click', function () { set(false); });
     panel.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { set(false); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); } });

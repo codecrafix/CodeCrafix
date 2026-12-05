@@ -104,9 +104,9 @@ window.CODECRAFIX_CONFIG = {
     return;
   }
   try {
-    document.write('<script src="/assets/js/menu.js?v=20261205b"><\/script><script src="/assets/js/shop.js?v=20261205a"><\/script><script src="/assets/js/tutorials.js?v=20261005a"><\/script><script src="/assets/js/site-extras.js?v=20261005a"><\/script>');
+    document.write('<script src="/assets/js/menu.js?v=20261205c"><\/script><script src="/assets/js/shop.js?v=20261205a"><\/script><script src="/assets/js/tutorials.js?v=20261005a"><\/script><script src="/assets/js/site-extras.js?v=20261005a"><\/script>');
   } catch (e) {
-    ['menu.js?v=20261205b', 'shop.js?v=20261205a', 'tutorials.js?v=20261005a', 'site-extras.js?v=20261005a'].forEach(function (f) {
+    ['menu.js?v=20261205c', 'shop.js?v=20261205a', 'tutorials.js?v=20261005a', 'site-extras.js?v=20261005a'].forEach(function (f) {
       var s = document.createElement('script'); s.src = '/assets/js/' + f; document.head.appendChild(s);
     });
   }
