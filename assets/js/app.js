@@ -173,6 +173,23 @@
       '<div class="rev-row rev-rev"><div class="rev-track">' + h2 + h2 + '</div></div>';
     if (sum) { var avg = list.reduce(function (a, r) { return a + r.rating; }, 0) / list.length; sum.innerHTML = '<div class="rs-block"><span class="rs-score">' + avg.toFixed(1) + '</span><span class="rs-sub">out of 5</span></div><div class="rs-side"><div class="stars">' + stars(Math.round(avg)) + '</div><span class="tiny muted">Based on ' + list.length + ' verified review' + (list.length > 1 ? 's' : '') + '</span></div>'; }
   }
+  /* reviews marquee: drag / swipe to browse a specific review; auto-slide pauses while holding */
+  (function () {
+    var row = null, startX = 0, startL = 0, resumeT = null;
+    document.addEventListener('pointerdown', function (e) {
+      var r = e.target.closest ? e.target.closest('.rev-row') : null; if (!r) { return; }
+      row = r; startX = e.clientX; startL = r.scrollLeft;
+      r.classList.add('rev-hold'); if (resumeT) { clearTimeout(resumeT); }
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!row || (e.pointerType && e.pointerType !== 'mouse')) { return; }
+      row.scrollLeft = startL - (e.clientX - startX);
+    });
+    function endDrag() { if (!row) { return; } var r = row; row = null; resumeT = setTimeout(function () { r.classList.remove('rev-hold'); }, 2500); }
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+  })();
+
   function initReviewForm() {
     var f = $('#cf-review-form'); if (!f) { return; }
     var pick = $('#cf-rating-picker'), hid = $('#rv-rating'), out = $('.rating-val', pick);
