@@ -88,6 +88,15 @@
   .d2-checks input{width:auto}
   .d2-form-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
   .d2-wa-btn{background:#25d366!important;border:none;color:#08340f!important}
+  .d2-host{margin-top:14px;background:#fff8ec;border:1px solid #f3dfae;border-radius:12px;padding:11px 14px;font-size:.88rem;color:#6b5410;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .d2-host a{background:#16a34a;color:#fff;font-weight:800;border-radius:9px;padding:9px 16px;text-decoration:none;font-size:.85rem;white-space:nowrap}
+  .d2-submit{margin-top:20px;border-top:1px dashed #d7e3da;padding-top:18px}
+  .d2-submit h4{font-size:1.02rem;color:#0B1220;margin-bottom:6px}
+  .d2-submit p{color:#5b6f64;font-size:.88rem;line-height:1.55;margin-bottom:14px}
+  .d2-wa-go{display:inline-block;background:#25D366;color:#fff;font-weight:800;border-radius:12px;padding:13px 20px;text-decoration:none;font-size:.93rem;margin:0 10px 8px 0;box-shadow:0 4px 12px rgba(37,211,102,.3)}
+  .d2-up-go{display:inline-block;background:#fff;color:#0B1220;font-weight:700;border:1.5px solid #c9d8ce;border-radius:12px;padding:12px 20px;font-size:.93rem;cursor:pointer}
+  .d2-hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e3ece6;border-radius:12px;padding:12px 15px;background:#fbfdfb;color:#42534a;font-size:.9rem;flex-wrap:wrap;cursor:pointer;margin-bottom:10px;width:100%;text-align:left;font-family:inherit}
+  .d2-hist-row .tag{background:#eef2f0;color:#61766a;font-size:.72rem;font-weight:800;border-radius:16px;padding:3px 10px;white-space:nowrap}
   .d2-buy{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .d2-buy-card{border:1.5px solid #e3efe7;border-radius:16px;padding:20px;background:#ffffff;position:relative}
   .d2-buy-card.pop{border-color:#0a7a4b;background:linear-gradient(180deg,#f2fbf5,#ffffff)}
@@ -136,7 +145,6 @@
         <nav class="d3-nav">
           <button type="button" class="d3-item active" data-view="packs">📦 <span>My Packs &amp; Orders</span></button>
           <button type="button" class="d3-item" data-view="submit" id="nav-submit" style="display:none">📱 <span>App Details Bhejo</span><span class="d3-dot"></span></button>
-          <button type="button" class="d3-item" data-view="enquiries">🛠️ <span>My Enquiries</span><span class="d3-cnt" id="nav-cnt-enq" style="display:none"></span></button>
           <button type="button" class="d3-item" data-view="messages">✉️ <span>My Messages</span><span class="d3-cnt" id="nav-cnt-msg" style="display:none"></span></button>
           <button type="button" class="d3-item" data-view="buy">🚀 <span>Naya Pack Lo</span></button>
           <button type="button" class="d3-item" data-view="profile">👤 <span>Profile &amp; Security</span></button>
@@ -191,18 +199,6 @@
               <button class="btn btn-primary mini-btn" id="af-submit" type="button" style="padding:13px">Submit karo →</button>
               <button class="btn mini-btn d2-wa-btn" id="af-chat" type="button" style="padding:13px">💬 Save karke WhatsApp par bhejo</button>
             </div>
-          </div>
-        </div>
-        <div class="d3-panel" data-panel="enquiries">
-          <div class="dash-card">
-            <h3>🛠️ My Enquiries <span style="font-weight:500;font-size:.82rem;color:#61766a">(Custom app / game ke liye)</span></h3>
-            <div style="background:#f0f9f2;border:1px solid #cfe8d6;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:.92rem;line-height:1.65;color:#33463b">
-              <b>Ye section custom app / game banwane ke liye hai.</b><br>
-              Tumhe apna khud ka app ya game banwana hai — jaise shop ke liye billing app, apne business ki app, ya koi game — to neeche diye form se apni requirement bhejo. Hamari team tumse baat karke pehle <b>scope aur rate</b> tay karegi, phir kaam shuru hoga.<br>
-              Humara jawab tumhe isi dashboard ke <b>Messages</b> section me milega — wahi se tum aage ki baat-cheet bhi kar sakte ho.
-              <div style="margin-top:10px"><a href="custom-dev.html#hire" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:9px 16px;border-radius:9px;text-decoration:none;font-size:.9rem">Enquiry form bharo →</a></div>
-            </div>
-            <div id="enq-list"><div class="empty">Loading your enquiries…</div></div>
           </div>
         </div>
         <div class="d3-panel" data-panel="messages">
@@ -411,19 +407,6 @@
         .then(function () { b.disabled = false; b.textContent = 'Forgot password? Email reset link'; dmsg('sec-msg', 'Reset link tumhare email (' + u.email + ') par bhej diya hai. Email kholkar link se naya password set karo.', true); })
         .catch(function () { b.disabled = false; b.textContent = 'Forgot password? Email reset link'; dmsg('sec-msg', 'Network error. Dobara try karo.'); });
     });
-    fetch(CF_AUTH.base + '/rest/v1/custom_orders?email=eq.' + encodeURIComponent(u.email) + '&order=created_at.desc&limit=20', { headers: CF_AUTH.headers() })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        var box = document.getElementById('enq-list');
-        var ec = document.getElementById('nav-cnt-enq'); if (rows && rows.length) { ec.textContent = rows.length; ec.style.display = ''; }
-        if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Abhi tak koi enquiry nahi bheji.<br>Custom app ya game ke liye <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">yahan se enquiry karo →</a></div>'; return; }
-        box.innerHTML = rows.map(function (e2) {
-          return '<div class="bk"><div class="row"><b>' + esc(e2.project_type || 'Custom project') + '</b><span class="pill green">sent</span></div>' +
-            '<div class="meta">' + (e2.budget ? 'Budget: ' + esc(e2.budget) + ' · ' : '') + 'Sent on ' + fmtDate(e2.created_at) + '</div>' +
-            (e2.description ? '<div class="details"><div>' + esc(e2.description) + '</div></div>' : '') + '</div>';
-        }).join('');
-      })
-      .catch(function () { document.getElementById('enq-list').innerHTML = '<div class="empty">Enquiries load nahi ho payi. Page refresh karke dobara dekho.</div>'; });
     function loadMessages() {
       return fetch(CF_AUTH.base + '/rest/v1/contact_messages?email=eq.' + encodeURIComponent(u.email) + '&order=created_at.desc&limit=20', { headers: CF_AUTH.headers() })
         .then(function (r) { return r.json(); })
@@ -495,7 +478,7 @@
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
         '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>';
+        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' + (live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(appRowHtml).join(''); }
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
@@ -519,12 +502,23 @@
       var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b); });
       var html = '';
       packs.forEach(function (p, i) {
-        if (i === 1) { html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — sirf record ke liye)</span></h3>'; }
-        html += packCard(p, apps.filter(function (a) { return appPackId(a) === String(p.id); }), i === 0);
+        var myA = apps.filter(function (a) { return appPackId(a) === String(p.id); });
+        if (i === 0) { html += packCard(p, myA, true); return; }
+        if (i === 1) { html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
+        var P2 = PACKS[p.plan]; var dn = myA.filter(function (a) { return !!doneDateOf(a); }).length;
+        html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done</span><span class="tag">PURA DEKHO ▾</span></button>' +
+          '<div id="hist-' + p.id + '" style="display:none">' + packCard(p, myA, false) + '</div>';
       });
+      if (packs.length) {
+        var AP = PACKS[packs[0].plan];
+        var waText = encodeURIComponent('Namaste CodeCrafix team, maine ' + AP.name + ' liya hai. Mujhe apna app publish karna hai — main apni AAB file aur app ka naam bhej raha hu.');
+        html += '<div class="d2-submit"><h4>📤 Naya App Submit Karo</h4><p>Form bharne ki tension nahi. Button dabao, WhatsApp par humari team ko apni <b>AAB file aur app ka naam</b> bhej do — baaki sab (listing, screenshots, privacy policy) hum kar denge. Status tumhe yahi dashboard me dikhta rahega.</p><a class="d2-wa-go" href="https://wa.me/916262262913?text=' + waText + '" target="_blank" rel="noopener">💬 WhatsApp par App Submit Karo</a><button type="button" class="d2-up-go" id="d2-go-form">📁 Ya Yahi se File Upload Karo</button></div>';
+      }
       others.forEach(function (b) { html += legacyCard(b); });
       apps.filter(function (a) { return !packs.some(function (p) { return String(p.id) === appPackId(a); }); }).forEach(function (a) { html += legacyCard(a); });
       box.innerHTML = html || '<div class="empty">Abhi tak koi order nahi hai.</div>';
+      box.querySelectorAll('[data-hist]').forEach(function (btn) { btn.addEventListener('click', function () { var el = document.getElementById('hist-' + btn.getAttribute('data-hist')); var open = el.style.display !== 'none'; el.style.display = open ? 'none' : ''; btn.querySelector('.tag').textContent = open ? 'PURA DEKHO ▾' : 'BAND KARO ▴'; }); });
+      var gf = document.getElementById('d2-go-form'); if (gf) { gf.addEventListener('click', function () { switchView('submit'); }); }
       box.querySelectorAll('a[data-storage]').forEach(function (a) {
         var path = a.getAttribute('data-storage');
         fetch(CF_AUTH.base + '/storage/v1/object/sign/app-files/' + path, { method: 'POST', headers: CF_AUTH.headers(), body: JSON.stringify({ expiresIn: 3600 }) })
@@ -716,7 +710,7 @@
       loadBookings();
     }
     var hv = (location.hash || '').replace('#', '');
-    if (['packs', 'submit', 'enquiries', 'messages', 'buy', 'profile'].indexOf(hv) >= 0) { switchView(hv); }
+    if (['packs', 'submit', 'messages', 'buy', 'profile'].indexOf(hv) >= 0) { switchView(hv); }
   });
 })();
 </script>
