@@ -44,20 +44,20 @@ body{background:#070b09}
       <button class="btn btn-primary btn-block" type="submit">Sign in</button>
       <div class="form-msg" id="lm" hidden></div>
     </form>
+    <div style="display:flex;align-items:center;gap:10px;margin:16px 0 12px"><span style="flex:1;height:1px;background:#22382c"></span><span class="tiny muted">ya</span><span style="flex:1;height:1px;background:#22382c"></span></div>
+    <button class="btn btn-outline btn-block" id="gbtn" type="button">Google se sign in karo</button>
+    <p class="tiny muted" style="margin-top:8px">Sirf admin Google account (barmanvivek0786@gmail.com) se hi andar ja sakte ho.</p>
   </div>
 
   <div id="app" hidden>
     <div class="bar"><h1>&#9881;&#65039; CodeCrafix Admin</h1><div><span class="tiny muted" id="who"></span> <button class="btn btn-outline btn-sm" id="out" type="button">Log out</button></div></div>
     <div class="tabs" id="tabs">
       <button class="filter-btn active" data-t="dash" type="button">&#128202; Dashboard</button>
-      <button class="filter-btn" data-t="products" type="button">&#128230; Products</button>
-      <button class="filter-btn" data-t="orders" type="button">&#128179; Orders</button>
       <button class="filter-btn" data-t="bookings" type="button">&#129534; Bookings</button>
       <button class="filter-btn" data-t="users" type="button">&#128101; Users</button>
       <button class="filter-btn" data-t="inbox" type="button">&#128236; Inbox</button>
       <button class="filter-btn" data-t="reviews" type="button">&#11088; Reviews</button>
       <button class="filter-btn" data-t="tutorials" type="button">&#127916; Tutorials</button>
-      <button class="filter-btn" data-t="blog" type="button">&#128240; Blog</button>
       <button class="filter-btn" data-t="settings" type="button">&#9881;&#65039; Settings</button>
     </div>
     <div id="view"></div>
@@ -142,7 +142,7 @@ body{background:#070b09}
   $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { go(b.getAttribute('data-t')); } });
   function show() {
     var v = $('#view'); v.onclick = null; v.innerHTML = '<div class="empty-state">Loading…</div>';
-    ({ dash: vDash, products: vProducts, orders: vOrders, bookings: vBookings, users: vUsers, inbox: vInbox, reviews: vReviews, tutorials: vTutorials, blog: vBlog, settings: vSettings })[tab]().catch(function (er) { v.innerHTML = '<div class="form-msg err">' + esc(er.message) + '</div>'; });
+    ({ dash: vDash, bookings: vBookings, users: vUsers, inbox: vInbox, reviews: vReviews, tutorials: vTutorials, settings: vSettings })[tab]().catch(function (er) { v.innerHTML = '<div class="form-msg err">' + esc(er.message) + '</div>'; });
   }
 
   /* ---------- dashboard ---------- */
@@ -162,9 +162,8 @@ body{background:#070b09}
       $('#view').innerHTML = '<h2 class="mb-1">Needs your attention</h2><div class="stat">' +
         card(r[5].length, 'reviews waiting for approval', 'reviews', true) + card(inbox, 'new messages / requests', 'inbox', true) + card(bkPend, 'bookings waiting for payment', 'bookings', true) + '</div>' +
         '<h2 class="mb-1">Overview</h2><div class="stat">' +
-        card(r[0].length, 'products (' + live + ' live)', 'products') + card(paid.length, 'paid orders', 'orders') + '<div class="card" data-go="orders"><b>' + money(rev) + '</b>revenue</div>' +
         card(r[9].length, 'service bookings', 'bookings') + card(r[10].length, 'registered users', 'users') +
-        card(r[6].length, 'newsletter subscribers', 'inbox') + card(r[7].length, 'tutorials', 'tutorials') + card(r[8].length, 'blog posts', 'blog') + '</div>';
+        card(r[7].length, 'tutorials', 'tutorials') + '</div>';
       $('#view').onclick = function (e) { var c = e.target.closest('[data-go]'); if (c) { go(c.getAttribute('data-go')); } };
     });
   }
@@ -271,6 +270,10 @@ body{background:#070b09}
       var l = res[0], profs = {};
       res[1].forEach(function (p) { profs[p.id] = p; });
       var PRICE = { standard: 799, admob: 1499, starter: 599, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
+      var PACKQ = { starter: { pub: 1, tr: 0, upd: 1, admob: false }, creator: { pub: 2, tr: 2, upd: 2, admob: false }, growth: { pub: 2, tr: 2, upd: 3, admob: true }, pro: { pub: 4, tr: 4, upd: 4, admob: true } };
+      var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+      var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
+      var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').trim(); };
       var paid = l.filter(function (b) { return b.payment_status === 'paid'; });
       var rev = paid.reduce(function (a, b) { return a + (PRICE[b.plan] || 0); }, 0);
       var pend = l.filter(function (b) { return b.payment_status !== 'paid'; }).length;
@@ -281,17 +284,29 @@ body{background:#070b09}
           var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(599), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
           var plan = PL[b.plan] || PL.standard;
           var updN = b.description ? (b.description.match(/\[UPD:/g) || []).length : 0;
+          var doneD = doneOf(b);
+          var PQ = PACKQ[b.plan], partsLine = '';
+          if (PQ && b.description && b.description.indexOf('RZP:') === 0) {
+            var myApps = l.filter(function (x) { return x.description && x.description.indexOf('PACKAPP:' + b.id) === 0; });
+            var dN = myApps.filter(function (x) { return !!doneOf(x); }).length;
+            var tN = myApps.filter(function (x) { return x.status === 'transferred'; }).length;
+            var uN = myApps.reduce(function (a2, x) { return a2 + ((x.description || '').match(/\[UPD:/g) || []).length; }, 0);
+            var aD = /\[ADMOBDONE:/.test(b.description || '');
+            partsLine = '<p class="kv" style="background:#0d1f16;border:1px solid #1d3a2a;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + dN + '/' + PQ.pub + ' &middot; Transfer ' + tN + '/' + PQ.tr + ' &middot; Updates ' + uN + '/' + PQ.upd + (PQ.admob ? ' &middot; AdMob: ' + (aD ? '<b>DONE ✓</b>' : 'baki hai') : '') + '</p>' + (PQ.admob && !aD ? '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>' : '');
+          }
           var admob = (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types) ? '<p class="kv"><b>AdMob:</b> ' + esc(b.admob_email || '-') + (b.admob_app_id ? ' &middot; App ID: ' + esc(b.admob_app_id) : '') + (b.admob_pub_id ? ' &middot; Pub ID: ' + esc(b.admob_pub_id) : '') + (b.admob_ad_types ? ' &middot; Ads: ' + esc(b.admob_ad_types) : '') + '</p>' : '';
           return '<div class="card item"><div class="grow"><h3>' + esc(b.app_name || 'App details pending') + '</h3>' +
             '<div class="mt-1"><span class="pill2">' + plan + '</span> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span></div>' +
             '<p class="kv"><b>User:</b> ' + esc(u.full_name || '') + ' &lt;' + esc(u.email || b.user_id) + '&gt;' + (u.phone ? ' &middot; ' + esc(u.phone) : '') + '</p>' +
             (b.package_name ? '<p class="kv"><b>Package:</b> ' + esc(b.package_name) + '</p>' : '') +
             (b.category ? '<p class="kv"><b>Category:</b> ' + esc(b.category) + '</p>' : '') +
-            (b.description && b.description.indexOf('RZP:') !== 0 ? '<p class="kv"><b>Details:</b> ' + esc(b.description) + '</p>' : '') +
+            (dispDesc(b.description) ? '<p class="kv"><b>Details:</b> ' + esc(dispDesc(b.description)) + '</p>' : '') +
             (b.file_links ? '<p class="kv"><b>Files:</b> ' + esc(b.file_links) + '</p>' : '') + admob +
+            partsLine +
             '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
             '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + STS.map(function (s) { return '<option' + (s === b.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
             (b.description && b.description.indexOf('PACKAPP:') === 0 ? '<button class=\"btn btn-sm\" data-bu=\"' + b.id + '\" type=\"button\">🔄 Update mark karo' + (updN ? ' (' + updN + ' lage)' : '') + '</button>' : '') +
+            (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
             '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div></div></div>';
         }).join('') || '<div class="empty-state">No bookings yet.</div>');
       $('#view').onchange = function (e) {
@@ -320,6 +335,28 @@ body{background:#070b09}
             var nw = new Date();
             var iso2 = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0') + '-' + String(nw.getDate()).padStart(2, '0');
             return api('/rest/v1/bookings?id=eq.' + uid, { method: 'PATCH', body: { description: (dd ? dd + '\n' : '') + '[UPD:' + iso2 + ']' } });
+          }).then(show).catch(function (er) { alert(er.message); show(); });
+          return;
+        }
+        var db = e.target.closest('[data-bdone]');
+        if (db) {
+          if (!confirm('Is app ka kaam pura ho gaya hai? DONE mark karne se user ke pack ka 1 publish quota use hoga aur ye part user ke profile me band (done) ho jayega.')) { return; }
+          var did = db.getAttribute('data-bdone');
+          api('/rest/v1/bookings?id=eq.' + did + '&select=description').then(function (rows) {
+            var dd2 = (rows && rows[0] && rows[0].description) || '';
+            if (/\[DONE:/.test(dd2)) { return null; }
+            return api('/rest/v1/bookings?id=eq.' + did, { method: 'PATCH', body: { description: (dd2 ? dd2 + '\n' : '') + '[DONE:' + todayIso() + ']' } });
+          }).then(show).catch(function (er) { alert(er.message); show(); });
+          return;
+        }
+        var ab = e.target.closest('[data-badmob]');
+        if (ab) {
+          if (!confirm('Is pack ka AdMob setup pura ho gaya hai? DONE mark karne se user ke profile me AdMob part band (done) ho jayega.')) { return; }
+          var aid = ab.getAttribute('data-badmob');
+          api('/rest/v1/bookings?id=eq.' + aid + '&select=description').then(function (rows) {
+            var dd3 = (rows && rows[0] && rows[0].description) || '';
+            if (/\[ADMOBDONE:/.test(dd3)) { return null; }
+            return api('/rest/v1/bookings?id=eq.' + aid, { method: 'PATCH', body: { description: (dd3 ? dd3 + '\n' : '') + '[ADMOBDONE:' + todayIso() + ']' } });
           }).then(show).catch(function (er) { alert(er.message); show(); });
           return;
         }
@@ -354,19 +391,21 @@ body{background:#070b09}
   var box = 'contact_messages';
   function vInbox() {
     return api('/rest/v1/' + box + '?select=*&order=created_at.desc&limit=200').then(function (l) {
-      var names = [['contact_messages', 'Contact'], ['custom_orders', 'Custom projects'], ['app_submissions', 'App submissions'], ['newsletter_subscribers', 'Newsletter']];
+      var names = [['contact_messages', 'Contact + Chat'], ['custom_orders', 'Custom projects'], ['app_submissions', 'App submissions']];
       $('#view').innerHTML = '<div class="tabs">' + names.map(function (n) { return '<button class="filter-btn' + (n[0] === box ? ' active' : '') + '" data-b="' + n[0] + '" type="button">' + n[1] + '</button>'; }).join('') + '</div>' +
         (box === 'newsletter_subscribers' && l.length ? '<div class="bar"><span class="muted">' + l.length + ' subscribers</span><button class="btn btn-outline btn-sm" id="copyem" type="button">Copy all emails</button></div>' : '') +
         (l.map(function (r) {
           var hasRead = Object.prototype.hasOwnProperty.call(r, 'is_read');
-          var fields = Object.keys(r).filter(function (k) { return ['id', 'is_read', 'created_at'].indexOf(k) < 0 && r[k]; }).map(function (k) { return '<p class="kv"><b>' + esc(k) + ':</b> ' + esc(r[k]) + '</p>'; }).join('');
+          var fields = Object.keys(r).filter(function (k) { return ['id', 'is_read', 'created_at', 'admin_reply', 'replied_at'].indexOf(k) < 0 && r[k]; }).map(function (k) { return '<p class="kv"><b>' + esc(k) + ':</b> ' + esc(r[k]) + '</p>'; }).join('');
           return '<div class="card item"><div class="grow"><div>' + (hasRead ? '<span class="pill2 ' + (r.is_read ? '' : 'warn') + '">' + (r.is_read ? 'read' : 'new') + '</span>' : '') + '<span class="tiny muted">' + new Date(r.created_at).toLocaleString() + '</span></div>' + fields +
-            '<div class="acts">' + (r.email ? '<a class="btn btn-outline btn-sm" href="mailto:' + esc(r.email) + '">Reply</a>' : '') + (hasRead && !r.is_read ? '<button class="btn btn-outline btn-sm" data-r="' + r.id + '" type="button">Mark read</button>' : '') + '<button class="btn btn-danger btn-sm" data-x="' + r.id + '" type="button">Delete</button></div></div></div>';
+            '<div class="acts">' + (r.email ? '<a class="btn btn-outline btn-sm" href="mailto:' + esc(r.email) + '">Reply</a>' : '') + (hasRead && !r.is_read ? '<button class="btn btn-outline btn-sm" data-r="' + r.id + '" type="button">Mark read</button>' : '') + '<button class="btn btn-danger btn-sm" data-x="' + r.id + '" type="button">Delete</button></div>' +
+            (box === 'contact_messages' ? (r.admin_reply ? '<div style="background:#0d1f16;border:1px solid #1d3a2a;border-radius:8px;padding:8px 10px;margin-top:8px"><p class="kv"><b>Tumhara jawab:</b> ' + esc(r.admin_reply) + '</p></div>' : '') + '<div style="display:flex;gap:8px;margin-top:8px"><input class="input" id="rep-' + r.id + '" placeholder="User ko jawab likho — uske dashboard me dikhega" style="flex:1"><button class="btn btn-primary btn-sm" data-brep="' + r.id + '" type="button">Reply bhejo</button></div>' : '') + '</div></div>';
         }).join('') || '<div class="empty-state">Nothing here yet.</div>');
       var ce = $('#copyem'); if (ce) { ce.onclick = function () { var t = l.map(function (r) { return r.email; }).join(', '); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ce.textContent = 'Copied!'; }).catch(function () { prompt('Copy these emails:', t); }); }; }
       $('#view').onclick = function (e) {
         var b = e.target.closest('button'); if (!b) { return; }
         if (b.hasAttribute('data-b')) { box = b.getAttribute('data-b'); show(); }
+        else if (b.hasAttribute('data-brep')) { var rid = b.getAttribute('data-brep'); var inp = document.getElementById('rep-' + rid); var val = inp ? inp.value.trim() : ''; if (!val) { alert('Pehle jawab likho.'); return; } api('/rest/v1/contact_messages?id=eq.' + rid, { method: 'PATCH', body: { admin_reply: val, replied_at: new Date().toISOString() } }).then(show).catch(fail); }
         else if (b.hasAttribute('data-r')) { api('/rest/v1/' + box + '?id=eq.' + b.getAttribute('data-r'), { method: 'PATCH', body: { is_read: true } }).then(show).catch(fail); }
         else if (b.hasAttribute('data-x') && confirm('Delete this entry?')) { api('/rest/v1/' + box + '?id=eq.' + b.getAttribute('data-x'), { method: 'DELETE' }).then(show).catch(fail); }
       };
@@ -504,6 +543,17 @@ body{background:#070b09}
     });
   }
 
+  var gb = $('#gbtn');
+  if (gb) { gb.onclick = function () { location.href = U + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent('https://codecrafix.shop/admin.html'); }; }
+  if (location.hash && location.hash.indexOf('access_token=') >= 0) {
+    var hp = {};
+    location.hash.slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { hp[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } });
+    if (hp.access_token) {
+      var gs = { access_token: hp.access_token, refresh_token: hp.refresh_token || '', token_type: 'bearer', expires_in: Number(hp.expires_in || 3600) };
+      gs.exp = Date.now() + gs.expires_in * 1000 - 60000; save(gs);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+  }
   if (S) { enter().catch(function () { save(null); }); }
 })();
 </script>
