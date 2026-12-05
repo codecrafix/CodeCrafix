@@ -62,7 +62,6 @@
     var panel = document.createElement('div'); panel.className = 'cf-panel'; panel.id = 'cf-menu';
     var xBtn = document.createElement('button'); xBtn.type = 'button'; xBtn.className = 'cf-x'; xBtn.setAttribute('aria-label', 'Close menu'); xBtn.innerHTML = '&#10005;'; panel.appendChild(xBtn);
     Array.prototype.forEach.call(links.querySelectorAll('a'), function (a) { panel.appendChild(a.cloneNode(true)); });
-    var cta = document.createElement('a'); cta.className = 'cf-menu-cta'; cta.href = 'store.html'; cta.innerHTML = 'Explore Store &rarr;'; panel.appendChild(cta);
     document.body.appendChild(panel);
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'cf-burger'; b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'cf-menu');
