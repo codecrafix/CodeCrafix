@@ -6,7 +6,7 @@
   var STORE = window.CODECRAFIX_STORE || { products: [], videos: [], blog: [], categories: ['All'] };
   var SEED = window.CODECRAFIX_REVIEWS || [];
   document.documentElement.classList.add('js');
-  if (!document.querySelector('link[href*="theme-v2.css"]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'assets/css/theme-v2.css?v=20261004e'; document.head.appendChild(lk); }
+  if (!document.querySelector('link[href*="theme-v2.css"]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'assets/css/theme-v2.css?v=20261205a'; document.head.appendChild(lk); }
   /* tweaks: cover badges above the poster, social icon sizing */
   var fx = document.createElement('style');
   fx.textContent = '.p-thumb{overflow:hidden}.p-thumb img{z-index:0}.p-cat,.p-price{z-index:2}' +
@@ -166,7 +166,11 @@
     var g = $('#cf-reviews-grid'); if (!g) { return; }
     var list = approved(), sum = $('#cf-review-summary');
     if (!list.length) { g.innerHTML = '<div class="empty-state">No public reviews yet &mdash; be the first to share your experience below.</div>'; if (sum) { sum.innerHTML = ''; } return; }
-    g.innerHTML = list.map(function (r) { return '<article class="card review-card"><div class="review-head"><span class="avatar">' + esc(initials(r.name)) + '</span><div><b>' + esc(r.name) + '</b><span class="role">' + esc(r.role || 'Verified customer') + '</span></div></div><div class="stars" aria-label="' + r.rating + ' out of 5">' + stars(r.rating) + '</div><p>' + esc(r.message) + '</p>' + playBadge(r) + '<div class="review-date">' + esc(fmtDate(r)) + '</div></article>'; }).join('');
+    function cardHtml(r) { return '<article class="card review-card"><div class="review-head"><span class="avatar">' + esc(initials(r.name)) + '</span><div><b>' + esc(r.name) + '</b><span class="role">' + esc(r.role || 'Verified customer') + '</span></div></div><div class="stars" aria-label="' + r.rating + ' out of 5">' + stars(r.rating) + '</div><p>' + esc(r.message) + '</p>' + playBadge(r) + '<div class="review-date">' + esc(fmtDate(r)) + '</div></article>'; }
+    function halfHtml(arr) { var out = '', n = 0; while (n < 5) { out += arr.map(cardHtml).join(''); n += arr.length; } return out; }
+    var h1 = halfHtml(list), h2 = halfHtml(list.slice().reverse());
+    g.innerHTML = '<div class="rev-row"><div class="rev-track">' + h1 + h1 + '</div></div>' +
+      '<div class="rev-row rev-rev"><div class="rev-track">' + h2 + h2 + '</div></div>';
     if (sum) { var avg = list.reduce(function (a, r) { return a + r.rating; }, 0) / list.length; sum.innerHTML = '<div class="rs-block"><span class="rs-score">' + avg.toFixed(1) + '</span><span class="rs-sub">out of 5</span></div><div class="rs-side"><div class="stars">' + stars(Math.round(avg)) + '</div><span class="tiny muted">Based on ' + list.length + ' verified review' + (list.length > 1 ? 's' : '') + '</span></div>'; }
   }
   function initReviewForm() {
