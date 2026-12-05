@@ -97,6 +97,25 @@
   .d2-buy-card p{color:#42534a;font-size:.86rem;line-height:1.55;margin-bottom:13px}
   .d2-buy-card .btn{width:100%}
   .d2-pop-tag{position:absolute;top:-11px;right:14px;background:#f5c518;color:#0b1220;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:3px 10px;border-radius:999px}
+
+  .d3-layout{display:grid;grid-template-columns:264px 1fr;gap:24px;max-width:1180px;margin:0 auto;align-items:start}
+  .d3-side{background:#ffffff;border:1px solid #e3efe7;border-radius:20px;box-shadow:0 18px 40px rgba(6,40,24,.07);padding:20px;position:sticky;top:20px}
+  .d3-id{display:flex;gap:12px;align-items:center;padding:4px 4px 16px;border-bottom:1px dashed #d8e4dc;margin-bottom:14px}
+  .d3-ava{width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#fff;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .d3-ava img{width:100%;height:100%;object-fit:cover}
+  .d3-id-tx b{display:block;color:#0b1220;font-size:.98rem;line-height:1.25}
+  .d3-id-tx span{display:block;color:#61766a;font-size:.76rem;word-break:break-all;line-height:1.3}
+  .d3-nav{display:flex;flex-direction:column;gap:6px}
+  .d3-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1.5px solid transparent;padding:11px 13px;border-radius:12px;font-family:Inter,sans-serif;font-size:.92rem;font-weight:600;color:#33463b;cursor:pointer}
+  .d3-item:hover{background:#f2f7f3}
+  .d3-item.active{background:#e9f9f0;border-color:#bde8cd;color:#0a7a4b}
+  .d3-cnt{margin-left:auto;background:#0a7a4b;color:#fff;font-size:.7rem;font-weight:800;min-width:20px;text-align:center;padding:2px 6px;border-radius:99px}
+  .d3-dot{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#f5c518;box-shadow:0 0 0 3px #fdf3c7}
+  .d3-logout{margin-top:16px;width:100%;padding:11px;border-radius:11px;background:#ffffff;border:1.5px solid #e5b4b0;color:#b3261e;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;font-size:.92rem}
+  .d3-logout:hover{background:#b3261e;color:#ffffff}
+  .d3-panel{display:none}
+  .d3-panel.on{display:block}
+  @media (max-width:900px){.d3-layout{grid-template-columns:1fr}.d3-side{position:static}}
 </style>
 </head>
 <body>
@@ -108,124 +127,150 @@
       <h2 id="dash-title">My Dashboard</h2>
       <p>Your packs, your apps and your services — sab ek jagah.</p>
     </div>
-    <div class="dash-grid">
-      <div>
-      <div class="dash-card d2-prof">
-        <div class="d2-prof-head">
-          <div class="avatar" id="pf-avatar">?</div>
-          <b id="pf-name">Loading…</b>
-          <span id="pf-email"></span>
-          <div><span class="d2-since" id="pf-since" style="display:none"></span></div>
+    <div class="d3-layout">
+      <aside class="d3-side">
+        <div class="d3-id">
+          <div class="d3-ava" id="sb-avatar">?</div>
+          <div class="d3-id-tx"><b id="sb-name">Loading…</b><span id="sb-email"></span></div>
         </div>
-        <div class="d2-prof-body">
-          <div class="d2-sec-label">Profile details</div>
-          <div class="fld"><label for="pf-f-name">Name</label><input id="pf-f-name" type="text" autocomplete="name"></div>
-          <div class="fld"><label for="pf-f-email">Email (login ID)</label><input id="pf-f-email" type="email" readonly></div>
-          <div class="fld"><label for="pf-f-phone">Phone / WhatsApp number</label><input id="pf-f-phone" type="tel" placeholder="e.g. 98765 43210" autocomplete="tel"></div>
-          <div class="fld"><label for="pf-f-address">Address</label><textarea id="pf-f-address" rows="2" placeholder="City, State — poora address"></textarea></div>
-          <button class="btn btn-primary mini-btn" id="btn-profile-save" type="button">Save profile</button>
-          <div class="d-msg" id="profile-msg"></div>
-          <hr class="d2-divider">
-          <div class="d2-sec-label">Password &amp; security</div>
-          <div class="fld"><label for="sec-pass">New password</label><input id="sec-pass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password"></div>
-          <div class="fld"><label for="sec-pass2">Confirm new password</label><input id="sec-pass2" type="password" placeholder="Wahi password dobara" autocomplete="new-password"></div>
-          <button class="btn btn-primary mini-btn" id="btn-pass-save" type="button">Change password</button>
-          <button class="btn btn-outline mini-btn d2-forgot" id="btn-forgot" type="button" style="margin-top:10px">Forgot password? Email reset link</button>
-          <div class="d-msg" id="sec-msg"></div>
-          <hr class="d2-divider">
-          <button class="btn btn-outline" id="btn-logout" type="button">Logout</button>
-        </div>
-      </div>
-      </div>
-      <div>
+        <nav class="d3-nav">
+          <button type="button" class="d3-item active" data-view="packs">📦 <span>My Packs &amp; Orders</span></button>
+          <button type="button" class="d3-item" data-view="submit" id="nav-submit" style="display:none">📱 <span>App Details Bhejo</span><span class="d3-dot"></span></button>
+          <button type="button" class="d3-item" data-view="enquiries">🛠️ <span>My Enquiries</span><span class="d3-cnt" id="nav-cnt-enq" style="display:none"></span></button>
+          <button type="button" class="d3-item" data-view="messages">✉️ <span>My Messages</span><span class="d3-cnt" id="nav-cnt-msg" style="display:none"></span></button>
+          <button type="button" class="d3-item" data-view="buy">🚀 <span>Naya Pack Lo</span></button>
+          <button type="button" class="d3-item" data-view="profile">👤 <span>Profile &amp; Security</span></button>
+        </nav>
+        <button type="button" class="d3-logout" id="btn-logout-2">Logout</button>
+      </aside>
+      <div class="d3-main">
         <div class="dash-card" id="pay-banner" style="margin-bottom:24px;display:none;border-color:#bde8cd;background:#f4fbf6">
           <h3 style="color:#0a7a4b">🎉 Payment ho gaya!</h3>
-          <p style="color:#33463b;font-size:.94rem;line-height:1.6" id="pay-banner-text">Tumhara pack niche <b>My Packs &amp; Orders</b> me activate ho gaya hai. Ab neeche wale form se apne app ki details bhej do — hamari team 24 ghante ke andar kaam shuru karegi.</p>
+          <p style="color:#33463b;font-size:.94rem;line-height:1.6" id="pay-banner-text">Tumhara pack niche <b>My Packs &amp; Orders</b> me activate ho gaya hai. Ab <b>App Details Bhejo</b> wale section se apne app ki details bhej do — hamari team 24 ghante ke andar kaam shuru karegi.</p>
         </div>
-        <div class="dash-card" style="margin-bottom:24px">
-          <h3>📦 My Packs &amp; Orders</h3>
-          <div id="bk-list"><div class="empty">Loading your orders…</div></div>
+        <div class="d3-panel on" data-panel="packs">
+          <div class="dash-card">
+            <h3>📦 My Packs &amp; Orders</h3>
+            <div id="bk-list"><div class="empty">Loading your orders…</div></div>
+          </div>
         </div>
-        <div class="dash-card d2-form" id="app-form-card" style="margin-bottom:24px;display:none">
-          <h3>📱 Apne App ki Details Bhejo</h3>
-          <p style="color:#42534a;font-size:.9rem;line-height:1.6;margin-bottom:16px">Pack activate ho gaya hai. Jis app ko publish karna hai, uski details yahan bhar do — ya seedha WhatsApp par bhej do, dono chalega.</p>
-          <div class="d-msg" id="af-msg" style="margin:0 0 14px"></div>
-          <div class="fld"><label for="af-pack">Kaun se pack se publish karna hai?</label><select id="af-pack"></select></div>
-          <div class="two">
-            <div class="fld"><label for="af-app">App name *</label><input id="af-app" type="text" placeholder="e.g. Kirana Billing App"></div>
-            <div class="fld"><label for="af-pkg">Package name (applicationId)</label><input id="af-pkg" type="text" placeholder="e.g. com.yourname.app"></div>
-          </div>
-          <div class="two">
-            <div class="fld"><label for="af-cat">App category</label>
-              <select id="af-cat"><option>Utility / Tool</option><option>Game</option><option>Business</option><option>Education</option><option>Entertainment</option><option>Shopping</option><option>Other</option></select></div>
-            <div class="fld"><label for="af-links">App file / screenshot links</label><input id="af-links" type="text" placeholder="Google Drive link (AAB, icon, screenshots)"></div>
-          </div>
-          <div class="fld"><label for="af-desc">App ke baare me short me</label><textarea id="af-desc" rows="3" placeholder="App kya karta hai, kis ke liye hai — 2-3 line me"></textarea></div>
-          <div class="fld"><label for="af-file">AAB / APK file upload karo (max 50MB)</label><input id="af-file" type="file" accept=".aab,.apk"><p style="font-size:.8rem;color:#61766a;margin-top:5px">File 50MB se badi hai to upar Drive link de do — ya baad me WhatsApp par bhej dena.</p></div>
-          <div class="d2-admob" id="af-admob-box" style="display:none">
-            <h4>📢 AdMob details (tumhare pack me AdMob shamil hai)</h4>
+        <div class="d3-panel" data-panel="submit">
+          <div class="dash-card d2-form" id="app-form-card" style="display:none">
+            <h3>📱 Apne App ki Details Bhejo</h3>
+            <p style="color:#42534a;font-size:.9rem;line-height:1.6;margin-bottom:16px">Pack activate ho gaya hai. Jis app ko publish karna hai, uski details yahan bhar do — ya seedha WhatsApp par bhej do, dono chalega.</p>
+            <div class="d-msg" id="af-msg" style="margin:0 0 14px"></div>
+            <div class="fld"><label for="af-pack">Kaun se pack se publish karna hai?</label><select id="af-pack"></select></div>
             <div class="two">
-              <div class="fld"><label for="af-am-email">AdMob account email</label><input id="af-am-email" type="email" placeholder="AdMob wala Gmail"></div>
-              <div class="fld"><label for="af-am-appid">AdMob App ID (agar hai to)</label><input id="af-am-appid" type="text" placeholder="ca-app-pub-xxxx~yyyy"></div>
+              <div class="fld"><label for="af-app">App name *</label><input id="af-app" type="text" placeholder="e.g. Kirana Billing App"></div>
+              <div class="fld"><label for="af-pkg">Package name (applicationId)</label><input id="af-pkg" type="text" placeholder="e.g. com.yourname.app"></div>
             </div>
-            <div class="fld"><label for="af-am-pubid">AdMob Publisher ID (agar hai to)</label><input id="af-am-pubid" type="text" placeholder="pub-xxxxxxxxxxxxxxxx"></div>
-            <div class="fld" style="margin-bottom:8px"><label>Kaun se ads chahiye?</label>
-              <div class="d2-checks">
-                <label><input type="checkbox" class="af-am-type" value="Banner" checked> Banner</label>
-                <label><input type="checkbox" class="af-am-type" value="Interstitial" checked> Interstitial</label>
-                <label><input type="checkbox" class="af-am-type" value="Rewarded"> Rewarded</label>
-                <label><input type="checkbox" class="af-am-type" value="App Open"> App Open</label>
+            <div class="two">
+              <div class="fld"><label for="af-cat">App category</label>
+                <select id="af-cat"><option>Utility / Tool</option><option>Game</option><option>Business</option><option>Education</option><option>Entertainment</option><option>Shopping</option><option>Other</option></select></div>
+              <div class="fld"><label for="af-links">App file / screenshot links</label><input id="af-links" type="text" placeholder="Google Drive link (AAB, icon, screenshots)"></div>
+            </div>
+            <div class="fld"><label for="af-desc">App ke baare me short me</label><textarea id="af-desc" rows="3" placeholder="App kya karta hai, kis ke liye hai — 2-3 line me"></textarea></div>
+            <div class="fld"><label for="af-file">AAB / APK file upload karo (max 50MB)</label><input id="af-file" type="file" accept=".aab,.apk"><p style="font-size:.8rem;color:#61766a;margin-top:5px">File 50MB se badi hai to upar Drive link de do — ya baad me WhatsApp par bhej dena.</p></div>
+            <div class="d2-admob" id="af-admob-box" style="display:none">
+              <h4>📢 AdMob details (tumhare pack me AdMob shamil hai)</h4>
+              <div class="two">
+                <div class="fld"><label for="af-am-email">AdMob account email</label><input id="af-am-email" type="email" placeholder="AdMob wala Gmail"></div>
+                <div class="fld"><label for="af-am-appid">AdMob App ID (agar hai to)</label><input id="af-am-appid" type="text" placeholder="ca-app-pub-xxxx~yyyy"></div>
+              </div>
+              <div class="fld"><label for="af-am-pubid">AdMob Publisher ID (agar hai to)</label><input id="af-am-pubid" type="text" placeholder="pub-xxxxxxxxxxxxxxxx"></div>
+              <div class="fld" style="margin-bottom:8px"><label>Kaun se ads chahiye?</label>
+                <div class="d2-checks">
+                  <label><input type="checkbox" class="af-am-type" value="Banner" checked> Banner</label>
+                  <label><input type="checkbox" class="af-am-type" value="Interstitial" checked> Interstitial</label>
+                  <label><input type="checkbox" class="af-am-type" value="Rewarded"> Rewarded</label>
+                  <label><input type="checkbox" class="af-am-type" value="App Open"> App Open</label>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="d2-form-btns">
-            <button class="btn btn-primary mini-btn" id="af-submit" type="button" style="padding:13px">Submit karo →</button>
-            <button class="btn mini-btn d2-wa-btn" id="af-chat" type="button" style="padding:13px">💬 Save karke WhatsApp par bhejo</button>
-          </div>
-        </div>
-        <div class="dash-card" style="margin-bottom:24px">
-          <h3>🛠️ My Enquiries <span style="font-weight:500;font-size:.82rem;color:#61766a">(Custom app / game ke liye)</span></h3>
-          <div id="enq-list"><div class="empty">Loading your enquiries…</div></div>
-        </div>
-        <div class="dash-card" style="margin-bottom:24px">
-          <h3>✉️ My Messages <span style="font-weight:500;font-size:.82rem;color:#61766a">(Contact form se bheje hue)</span></h3>
-          <div id="msg-list"><div class="empty">Loading your messages…</div></div>
-        </div>
-        <div class="dash-card">
-          <h3>🚀 Publishing Packs — naya pack lo</h3>
-          <div class="d2-buy">
-            <div class="d2-buy-card">
-              <h4>Starter Pack</h4>
-              <div class="price">₹599 <span>one-time</span></div>
-              <p>1 App/Game publish · Listing + screenshots · 5 din ke andar publish · Transfer ₹499 add-on</p>
-              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
-            </div>
-            <div class="d2-buy-card pop">
-              <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
-              <h4>Creator Pack</h4>
-              <div class="price">₹999 <span>one-time</span></div>
-              <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE</p>
-              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
-            </div>
-            <div class="d2-buy-card">
-              <h4>Growth Pack</h4>
-              <div class="price">₹1,499 <span>one-time</span></div>
-              <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE</p>
-              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
-            </div>
-            <div class="d2-buy-card">
-              <h4>Pro Pack</h4>
-              <div class="price">₹1,999 <span>one-time</span></div>
-              <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE</p>
-              <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
+            <div class="d2-form-btns">
+              <button class="btn btn-primary mini-btn" id="af-submit" type="button" style="padding:13px">Submit karo →</button>
+              <button class="btn mini-btn d2-wa-btn" id="af-chat" type="button" style="padding:13px">💬 Save karke WhatsApp par bhejo</button>
             </div>
           </div>
-          <p style="margin-top:16px;color:#42534a;font-size:.9rem">Bulk / zyada apps ke liye <a href="https://wa.me/916262262913?text=Hi%20CodeCrafix!%20Mujhe%20Custom%20Pack%20chahiye" target="_blank" rel="noopener" style="color:#0a7a4b;font-weight:600">Custom Pack — WhatsApp par baat karo →</a></p>
-          <p style="margin-top:6px;color:#42534a;font-size:.9rem">Custom app ya game banwana hai? <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">Custom Development dekho →</a></p>
+        </div>
+        <div class="d3-panel" data-panel="enquiries">
+          <div class="dash-card">
+            <h3>🛠️ My Enquiries <span style="font-weight:500;font-size:.82rem;color:#61766a">(Custom app / game ke liye)</span></h3>
+            <div id="enq-list"><div class="empty">Loading your enquiries…</div></div>
+          </div>
+        </div>
+        <div class="d3-panel" data-panel="messages">
+          <div class="dash-card">
+            <h3>✉️ My Messages <span style="font-weight:500;font-size:.82rem;color:#61766a">(Contact form se bheje hue)</span></h3>
+            <div id="msg-list"><div class="empty">Loading your messages…</div></div>
+          </div>
+        </div>
+        <div class="d3-panel" data-panel="buy">
+          <div class="dash-card">
+            <h3>🚀 Publishing Packs — naya pack lo</h3>
+            <div class="d2-buy">
+              <div class="d2-buy-card">
+                <h4>Starter Pack</h4>
+                <div class="price">₹599 <span>one-time</span></div>
+                <p>1 App/Game publish · Listing + screenshots · 5 din ke andar publish · Transfer ₹499 add-on</p>
+                <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
+              </div>
+              <div class="d2-buy-card pop">
+                <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
+                <h4>Creator Pack</h4>
+                <div class="price">₹999 <span>one-time</span></div>
+                <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE</p>
+                <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
+              </div>
+              <div class="d2-buy-card">
+                <h4>Growth Pack</h4>
+                <div class="price">₹1,499 <span>one-time</span></div>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE</p>
+                <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
+              </div>
+              <div class="d2-buy-card">
+                <h4>Pro Pack</h4>
+                <div class="price">₹1,999 <span>one-time</span></div>
+                <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE</p>
+                <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
+              </div>
+            </div>
+            <p style="margin-top:16px;color:#42534a;font-size:.9rem">Bulk / zyada apps ke liye <a href="https://wa.me/916262262913?text=Hi%20CodeCrafix!%20Mujhe%20Custom%20Pack%20chahiye" target="_blank" rel="noopener" style="color:#0a7a4b;font-weight:600">Custom Pack — WhatsApp par baat karo →</a></p>
+            <p style="margin-top:6px;color:#42534a;font-size:.9rem">Custom app ya game banwana hai? <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">Custom Development dekho →</a></p>
+          </div>
+        </div>
+        <div class="d3-panel" data-panel="profile">
+          <div class="dash-card d2-prof">
+            <div class="d2-prof-head">
+              <div class="avatar" id="pf-avatar">?</div>
+              <b id="pf-name">Loading…</b>
+              <span id="pf-email"></span>
+              <div><span class="d2-since" id="pf-since" style="display:none"></span></div>
+            </div>
+            <div class="d2-prof-body">
+              <div class="d2-sec-label">Profile details</div>
+              <div class="fld"><label for="pf-f-name">Name</label><input id="pf-f-name" type="text" autocomplete="name"></div>
+              <div class="fld"><label for="pf-f-email">Email (login ID)</label><input id="pf-f-email" type="email" readonly></div>
+              <div class="fld"><label for="pf-f-phone">Phone / WhatsApp number</label><input id="pf-f-phone" type="tel" placeholder="e.g. 98765 43210" autocomplete="tel"></div>
+              <div class="fld"><label for="pf-f-address">Address</label><textarea id="pf-f-address" rows="2" placeholder="City, State — poora address"></textarea></div>
+              <button class="btn btn-primary mini-btn" id="btn-profile-save" type="button">Save profile</button>
+              <div class="d-msg" id="profile-msg"></div>
+              <hr class="d2-divider">
+              <div class="d2-sec-label">Password &amp; security</div>
+              <div class="fld"><label for="sec-pass">New password</label><input id="sec-pass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password"></div>
+              <div class="fld"><label for="sec-pass2">Confirm new password</label><input id="sec-pass2" type="password" placeholder="Wahi password dobara" autocomplete="new-password"></div>
+              <button class="btn btn-primary mini-btn" id="btn-pass-save" type="button">Change password</button>
+              <button class="btn btn-outline mini-btn d2-forgot" id="btn-forgot" type="button" style="margin-top:10px">Forgot password? Email reset link</button>
+              <div class="d-msg" id="sec-msg"></div>
+              <hr class="d2-divider">
+              <button class="btn btn-outline" id="btn-logout" type="button">Logout</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
+
 </main>
 <footer id="cf-footer"></footer>
 <script src="assets/js/config.js?v=20261004n"></script>
@@ -275,14 +320,27 @@
     return det;
   }
   document.getElementById('btn-logout').addEventListener('click', function () { CF_AUTH.signOut(); location.href = 'index.html'; });
+  document.getElementById('btn-logout-2').addEventListener('click', function () { CF_AUTH.signOut(); location.href = 'index.html'; });
+  function switchView(v) {
+    var card = document.getElementById('app-form-card');
+    if (v === 'submit' && card.style.display === 'none') { v = 'packs'; }
+    document.querySelectorAll('.d3-item[data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
+    document.querySelectorAll('.d3-panel').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === v); });
+    try { history.replaceState({}, '', 'dashboard.html#' + v); } catch (e) {}
+  }
+  document.querySelectorAll('.d3-item[data-view]').forEach(function (b) { b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); window.scrollTo({ top: 0, behavior: 'smooth' }); }); });
   CF_AUTH.ensure().then(function (s) {
     if (!s || !s.user) { location.replace('login.html?next=dashboard.html'); return; }
     var u = s.user, name = CF_AUTH.displayName(u), m = u.user_metadata || {};
     document.getElementById('pf-name').textContent = name;
     document.getElementById('pf-email').textContent = u.email || '';
     document.getElementById('dash-title').textContent = 'Welcome, ' + name.split(' ')[0];
+    document.getElementById('sb-name').textContent = name;
+    document.getElementById('sb-email').textContent = u.email || '';
     var av = document.getElementById('pf-avatar');
     if (m.avatar_url || m.picture) { av.innerHTML = '<img src="' + esc(m.avatar_url || m.picture) + '" alt="">'; } else { av.textContent = ini(name); }
+    var sbAv = document.getElementById('sb-avatar');
+    if (m.avatar_url || m.picture) { sbAv.innerHTML = '<img src="' + esc(m.avatar_url || m.picture) + '" alt="">'; } else { sbAv.textContent = ini(name); }
     if (u.created_at) { try { var sd = document.getElementById('pf-since'); sd.textContent = 'Member since ' + new Date(u.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); sd.style.display = 'inline-block'; } catch (e) {} }
     function dmsg(id, text, ok) { var e = document.getElementById(id); e.textContent = text; e.className = 'd-msg ' + (ok ? 'ok' : 'err'); }
     document.getElementById('pf-f-email').value = u.email || '';
@@ -312,7 +370,7 @@
             dmsg('profile-msg', 'Profile save ho gaya.', true);
             document.getElementById('pf-name').textContent = nm;
             document.getElementById('dash-title').textContent = 'Welcome, ' + nm.split(' ')[0];
-            var mm = u.user_metadata || {}; if (!mm.avatar_url && !mm.picture) { document.getElementById('pf-avatar').textContent = ini(nm); }
+            var mm = u.user_metadata || {}; if (!mm.avatar_url && !mm.picture) { document.getElementById('pf-avatar').textContent = ini(nm); document.getElementById('sb-avatar').textContent = ini(nm); } document.getElementById('sb-name').textContent = nm;
           } else { dmsg('profile-msg', 'Profile save nahi hua. Dobara try karo.'); }
         })
         .catch(function () { b.disabled = false; b.textContent = 'Save profile'; dmsg('profile-msg', 'Network error. Dobara try karo.'); });
@@ -341,6 +399,7 @@
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         var box = document.getElementById('enq-list');
+        var ec = document.getElementById('nav-cnt-enq'); if (rows && rows.length) { ec.textContent = rows.length; ec.style.display = ''; }
         if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Abhi tak koi enquiry nahi bheji.<br>Custom app ya game ke liye <a href="custom-dev.html" style="color:#0a7a4b;font-weight:600">yahan se enquiry karo →</a></div>'; return; }
         box.innerHTML = rows.map(function (e2) {
           return '<div class="bk"><div class="row"><b>' + esc(e2.project_type || 'Custom project') + '</b><span class="pill green">sent</span></div>' +
@@ -353,6 +412,7 @@
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         var box = document.getElementById('msg-list');
+        var mc = document.getElementById('nav-cnt-msg'); if (rows && rows.length) { mc.textContent = rows.length; mc.style.display = ''; }
         if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Abhi tak koi message nahi bheja.<br>Kuch puchna ho to <a href="contact.html" style="color:#0a7a4b;font-weight:600">Contact page →</a></div>'; return; }
         box.innerHTML = rows.map(function (mm2) {
           return '<div class="bk"><div class="row"><b>' + esc(mm2.topic || 'Message') + '</b><span class="pill green">sent</span></div>' +
@@ -453,8 +513,9 @@
     function renderAppForm() {
       var card = document.getElementById('app-form-card');
       var packs = ROWS.filter(isPackBuy).filter(function (p) { return packLeft(p) > 0; });
-      if (!packs.length) { card.style.display = 'none'; return; }
-      card.style.display = '';
+      var navS = document.getElementById('nav-submit');
+      if (!packs.length) { card.style.display = 'none'; navS.style.display = 'none'; return; }
+      card.style.display = ''; navS.style.display = '';
       var sel = document.getElementById('af-pack');
       var cur = sel.value;
       sel.innerHTML = packs.map(function (p) { return '<option value="' + p.id + '">' + esc(PACKS[p.plan].name) + ' — ' + packLeft(p) + ' publish bacha</option>'; }).join('');
@@ -468,7 +529,8 @@
       var sel = document.getElementById('af-pack');
       sel.value = a.getAttribute('data-pack-link');
       syncAdmobBox();
-      document.getElementById('app-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      switchView('submit');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     function afMsg(t, ok) { dmsg('af-msg', t, ok); }
     function submitApp(viaChat, btn) {
@@ -550,6 +612,7 @@
     }
     function finishReturn() {
       bannerFor(paidPlan);
+      switchView('packs');
       try { history.replaceState({}, '', 'dashboard.html'); } catch (e) {}
       loadBookings();
     }
@@ -612,6 +675,8 @@
     } else {
       loadBookings();
     }
+    var hv = (location.hash || '').replace('#', '');
+    if (['packs', 'submit', 'enquiries', 'messages', 'buy', 'profile'].indexOf(hv) >= 0) { switchView(hv); }
   });
 })();
 </script>
