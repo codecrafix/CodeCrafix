@@ -175,17 +175,27 @@
   }
   /* reviews marquee: drag / swipe to browse a specific review; auto-slide pauses while holding */
   (function () {
-    var row = null, startX = 0, startL = 0, resumeT = null;
+    var row = null, startX = 0, startL = 0, resumeT = null, hardT = null;
+    function hold(r) {
+      r.classList.add('rev-hold');
+      if (resumeT) { clearTimeout(resumeT); }
+      if (hardT) { clearTimeout(hardT); }
+      hardT = setTimeout(function () { r.classList.remove('rev-hold'); }, 6000);
+    }
     document.addEventListener('pointerdown', function (e) {
       var r = e.target.closest ? e.target.closest('.rev-row') : null; if (!r) { return; }
-      row = r; startX = e.clientX; startL = r.scrollLeft;
-      r.classList.add('rev-hold'); if (resumeT) { clearTimeout(resumeT); }
+      row = r; startX = e.clientX; startL = r.scrollLeft; hold(r);
     });
     document.addEventListener('pointermove', function (e) {
-      if (!row || (e.pointerType && e.pointerType !== 'mouse')) { return; }
+      if (!row) { return; }
       row.scrollLeft = startL - (e.clientX - startX);
     });
-    function endDrag() { if (!row) { return; } var r = row; row = null; resumeT = setTimeout(function () { r.classList.remove('rev-hold'); }, 2500); }
+    function endDrag() {
+      if (!row) { return; }
+      var r = row; row = null;
+      if (hardT) { clearTimeout(hardT); }
+      resumeT = setTimeout(function () { r.classList.remove('rev-hold'); }, 2500);
+    }
     document.addEventListener('pointerup', endDrag);
     document.addEventListener('pointercancel', endDrag);
   })();

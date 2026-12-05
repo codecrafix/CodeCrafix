@@ -143,7 +143,7 @@
   .rev-track{display:flex;gap:20px;width:max-content;padding:6px 2px;animation:revR 34s linear infinite}
   .rev-row.rev-rev .rev-track{animation-name:revL}
   .rev-track .review-card{flex:0 0 300px;width:300px;margin:0}
-  .rev-row:hover .rev-track{animation-play-state:paused}
+  @media (hover:hover) and (pointer:fine){.rev-row:hover .rev-track{animation-play-state:paused}}
   @keyframes revR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
   @keyframes revL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){.rev-track{animation:none}}
@@ -360,7 +360,7 @@
 
 <script src="assets/js/config.js?v=20261205c"></script>
 <script src="assets/js/reviews-data.js?v=20261004b"></script>
-<script src="assets/js/app.js?v=20261205b"></script>
+<script src="assets/js/app.js?v=20261205d"></script>
 <script src="assets/js/auth.js?v=1"></script>
 <script>
 (function(){
