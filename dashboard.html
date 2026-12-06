@@ -106,6 +106,12 @@
   .d2-buy-card p{color:#42534a;font-size:.86rem;line-height:1.55;margin-bottom:13px}
   .d2-buy-card .btn{width:100%}
   .d2-pop-tag{position:absolute;top:-11px;right:14px;background:#f5c518;color:#0b1220;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:3px 10px;border-radius:999px}
+  .d8-twin{margin-top:12px;border-radius:12px;padding:11px 14px;font-size:.88rem;line-height:1.55}
+  .d8-twin.open{background:#e9f9f0;border:1px solid #bde8cd;color:#14532d}
+  .d8-twin.closed{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .d8-twin a{display:inline-block;margin-top:8px;background:#16a34a;color:#fff!important;font-weight:700;padding:8px 16px;border-radius:9px;text-decoration:none;font-size:.84rem}
+  .d8-cd{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .d8-trnote{margin-top:10px;border-radius:11px;padding:10px 13px;font-size:.86rem;line-height:1.55;background:#e9f9f0;border:1px solid #bde8cd;color:#14532d}
 
   .d3-layout{display:grid;grid-template-columns:264px 1fr;gap:24px;max-width:1180px;margin:0 auto;align-items:start}
   .d3-side{background:#ffffff;border:1px solid #e3efe7;border-radius:20px;box-shadow:0 18px 40px rgba(6,40,24,.07);padding:20px;position:sticky;top:20px}
@@ -229,19 +235,19 @@
                 <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
                 <h4>Creator Pack</h4>
                 <div class="price">₹999 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE</p>
+                <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE (30 din ke andar)</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Growth Pack</h4>
                 <div class="price">₹1,499 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE</p>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE (30 din ke andar)</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Pro Pack</h4>
                 <div class="price">₹1,999 <span>one-time</span></div>
-                <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE</p>
+                <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE (30 din ke andar)</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
               </div>
             </div>
@@ -308,6 +314,21 @@
   function liveDateOf(b) { var m = descOf(b).match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
   function doneDateOf(b) { var m = descOf(b).match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
   function admobDoneOf(b) { return /\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/.test(descOf(b)); }
+  function winEndOf(p) { var t = new Date(p && p.created_at).getTime(); return isNaN(t) ? null : new Date(t + 30 * 86400000); }
+  function fmtCd(ms) { if (!ms || ms <= 0) { return '0 din 00:00:00'; } var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400); sec -= d * 86400; var h = Math.floor(sec / 3600); sec -= h * 3600; var m = Math.floor(sec / 60), ss = sec - m * 60; function z(n) { return (n < 10 ? '0' : '') + n; } return d + ' din ' + z(h) + ':' + z(m) + ':' + z(ss); }
+  function d8Tick() {
+    var now = Date.now();
+    document.querySelectorAll('[data-d8-cd]').forEach(function (el) { var until = Date.parse(el.getAttribute('data-d8-cd')); if (!isNaN(until)) { el.textContent = fmtCd(until - now); } });
+    document.querySelectorAll('[data-d8-twin]').forEach(function (el) {
+      var until = Date.parse(el.getAttribute('data-d8-twin')); if (isNaN(until)) { return; }
+      var open = until - now > 0;
+      var o = el.querySelector('.d8-win-open'), c = el.querySelector('.d8-win-closed');
+      if (o) { o.style.display = open ? '' : 'none'; }
+      if (c) { c.style.display = open ? 'none' : ''; }
+      el.classList.toggle('open', open); el.classList.toggle('closed', !open);
+    });
+  }
+  setInterval(d8Tick, 1000);
   function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
@@ -448,21 +469,41 @@
       if (a.status !== 'published') { return ''; }
       var ld = liveDateOf(a);
       if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Renewal countdown yahan jald dikhega.</span></div>'; }
-      var start = new Date(ld + 'T00:00:00');
-      var expiry = new Date(start.getTime() + 30 * 86400000);
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      var left = Math.round((expiry - today) / 86400000);
-      if (left > 10) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me <b>' + left + ' din</b> bache (₹199 / 30 din).</span></div>'; }
-      if (left > 0) { return '<div class="d2-renew warn"><span>⏳ Renewal me sirf <b>' + left + ' din</b> bache hain — app live rakhne ke liye renew kar lo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>'; }
+      var expiry = new Date(new Date(ld + 'T00:00:00').getTime() + 30 * 86400000);
+      var leftMs = expiry.getTime() - Date.now();
+      var cd = '<b class="d8-cd" data-d8-cd="' + expiry.toISOString() + '">' + fmtCd(leftMs) + '</b>';
+      if (leftMs > 10 * 86400000) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me ' + cd + ' bache (₹199 / 30 din).</span></div>'; }
+      if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>'; }
       return '<div class="d2-renew due"><span>🔴 <b>Renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>';
     }
-    function appRowHtml(a) {
+    function transferNote(a, p) {
+      if (!p || !PACKS[p.plan] || PACKS[p.plan].tr <= 0) { return ''; }
+      if (a.status !== 'published') { return ''; }
+      var we = winEndOf(p);
+      if (!we || we.getTime() - Date.now() > 0) { return ''; }
+      var ld = liveDateOf(a);
+      if (!ld) { return ''; }
+      var cycEnd = new Date(new Date(ld + 'T00:00:00').getTime() + 30 * 86400000);
+      if (cycEnd.getTime() - Date.now() <= 0) { return ''; }
+      return '<div class="d8-trnote">✅ Transfer ke liye taiyaar (renewal cycle chal raha hai) — is app ka transfer plan quota se ho sakta hai.</div>';
+    }
+    function appRowHtml(a, p) {
       var det = detailLines(a);
       var doneD = doneDateOf(a);
       return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + (doneD ? '<span class="pill green">DONE ✓</span>' : '') + '</div>' +
         '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
         (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
-        renewBlock(a) + '</div>';
+        renewBlock(a) + transferNote(a, p) + '</div>';
+    }
+    function transferWindowHtml(p) {
+      var P = PACKS[p.plan];
+      if (!P || P.tr <= 0) { return ''; }
+      var we = winEndOf(p);
+      if (!we) { return ''; }
+      var open = we.getTime() - Date.now() > 0;
+      return '<div class="d8-twin ' + (open ? 'open' : 'closed') + '" data-d8-twin="' + we.toISOString() + '">' +
+        '<span class="d8-win-open" style="display:' + (open ? '' : 'none') + '">🟢 <b>Free Transfer window:</b> <span class="d8-cd" data-d8-cd="' + we.toISOString() + '">' + fmtCd(we.getTime() - Date.now()) + '</span> baki — is time me transfer FREE hai (plan quota se).</span>' +
+        '<span class="d8-win-closed" style="display:' + (open ? 'none' : '') + '">🔴 <b>Free transfer ka time khatm ho gaya</b> — ab transfer ke liye pehle app ka Renewal (₹199) karana hoga.<br><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></span></div>';
     }
     function packCard(p, myApps, isActive) {
       var P = PACKS[p.plan];
@@ -472,14 +513,16 @@
       var trLeft = Math.max(0, P.tr - transferred);
       var pct = Math.min(100, Math.round(used / P.pub * 100));
       var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
-      var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Transfer FREE bache</div>' : '<div class="d2-stat"><b>₹499</b>Transfer add-on se milega</div>';
+      var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Transfer bache hain</div>' : '<div class="d2-stat"><b>₹499</b>Transfer add-on se milega</div>';
       var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
         '<div class="d2-pack-body">' +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
         '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="d2-stats"><div class="d2-stat"><b>' + left + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' + (live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
-      if (live.length) { html += live.map(appRowHtml).join(''); }
+        '<div class="d2-stats"><div class="d2-stat"><b>' + left + ' / ' + P.pub + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' +
+        transferWindowHtml(p) +
+        (live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
+      if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
       if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer Add-on ₹499 lo →</a></div>'; }
@@ -526,6 +569,7 @@
           .then(function (d) { if (d && d.signedURL) { a.href = CF_AUTH.base + '/storage/v1' + d.signedURL; a.target = '_blank'; a.rel = 'noopener'; } })
           .catch(function () {});
       });
+      d8Tick();
       renderAppForm();
     }
     function loadBookings() {
@@ -638,7 +682,7 @@
     function getJson(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }); }
     function bannerFor(plan) {
       var t = document.getElementById('pay-banner-text');
-      if (PACKS[plan]) { var P = PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> activate ho gaya hai — ' + P.pub + ' publish' + (P.tr ? ' + ' + P.tr + ' transfer FREE' : '') + (P.admob ? ' + AdMob setup' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
+      if (PACKS[plan]) { var P = PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> activate ho gaya hai — ' + P.pub + ' publish' + (P.tr ? ' + ' + P.tr + ' transfer FREE (30 din ke andar)' : '') + (P.admob ? ' + AdMob setup' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
       else if (plan === 'renewal') { t.innerHTML = 'Tumhara <b>console renewal</b> ho gaya hai — live app ka hosting time 30 din badha diya gaya hai. Countdown niche app ke saath dikh raha hai.'; }
       else if (plan === 'transfer') { t.innerHTML = 'Tumhara <b>Transfer Add-on</b> activate ho gaya hai. Hamari team 24 ghante ke andar tumse sampark karke transfer process shuru karegi.'; }
       else { t.innerHTML = 'Tumhari booking niche <b>My Packs &amp; Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.'; }
