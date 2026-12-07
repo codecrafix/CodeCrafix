@@ -192,39 +192,16 @@
         <div class="d3-panel" data-panel="submit">
           <div class="dash-card d2-form" id="app-form-card" style="display:none">
             <h3>📱 Apne App ki Details Bhejo</h3>
-            <p style="color:#42534a;font-size:.9rem;line-height:1.6;margin-bottom:16px">Pack activate ho gaya hai. Jis app ko publish karna hai, uski details yahan bhar do — ya seedha WhatsApp par bhej do, dono chalega.</p>
+            <p style="color:#42534a;font-size:.9rem;line-height:1.6;margin-bottom:16px">Pack activate ho gaya hai. Pehle pack select karo, phir koi <b>ek tareeka</b> chuno — bas itna hi. Baaki sab (listing, screenshots, privacy policy) hamari team kar degi.</p>
             <div class="d-msg" id="af-msg" style="margin:0 0 14px"></div>
             <div class="fld"><label for="af-pack">Kaun se pack se publish karna hai?</label><select id="af-pack"></select></div>
             <div class="two">
-              <div class="fld"><label for="af-app">App name *</label><input id="af-app" type="text" placeholder="e.g. Kirana Billing App"></div>
-              <div class="fld"><label for="af-pkg">Package name (applicationId)</label><input id="af-pkg" type="text" placeholder="e.g. com.yourname.app"></div>
+              <div class="fld"><label for="af-drive">1️⃣ Google Drive link bhejo</label><input id="af-drive" type="text" placeholder="Google Drive link — AAB/APK file ka link yahan paste karo"><button class="btn btn-primary mini-btn" id="af-drive-btn" type="button" style="margin-top:8px">Link Bhejo</button></div>
+              <div class="fld"><label for="af-file">2️⃣ File upload karo (max 50MB)</label><input id="af-file" type="file" accept=".aab,.apk"><button class="btn btn-primary mini-btn" id="af-upload-btn" type="button" style="margin-top:8px">Upload karke Bhejo</button></div>
             </div>
-            <div class="two">
-              <div class="fld"><label for="af-cat">App category</label>
-                <select id="af-cat"><option>Utility / Tool</option><option>Game</option><option>Business</option><option>Education</option><option>Entertainment</option><option>Shopping</option><option>Other</option></select></div>
-              <div class="fld"><label for="af-links">App file / screenshot links</label><input id="af-links" type="text" placeholder="Google Drive link (AAB, icon, screenshots)"></div>
-            </div>
-            <div class="fld"><label for="af-desc">App ke baare me short me</label><textarea id="af-desc" rows="3" placeholder="App kya karta hai, kis ke liye hai — 2-3 line me"></textarea></div>
-            <div class="fld"><label for="af-file">AAB / APK file upload karo (max 50MB)</label><input id="af-file" type="file" accept=".aab,.apk"><p style="font-size:.8rem;color:#61766a;margin-top:5px">File 50MB se badi hai to upar Drive link de do — ya baad me WhatsApp par bhej dena.</p></div>
-            <div class="d2-admob" id="af-admob-box" style="display:none">
-              <h4>📢 AdMob details (tumhare pack me AdMob shamil hai)</h4>
-              <div class="two">
-                <div class="fld"><label for="af-am-email">AdMob account email</label><input id="af-am-email" type="email" placeholder="AdMob wala Gmail"></div>
-                <div class="fld"><label for="af-am-appid">AdMob App ID (agar hai to)</label><input id="af-am-appid" type="text" placeholder="ca-app-pub-xxxx~yyyy"></div>
-              </div>
-              <div class="fld"><label for="af-am-pubid">AdMob Publisher ID (agar hai to)</label><input id="af-am-pubid" type="text" placeholder="pub-xxxxxxxxxxxxxxxx"></div>
-              <div class="fld" style="margin-bottom:8px"><label>Kaun se ads chahiye?</label>
-                <div class="d2-checks">
-                  <label><input type="checkbox" class="af-am-type" value="Banner" checked> Banner</label>
-                  <label><input type="checkbox" class="af-am-type" value="Interstitial" checked> Interstitial</label>
-                  <label><input type="checkbox" class="af-am-type" value="Rewarded"> Rewarded</label>
-                  <label><input type="checkbox" class="af-am-type" value="App Open"> App Open</label>
-                </div>
-              </div>
-            </div>
-            <div class="d2-form-btns">
-              <button class="btn btn-primary mini-btn" id="af-submit" type="button" style="padding:13px">Submit karo →</button>
-              <button class="btn mini-btn d2-wa-btn" id="af-chat" type="button" style="padding:13px">💬 Save karke WhatsApp par bhejo</button>
+            <div style="margin-top:4px">
+              <a class="d2-wa-go" id="af-wa" href="#" target="_blank" rel="noopener" style="margin:0">💬 WhatsApp par Bhejo</a>
+              <p style="font-size:.8rem;color:#61766a;margin-top:8px">3️⃣ File 50MB se badi hai ya Drive link nahi hai? WhatsApp par seedha apni AAB file aur app ka naam bhej do.</p>
             </div>
           </div>
         </div>
@@ -547,7 +524,7 @@
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
       if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer Add-on ₹499 lo →</a></div>'; }
-      return html + '</div></div>';
+      return html + trkHtml(p) + '</div></div>';
     }
     function legacyCard(b) {
       var plan = PACKS[b.plan] ? PACKS[b.plan].name + ' — ' + inr(PACKS[b.plan].price) : (LEGACY_LABEL[b.plan] || 'Play Publishing Standard — ₹799/mo');
@@ -566,7 +543,8 @@
     function trkHtml(b) {
       var t = TRK[b.id], shots = SHOTS[b.id] || [];
       var stage = t ? Number(t.stage || 0) : 0;
-      if (stage <= 0 && !shots.length) { return ''; }
+      var hasText = !!(t && (t.console_status || t.installs || t.rating || t.note));
+      if (stage <= 0 && !shots.length && !hasText) { return ''; }
       var h = '<div class="trk"><h4>📍 App Progress</h4>';
       if (stage > 0) {
         h += '<div class="steps">' + STAGE_LBL.map(function (lbl, i) {
@@ -662,10 +640,14 @@
       var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled' && !!doneDateOf(a); }).length;
       return PACKS[p.plan].pub - used;
     }
-    function syncAdmobBox() {
+    function syncWaLink() {
       var sel = document.getElementById('af-pack');
+      var a = document.getElementById('af-wa');
+      if (!sel || !a) { return; }
       var p = ROWS.filter(function (r) { return String(r.id) === sel.value; })[0];
-      document.getElementById('af-admob-box').style.display = (p && PACKS[p.plan] && PACKS[p.plan].admob) ? '' : 'none';
+      var pn = p && PACKS[p.plan] ? PACKS[p.plan].name : 'pack';
+      var waText = 'Namaste CodeCrafix team, main ' + name + ' — maine ' + pn + ' liya hai. Mujhe apna app publish karna hai — main apni AAB file aur app ka naam bhej raha hu.';
+      a.href = 'https://wa.me/916262262913?text=' + encodeURIComponent(waText);
     }
     function renderAppForm() {
       var card = document.getElementById('app-form-card');
@@ -677,82 +659,78 @@
       var cur = sel.value;
       sel.innerHTML = packs.map(function (p) { return '<option value="' + p.id + '">' + esc(PACKS[p.plan].name) + ' — ' + packLeft(p) + ' publish bacha</option>'; }).join('');
       if (cur && packs.some(function (p) { return String(p.id) === cur; })) { sel.value = cur; }
-      syncAdmobBox();
+      syncWaLink();
     }
-    document.getElementById('af-pack').addEventListener('change', syncAdmobBox);
+    document.getElementById('af-pack').addEventListener('change', syncWaLink);
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('[data-pack-link]') : null;
       if (!a) { return; }
       var sel = document.getElementById('af-pack');
       sel.value = a.getAttribute('data-pack-link');
-      syncAdmobBox();
+      syncWaLink();
       switchView('submit');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     function afMsg(t, ok) { dmsg('af-msg', t, ok); }
-    function submitApp(viaChat, btn) {
+    function selectedPack() {
       var sel = document.getElementById('af-pack');
       var pack = ROWS.filter(function (r) { return String(r.id) === sel.value; })[0];
-      if (!pack || !PACKS[pack.plan]) { afMsg('Pehle ek pack select karo.'); return; }
-      if (packLeft(pack) <= 0) { afMsg('Is pack ka publish quota khatam ho gaya hai. Naya pack lo ya dusra pack select karo.'); return; }
-      var appName = document.getElementById('af-app').value.trim();
-      if (!appName) { afMsg('App ka name zaroor bharo.'); return; }
-      var P = PACKS[pack.plan];
-      var types = [];
-      document.querySelectorAll('.af-am-type:checked').forEach(function (c) { types.push(c.value); });
-      var fileInput = document.getElementById('af-file');
-      var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-      if (file && file.size > 50 * 1024 * 1024) { afMsg('File 50MB se badi hai — Drive link de do, ya file hata kar aage badho.'); return; }
-      var descText = document.getElementById('af-desc').value.trim();
+      if (!pack || !PACKS[pack.plan]) { afMsg('Pehle ek pack select karo.'); return null; }
+      if (packLeft(pack) <= 0) { afMsg('Is pack ka publish quota khatam ho gaya hai. Naya pack lo ya dusra pack select karo.'); return null; }
+      return pack;
+    }
+    function postAppRow(pack, appName, fileLinks, btn) {
       var row = {
         user_id: u.id, plan: pack.plan, app_name: appName,
-        package_name: document.getElementById('af-pkg').value.trim() || null,
-        category: document.getElementById('af-cat').value,
-        description: 'PACKAPP:' + pack.id + (descText ? '\n' + descText : ''),
-        file_links: null,
-        admob_email: P.admob ? (document.getElementById('af-am-email').value.trim() || null) : null,
-        admob_app_id: P.admob ? (document.getElementById('af-am-appid').value.trim() || null) : null,
-        admob_pub_id: P.admob ? (document.getElementById('af-am-pubid').value.trim() || null) : null,
-        admob_ad_types: P.admob ? types.join(', ') : null,
+        package_name: null,
+        category: 'Utility / Tool',
+        description: 'PACKAPP:' + pack.id,
+        file_links: fileLinks,
+        admob_email: null,
+        admob_app_id: null,
+        admob_pub_id: null,
+        admob_ad_types: null,
         status: 'booked', payment_status: 'paid'
       };
       var oldLabel = btn.textContent;
-      btn.disabled = true;
-      function done(ok) {
-        btn.disabled = false; btn.textContent = oldLabel;
-        if (!ok) { return; }
-        afMsg('✅ App details mil gayi! Tumhara app upar My Packs me dikh raha hai. Hamari team 24 ghante ke andar kaam shuru karegi.', true);
-        var waText = 'Hi CodeCrafix! Maine ' + P.name + ' se app submit kiya hai.\nApp: ' + appName +
-          (row.package_name ? '\nPackage: ' + row.package_name : '') + '\nCategory: ' + row.category +
-          (descText ? '\nDetails: ' + descText : '') + (row.file_links ? '\nFiles: ' + String(row.file_links).replace(' | ', ', ') : '');
-        ['af-app', 'af-pkg', 'af-links', 'af-desc'].forEach(function (id) { document.getElementById(id).value = ''; });
-        if (fileInput) { fileInput.value = ''; }
-        loadBookings();
-        if (viaChat) { window.open('https://wa.me/916262262913?text=' + encodeURIComponent(waText), '_blank'); }
-      }
-      function postRow() {
-        btn.textContent = 'Save ho raha hai…';
-        fetch(CF_AUTH.base + '/rest/v1/bookings', { method: 'POST', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) })
-          .then(function (r) { if (r.ok) { done(true); } else { btn.disabled = false; btn.textContent = oldLabel; afMsg('Details save nahi hui (' + r.status + '). Dobara try karo.'); } })
-          .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('Network error. Dobara try karo.'); });
-      }
-      var driveLink = document.getElementById('af-links').value.trim() || null;
-      if (file) {
-        btn.textContent = 'File upload ho rahi hai…';
-        var safe = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-        var path = u.id + '/' + Date.now() + '-' + safe;
-        var sess = CF_AUTH.getSession();
-        fetch(CF_AUTH.base + '/storage/v1/object/app-files/' + path, { method: 'POST', headers: { apikey: CF_AUTH.key, Authorization: 'Bearer ' + (sess && sess.access_token ? sess.access_token : CF_AUTH.key), 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file })
-          .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-          .then(function () { row.file_links = ['storage:' + path, driveLink].filter(Boolean).join(' | '); postRow(); })
-          .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('File upload nahi hui. Drive link use karo, ya file hata kar dobara try karo.'); });
-      } else {
-        row.file_links = driveLink;
-        postRow();
-      }
+      btn.disabled = true; btn.textContent = 'Save ho raha hai…';
+      fetch(CF_AUTH.base + '/rest/v1/bookings', { method: 'POST', headers: Object.assign({}, CF_AUTH.headers(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) })
+        .then(function (r) {
+          btn.disabled = false; btn.textContent = oldLabel;
+          if (r.ok) {
+            afMsg('✅ App details mil gayi! Tumhara app upar My Packs me dikh raha hai. Hamari team 24 ghante ke andar kaam shuru karegi.', true);
+            document.getElementById('af-drive').value = '';
+            var fi = document.getElementById('af-file'); if (fi) { fi.value = ''; }
+            loadBookings();
+          } else { afMsg('Details save nahi hui (' + r.status + '). Dobara try karo.'); }
+        })
+        .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('Network error. Dobara try karo.'); });
     }
-    document.getElementById('af-submit').addEventListener('click', function () { submitApp(false, this); });
-    document.getElementById('af-chat').addEventListener('click', function () { submitApp(true, this); });
+    document.getElementById('af-drive-btn').addEventListener('click', function () {
+      var pack = selectedPack(); if (!pack) { return; }
+      var link = document.getElementById('af-drive').value.trim();
+      if (!link) { afMsg('Pehle Google Drive ka link paste karo.'); return; }
+      postAppRow(pack, 'App (Drive Link)', link, this);
+    });
+    document.getElementById('af-upload-btn').addEventListener('click', function () {
+      var pack = selectedPack(); if (!pack) { return; }
+      var fileInput = document.getElementById('af-file');
+      var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (!file) { afMsg('Pehle AAB / APK file select karo.'); return; }
+      if (file.size > 50 * 1024 * 1024) { afMsg('File 50MB se badi hai — Drive link wala tareeka use karo, ya WhatsApp par bhej do.'); return; }
+      var btn = this, oldLabel = btn.textContent;
+      btn.disabled = true; btn.textContent = 'File upload ho rahi hai…';
+      var safe = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+      var path = u.id + '/' + Date.now() + '-' + safe;
+      var sess = CF_AUTH.getSession();
+      fetch(CF_AUTH.base + '/storage/v1/object/app-files/' + path, { method: 'POST', headers: { apikey: CF_AUTH.key, Authorization: 'Bearer ' + (sess && sess.access_token ? sess.access_token : CF_AUTH.key), 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file })
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+        .then(function () {
+          btn.disabled = false; btn.textContent = oldLabel;
+          postAppRow(pack, file.name.replace(/\.[^.]+$/, ''), 'storage:' + path, btn);
+        })
+        .catch(function () { btn.disabled = false; btn.textContent = oldLabel; afMsg('File upload nahi hui. Drive link use karo ya WhatsApp par bhej do.'); });
+    });
     /* ---------------- payment return ---------------- */
     var q = new URLSearchParams(location.search);
     var KNOWN = { standard: 1, admob: 1, starter: 1, creator: 1, growth: 1, pro: 1, renewal: 1, transfer: 1 };
