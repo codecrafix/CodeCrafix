@@ -29,6 +29,7 @@
   .pill.green{background:#e9f9f0;color:#0a7a4b;border:1px solid #bde8cd}
   .pill.amber{background:#fff7e8;color:#9a6a00;border:1px solid #f3ddab}
   .pill.navy{background:#0b1220;color:#ffffff;border:1px solid #0b1220}
+  .pill.red{background:#fdecec;color:#b91c1c;border:1px solid #f3b8b8}
   .empty{border:1.5px dashed #cfe3d6;border-radius:15px;padding:26px;text-align:center;color:#42534a;font-size:.94rem;line-height:1.6}
   .section-head h2{color:#0b1220!important}
   .section-head p{color:#42534a!important}
@@ -326,7 +327,7 @@
   };
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
   var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
-  var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓' };
+  var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓', expired: 'Expired' };
   function descOf(b) { return String((b && b.description) || ''); }
   function isPackBuy(b) { return !!PACKS[b.plan] && descOf(b).indexOf('RZP:') === 0; }
   function isAppRow(b) { return descOf(b).indexOf('PACKAPP:') === 0; }
@@ -553,7 +554,7 @@
       var paid = (b.payment_status || 'pending') === 'paid';
       var title = b.app_name && b.app_name !== 'App details pending' ? b.app_name : plan;
       var det = detailLines(b);
-      return '<div class="bk"><div class="row"><b>' + esc(title) + '</b><span class="pill green">' + esc(b.status || 'booked') + '</span></div>' +
+      return '<div class="bk"><div class="row"><b>' + esc(title) + '</b><span class="pill ' + (b.status === 'expired' ? 'red' : 'green') + '">' + (b.status === 'expired' ? 'Expired' : esc(b.status || 'booked')) + '</span></div>' +
         '<div class="meta">' + (title !== plan ? plan + ' · ' : '') + (b.package_name ? esc(b.package_name) + ' · ' : '') + (b.category ? esc(b.category) + ' · ' : '') + 'Ordered on ' + fmtDate(b.created_at) + ' · Payment: <span class="pill ' + (paid ? 'green' : 'amber') + '">' + esc(b.payment_status || 'pending') + '</span>' + (b.app_name === 'App details pending' && !PACKS[b.plan] ? '<br>App details pending — hamari team tumse details legi.' : '') + '</div>' +
         (det.length ? '<div class="details">' + det.join('') + '</div>' : '') + trkHtml(b) + '</div>';
     }
@@ -597,16 +598,19 @@
       var apps = ROWS.filter(isAppRow);
       var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b); });
       var html = '';
+      var actIdx = -1;
+      packs.forEach(function (p, i) { if (actIdx < 0 && p.status !== 'expired') { actIdx = i; } });
+      var histShown = false;
       packs.forEach(function (p, i) {
         var myA = apps.filter(function (a) { return appPackId(a) === String(p.id); });
-        if (i === 0) { html += packCard(p, myA, true); return; }
-        if (i === 1) { html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
+        if (i === actIdx) { html += packCard(p, myA, true); return; }
+        if (!histShown) { histShown = true; html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
         var P2 = PACKS[p.plan]; var dn = myA.filter(function (a) { return !!doneDateOf(a); }).length;
-        html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done</span><span class="tag">PURA DEKHO ▾</span></button>' +
+        html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done' + (p.status === 'expired' ? ' · <span class="pill red">Expired</span>' : '') + '</span><span class="tag">PURA DEKHO ▾</span></button>' +
           '<div id="hist-' + p.id + '" style="display:none">' + packCard(p, myA, false) + '</div>';
       });
-      if (packs.length) {
-        var AP = PACKS[packs[0].plan];
+      if (actIdx >= 0) {
+        var AP = PACKS[packs[actIdx].plan];
         var waText = encodeURIComponent('Namaste CodeCrafix team, maine ' + AP.name + ' liya hai. Mujhe apna app publish karna hai — main apni AAB file aur app ka naam bhej raha hu.');
         html += '<div class="d2-submit"><h4>📤 Naya App Submit Karo</h4><p>Form bharne ki tension nahi. Button dabao, WhatsApp par humari team ko apni <b>AAB file aur app ka naam</b> bhej do — baaki sab (listing, screenshots, privacy policy) hum kar denge. Status tumhe yahi dashboard me dikhta rahega.</p><a class="d2-wa-go" href="https://wa.me/916262262913?text=' + waText + '" target="_blank" rel="noopener">💬 WhatsApp par App Submit Karo</a><button type="button" class="d2-up-go" id="d2-go-form">📁 Ya Yahi se File Upload Karo</button></div>';
       }
@@ -665,7 +669,7 @@
     }
     function renderAppForm() {
       var card = document.getElementById('app-form-card');
-      var packs = ROWS.filter(isPackBuy).filter(function (p) { return packLeft(p) > 0; });
+      var packs = ROWS.filter(isPackBuy).filter(function (p) { return p.status !== 'expired' && packLeft(p) > 0; });
       var navS = document.getElementById('nav-submit');
       if (!packs.length) { card.style.display = 'none'; navS.style.display = 'none'; return; }
       card.style.display = ''; navS.style.display = '';
