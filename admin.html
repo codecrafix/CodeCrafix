@@ -31,6 +31,12 @@ body{background:#f6f8f7;color:#1e293b}
 .stat .card.alert b{color:#d97706}
 .prog{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;width:0;background:#22c55e;transition:width .2s}
 .sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.trkbox{margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:14px;width:100%}
+.tkshots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tkshot{width:110px}
+.tkshot img{width:110px;height:110px;object-fit:cover;border-radius:10px;background:#eef4f0;display:block}
+.tkshot .btn{margin-top:6px;width:100%}
+.tkshot p{font-size:.72rem;color:var(--muted-2);margin-top:4px;overflow-wrap:anywhere}
 
 /* ===== v5 LIGHT THEME (site style.css ke dark rules ko override) ===== */
 body{background-image:none}
@@ -147,7 +153,9 @@ label{color:#334155}
       '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
       '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + BK_STS.map(function (st) { return '<option' + (st === b.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
                   (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
-      '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div></div></div>';
+      '<button class="btn btn-outline btn-sm" data-trk="' + b.id + '" type="button">&#128205; App Tracking</button>' +
+      '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div>' +
+      '<div id="trk-' + b.id + '"></div></div></div>';
   }
   function wireBookingView() {
     $('#view').onchange = function (e) {
@@ -168,6 +176,12 @@ label{color:#334155}
     $('#view').onclick = function (e) {
       var ub = e.target.closest('[data-uback]');
       if (ub) { usersMode = 'list'; profileUid = null; show(); return; }
+      var tk = e.target.closest('[data-trk]');
+      if (tk) { toggleTracking(tk.getAttribute('data-trk')); return; }
+      var sv = e.target.closest('[data-tksave]');
+      if (sv) { saveTracking(sv.getAttribute('data-tksave')); return; }
+      var dl = e.target.closest('[data-tkdel]');
+      if (dl) { delShot(dl.getAttribute('data-bid'), dl.getAttribute('data-tkdel'), dl.getAttribute('data-path')); return; }
       var db = e.target.closest('[data-bdone]');
       if (db) {
         if (!confirm('Is app ka kaam pura ho gaya hai? DONE mark karne se user ke pack ka 1 publish quota use hoga aur ye part user ke profile me band (done) ho jayega.')) { return; }
@@ -195,6 +209,91 @@ label{color:#334155}
     };
   }
 
+
+  /* ---------- app tracking (per-booking progress + console screenshots) ---------- */
+  var STAGES = ['Not started', 'App file mil gaya', 'Listing taiyaar ho rahi hai', 'Review me bheja gaya', 'App LIVE', 'Transfer ho gaya'];
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) { return crypto.randomUUID(); }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8); return v.toString(16); });
+  }
+  function signShot(path) {
+    return api('/storage/v1/object/sign/app-shots/' + path.split('/').map(encodeURIComponent).join('/'), { method: 'POST', body: { expiresIn: 3600 } })
+      .then(function (d) { return d && d.signedURL ? U + '/storage/v1' + d.signedURL : ''; })
+      .catch(function () { return ''; });
+  }
+  function toggleTracking(bid) {
+    var box = $('#trk-' + bid); if (!box) { return; }
+    if (box.getAttribute('data-open') === '1') { box.innerHTML = ''; box.setAttribute('data-open', '0'); return; }
+    box.setAttribute('data-open', '1'); loadTracking(bid);
+  }
+  function loadTracking(bid) {
+    var box = $('#trk-' + bid); if (!box) { return; }
+    box.innerHTML = '<div class="trkbox"><span class="hint">Loading tracking…</span></div>';
+    Promise.all([
+      api('/rest/v1/app_tracking?booking_id=eq.' + bid + '&select=*').catch(function () { return []; }),
+      api('/rest/v1/app_shots?booking_id=eq.' + bid + '&select=*&order=created_at.desc').catch(function () { return []; })
+    ]).then(function (r) { renderTracking(bid, (r[0] && r[0][0]) || null, r[1] || []); });
+  }
+  function renderTracking(bid, t, shots) {
+    var box = $('#trk-' + bid); if (!box) { return; }
+    t = t || {};
+    var st = Number(t.stage || 0);
+    box.innerHTML = '<div class="trkbox"><h3>&#128205; App Tracking <span class="hint">— user ko uske dashboard me yahi progress dikhegi (sirf isi app ki)</span></h3>' +
+      '<div class="field"><label>Stage</label><select class="select" id="tk-stage-' + bid + '">' + STAGES.map(function (s, i) { return '<option value="' + i + '"' + (i === st ? ' selected' : '') + '>' + i + ' — ' + s + '</option>'; }).join('') + '</select></div>' +
+      '<div class="form-row"><div class="field"><label>Console status</label><input class="input" id="tk-cs-' + bid + '" maxlength="200" placeholder="e.g. Live on Play Store / In review" value="' + esc(t.console_status || '') + '"></div>' +
+      '<div class="field"><label>Installs / downloads</label><input class="input" id="tk-in-' + bid + '" maxlength="60" placeholder="e.g. 500+ installs" value="' + esc(t.installs || '') + '"></div></div>' +
+      '<div class="form-row"><div class="field"><label>Rating</label><input class="input" id="tk-ra-' + bid + '" maxlength="60" placeholder="e.g. 4.5 ★" value="' + esc(t.rating || '') + '"></div>' +
+      '<div class="field"><label>Note (user ko dikhega)</label><input class="input" id="tk-no-' + bid + '" maxlength="400" placeholder="e.g. Review chal raha hai, 1-2 din lagega" value="' + esc(t.note || '') + '"></div></div>' +
+      '<div class="acts"><button class="btn btn-primary btn-sm" data-tksave="' + bid + '" type="button">Save tracking</button><span class="hint" id="tk-msg-' + bid + '">' + (t.updated_at ? 'Last updated: ' + new Date(t.updated_at).toLocaleString() : '') + '</span></div>' +
+      '<div class="field" style="margin-top:14px"><label>Console screenshot bhejo (user ko dashboard me dikhega)</label>' +
+      '<input class="input" type="file" accept="image/*" id="tk-file-' + bid + '">' +
+      '<input class="input" id="tk-cap-' + bid + '" maxlength="200" placeholder="Caption (optional) — pehle likho, phir photo choose karo" style="margin-top:8px">' +
+      '<div class="hint">Photo choose karte hi upload ho jayegi.</div></div>' +
+      '<div class="tkshots" id="tk-shots-' + bid + '">' + shots.map(function (sh) {
+        return '<div class="tkshot"><a href="#" target="_blank" rel="noopener" data-tka="' + esc(sh.image_path) + '"><img data-tkimg="' + esc(sh.image_path) + '" alt=""></a>' +
+          (sh.caption ? '<p>' + esc(sh.caption) + '</p>' : '') +
+          '<button class="btn btn-danger btn-sm" data-tkdel="' + sh.id + '" data-bid="' + bid + '" data-path="' + esc(sh.image_path) + '" type="button">Delete</button></div>';
+      }).join('') + '</div></div>';
+    shots.forEach(function (sh) {
+      signShot(sh.image_path).then(function (url) {
+        if (!url) { return; }
+        var img = box.querySelector('img[data-tkimg="' + CSS.escape(sh.image_path) + '"]');
+        if (img) { img.src = url; }
+        var a = box.querySelector('a[data-tka="' + CSS.escape(sh.image_path) + '"]');
+        if (a) { a.href = url; }
+      });
+    });
+    var fi = $('#tk-file-' + bid);
+    if (fi) { fi.onchange = function () {
+      var f = fi.files[0]; if (!f) { return; }
+      var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      var path = bid + '/' + uuid() + '.' + ext;
+      var capEl = $('#tk-cap-' + bid), cap = capEl ? capEl.value.trim() || null : null;
+      var m = $('#tk-msg-' + bid); if (m) { m.textContent = 'Uploading screenshot…'; }
+      upload('app-shots', path, f).then(function () {
+        return api('/rest/v1/app_shots', { method: 'POST', body: { booking_id: bid, image_path: path, caption: cap }, prefer: 'return=minimal' });
+      }).then(function () { loadTracking(bid); }).catch(function (er) { alert(er.message); if (m) { m.textContent = ''; } });
+    }; }
+  }
+  function saveTracking(bid) {
+    var g = function (id) { return $('#tk-' + id + '-' + bid); };
+    var row = { booking_id: bid, stage: parseInt(g('stage').value, 10) || 0,
+      console_status: g('cs').value.trim() || null, installs: g('in').value.trim() || null,
+      rating: g('ra').value.trim() || null, note: g('no').value.trim() || null,
+      updated_at: new Date().toISOString() };
+    var m = $('#tk-msg-' + bid); if (m) { m.textContent = 'Saving…'; }
+    api('/rest/v1/app_tracking?on_conflict=booking_id', { method: 'POST', body: row, prefer: 'resolution=merge-duplicates,return=minimal' })
+      .then(function () { if (m) { m.textContent = 'Saved ✓ — ' + new Date().toLocaleString(); } })
+      .catch(function (er) { if (m) { m.textContent = er.message; } alert(er.message); });
+  }
+  function delShot(bid, shotId, path) {
+    if (!confirm('Delete this screenshot?')) { return; }
+    api('/storage/v1/object/app-shots', { method: 'DELETE', body: { prefixes: [path] } })
+      .catch(function () { return null; })
+      .then(function () { return api('/rest/v1/app_shots?id=eq.' + shotId, { method: 'DELETE' }); })
+      .then(function () { loadTracking(bid); })
+      .catch(fail);
+  }
 
   function save(s) { S = s; try { s ? sessionStorage.setItem('cf_sess', JSON.stringify(s)) : sessionStorage.removeItem('cf_sess'); } catch (e) {} }
   function tok(r, d) { if (!r.ok) { throw new Error(d.error_description || d.msg || 'Login failed'); } d.exp = Date.now() + d.expires_in * 1000 - 60000; save(d); }
