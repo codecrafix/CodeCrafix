@@ -118,7 +118,7 @@ label{color:#334155}
   var tab = 'dash';
   var PRICE = { standard: 799, admob: 1499, starter: 599, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
   var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 2, tr: 2, admob: false }, growth: { pub: 2, tr: 2, admob: true }, pro: { pub: 4, tr: 4, admob: true } };
-  var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled'];
+  var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
   var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
   var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').trim(); };
@@ -152,6 +152,7 @@ label{color:#334155}
       partsLine + admobBtn +
       '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
       '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + BK_STS.map(function (st) { return '<option' + (st === b.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
+                  ((b.description || '').indexOf('RZP:') === 0 ? '<select class="select" data-bpay="' + b.id + '" style="max-width:120px" title="Payment status"><option value="paid"' + (b.payment_status === 'paid' ? ' selected' : '') + '>paid</option><option value="pending"' + (b.payment_status === 'paid' ? '' : ' selected') + '>pending</option></select>' : '') +
                   (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
       '<button class="btn btn-outline btn-sm" data-trk="' + b.id + '" type="button">&#128205; App Tracking</button>' +
       '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div>' +
@@ -159,6 +160,12 @@ label{color:#334155}
   }
   function wireBookingView() {
     $('#view').onchange = function (e) {
+      var ps = e.target.closest('[data-bpay]');
+      if (ps) {
+        if (!confirm('Change payment status to \u201C' + ps.value + '\u201D?')) { show(); return; }
+        api('/rest/v1/bookings?id=eq.' + ps.getAttribute('data-bpay'), { method: 'PATCH', body: { payment_status: ps.value } }).then(show).catch(function (er) { alert(er.message); show(); });
+        return;
+      }
       var st = e.target.closest('[data-bs]'); if (!st) { return; }
       if (!confirm('Change booking status to \u201C' + st.value + '\u201D?')) { show(); return; }
       var bid = st.getAttribute('data-bs');
@@ -533,10 +540,21 @@ label{color:#334155}
       '<p class="kv"><b>Email:</b> ' + esc(p.email || '') + (p.phone ? ' &middot; <b>Phone:</b> ' + esc(p.phone) : '') + '</p>' +
       (p.address ? '<p class="kv"><b>Address:</b> ' + esc(p.address) + '</p>' : '') +
       '<p class="kv"><b>Joined:</b> ' + new Date(p.created_at).toLocaleString() + ' &middot; <b>Total bookings:</b> ' + mine.length + '</p></div></div></div>';
+    var purchases = mine.filter(function (b) { return (b.description || '').indexOf('RZP:') === 0; }).sort(function (x, y) { return x.created_at < y.created_at ? 1 : -1; });
+    var PLN = { starter: 'Starter Pack', creator: 'Creator Pack', growth: 'Growth Pack', pro: 'Pro Pack', renewal: 'Console Renewal', transfer: 'Transfer Add-on', standard: 'Standard Publishing', admob: 'Publishing + AdMob' };
+    html += '<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">&#129513; Plan Manager</h3>' +
+      (purchases.length ? purchases.map(function (b) {
+        return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(PRICE[b.plan] || 0) + '</b> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
+      }).join('') : '<p class="kv">Abhi is user ka koi plan/purchase nahi hai.</p>') +
+      '<div class="acts" style="margin-top:10px"><select class="select" id="pm-plan" style="max-width:240px">' +
+      [['starter', 'Starter Pack &middot; &#8377;599'], ['creator', 'Creator Pack &middot; &#8377;999'], ['growth', 'Growth Pack &middot; &#8377;1,499'], ['pro', 'Pro Pack &middot; &#8377;1,999'], ['renewal', 'Console Renewal &middot; &#8377;199'], ['transfer', 'Transfer Add-on &middot; &#8377;499']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
+      '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
+      '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga). Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
+    var actPk = null; for (var _ai = 0; _ai < packs.length; _ai++) { if (packs[_ai].status !== 'expired') { actPk = packs[_ai]; break; } }
     packs.forEach(function (pk, i) {
       var c = packCounters(all, pk);
-      html += '<div class="card" style="margin-bottom:6px"><div class="a5-packhead"><h3 style="margin:0">' + (PN[pk.plan] || pk.plan) + ' &middot; ' + money(PRICE[pk.plan] || 0) + (i === 0 ? ' <span class="pill2">● ACTIVE</span>' : ' <span class="pill2 warn">History</span>') + '</h3><span class="tiny muted">Kharida: ' + new Date(pk.created_at).toLocaleString() + '</span></div>' +
+      html += '<div class="card" style="margin-bottom:6px"><div class="a5-packhead"><h3 style="margin:0">' + (PN[pk.plan] || pk.plan) + ' &middot; ' + money(PRICE[pk.plan] || 0) + (pk === actPk ? ' <span class="pill2">● ACTIVE</span>' : (pk.status === 'expired' ? ' <span class="pill2 warn">Expired</span>' : ' <span class="pill2 warn">History</span>')) + '</h3><span class="tiny muted">Kharida: ' + new Date(pk.created_at).toLocaleString() + '</span></div>' +
         '<div class="a5-parts"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (c.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : ' &middot; AdMob: nahi hai') + '</div></div>';
       html += bookingCard(pk, profs, all, { hideUser: true, noParts: true });
       var apps = packAppsOf(all, pk.id);
@@ -547,6 +565,19 @@ label{color:#334155}
     }
     $('#view').innerHTML = html;
     wireBookingView();
+    var pmGo = $('#pm-go');
+    if (pmGo) {
+      pmGo.onclick = function () {
+        var plan = $('#pm-plan').value;
+        var appName = plan === 'renewal' ? 'Console Renewal — ₹199' : (plan === 'transfer' ? 'Transfer Add-on — ₹499' : 'App details pending');
+        var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
+        if (!confirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Payment PAID mark hoga aur plan uske dashboard me turant dikhega.')) { return; }
+        pmGo.disabled = true;
+        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan, status: 'booked', payment_status: 'paid' } })
+          .then(function () { show(); })
+          .catch(function (er) { pmGo.disabled = false; alert(er.message); });
+      };
+    }
   }
 
   /* ---------- inbox (contact, custom projects, app submissions, newsletter) ---------- */
