@@ -41,6 +41,26 @@
   .d-msg.err{display:block;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
   .d-msg.ok{display:block;background:#ecfdf3;border:1px solid #bbe9c9;color:#065f46}
   .mini-btn{width:100%;padding:11px;border-radius:11px;font-weight:700;font-size:.92rem;cursor:pointer}
+  .trk{margin-top:14px;padding-top:14px;border-top:1px dashed #d8e4dc}
+  .trk h4{font-family:Poppins,Inter,sans-serif;color:#0b1220;font-size:.98rem;margin-bottom:12px}
+  .steps{display:flex;gap:0;margin-bottom:6px}
+  .step{flex:1;text-align:center;position:relative;padding:0 2px}
+  .step:before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:#dcebe1;border-radius:99px}
+  .step:first-child:before{display:none}
+  .step.done:before{background:#22c55e}
+  .step .dot{width:27px;height:27px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;background:#eef5f0;color:#84968c;border:2px solid #dcebe1;position:relative;z-index:1}
+  .step.done .dot{background:#22c55e;border-color:#22c55e;color:#fff}
+  .step.now .dot{background:#ffffff;border-color:#0a7a4b;color:#0a7a4b;box-shadow:0 0 0 4px rgba(10,122,75,.16)}
+  .step .lbl{display:block;margin-top:6px;font-size:.68rem;line-height:1.3;color:#84968c;font-weight:600}
+  .step.done .lbl{color:#0a7a4b}
+  .step.now .lbl{color:#0b1220;font-weight:800}
+  .console-box{margin-top:12px;background:#f4fbf6;border:1px solid #d8ecdf;border-radius:12px;padding:12px 14px;font-size:.88rem;color:#33463b;line-height:1.65}
+  .console-box b{color:#0b1220}
+  .trk .upd{margin-top:8px;font-size:.76rem;color:#84968c}
+  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .shots a{display:block;width:104px}
+  .shots img{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid #d8e4dc;display:block;background:#f2f7f3}
+  .shots .cap{font-size:.7rem;color:#61766a;margin-top:4px;line-height:1.35;word-break:break-word}
   .d2-prof{padding:0;overflow:hidden}
   .d2-prof-head{background:linear-gradient(135deg,#0b1220 0%,#0d3b26 60%,#0a7a4b 100%);padding:30px 26px 24px;text-align:center;color:#fff}
   .d2-prof-head .avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 13px;background:linear-gradient(135deg,#0a7a4b,#22c55e);color:#fff;font-weight:800;font-size:1.8rem;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 26px rgba(0,0,0,.35)}
@@ -493,7 +513,7 @@
       return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + (doneD ? '<span class="pill green">DONE ✓</span>' : '') + '</div>' +
         '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
         (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
-        renewBlock(a) + transferNote(a, p) + '</div>';
+        renewBlock(a) + transferNote(a, p) + trkHtml(a) + '</div>';
     }
     function transferWindowHtml(p) {
       var P = PACKS[p.plan];
@@ -535,7 +555,40 @@
       var det = detailLines(b);
       return '<div class="bk"><div class="row"><b>' + esc(title) + '</b><span class="pill green">' + esc(b.status || 'booked') + '</span></div>' +
         '<div class="meta">' + (title !== plan ? plan + ' · ' : '') + (b.package_name ? esc(b.package_name) + ' · ' : '') + (b.category ? esc(b.category) + ' · ' : '') + 'Ordered on ' + fmtDate(b.created_at) + ' · Payment: <span class="pill ' + (paid ? 'green' : 'amber') + '">' + esc(b.payment_status || 'pending') + '</span>' + (b.app_name === 'App details pending' && !PACKS[b.plan] ? '<br>App details pending — hamari team tumse details legi.' : '') + '</div>' +
-        (det.length ? '<div class="details">' + det.join('') + '</div>' : '') + '</div>';
+        (det.length ? '<div class="details">' + det.join('') + '</div>' : '') + trkHtml(b) + '</div>';
+    }
+    /* ---------------- per-app publishing tracker (sirf user ke apne apps) ----------------
+       Data loadBookings() me sirf user ki apni booking ids se aata hai aur RLS
+       ownership double-check karta hai — koi user dusre ka data nahi dekh sakta. */
+    var STAGE_LBL = ['App file mil gaya', 'Listing taiyaar ho rahi hai', 'Review me bheja gaya', 'App LIVE', 'Transfer ho gaya'];
+    var TRK = {}, SHOTS = {};
+    function trkHtml(b) {
+      var t = TRK[b.id], shots = SHOTS[b.id] || [];
+      var stage = t ? Number(t.stage || 0) : 0;
+      if (stage <= 0 && !shots.length) { return ''; }
+      var h = '<div class="trk"><h4>📍 App Progress</h4>';
+      if (stage > 0) {
+        h += '<div class="steps">' + STAGE_LBL.map(function (lbl, i) {
+          var n = i + 1;
+          var cls = (n < stage || (stage === 5 && n === 5)) ? 'done' : (n === stage ? 'now' : '');
+          return '<div class="step ' + cls + '"><span class="dot">' + (cls === 'done' ? '✓' : n) + '</span><span class="lbl">' + lbl + '</span></div>';
+        }).join('') + '</div>';
+      }
+      var cons = [];
+      if (t) {
+        if (t.console_status) { cons.push('<div>🖥️ <b>Console status:</b> ' + esc(t.console_status) + '</div>'); }
+        if (t.installs) { cons.push('<div>⬇️ <b>Installs:</b> ' + esc(t.installs) + '</div>'); }
+        if (t.rating) { cons.push('<div>⭐ <b>Rating:</b> ' + esc(t.rating) + '</div>'); }
+        if (t.note) { cons.push('<div>📝 ' + esc(t.note) + '</div>'); }
+      }
+      if (cons.length) { h += '<div class="console-box">' + cons.join('') + '</div>'; }
+      if (t && t.updated_at) { h += '<div class="upd">Last updated: ' + fmtDate(t.updated_at) + '</div>'; }
+      if (shots.length) {
+        h += '<div class="shots">' + shots.map(function (s2) {
+          return '<div><a href="#" data-shot="' + esc(s2.image_path) + '" target="_blank" rel="noopener"><img alt="Console screenshot"></a>' + (s2.caption ? '<div class="cap">' + esc(s2.caption) + '</div>' : '') + '</div>';
+        }).join('') + '</div>';
+      }
+      return h + '</div>';
     }
     function renderBookings() {
       var box = document.getElementById('bk-list');
@@ -569,13 +622,35 @@
           .then(function (d) { if (d && d.signedURL) { a.href = CF_AUTH.base + '/storage/v1' + d.signedURL; a.target = '_blank'; a.rel = 'noopener'; } })
           .catch(function () {});
       });
+      box.querySelectorAll('a[data-shot]').forEach(function (a) {
+        var path = a.getAttribute('data-shot');
+        fetch(CF_AUTH.base + '/storage/v1/object/sign/app-shots/' + path, { method: 'POST', headers: CF_AUTH.headers(), body: JSON.stringify({ expiresIn: 3600 }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.signedURL) { var url = CF_AUTH.base + '/storage/v1' + d.signedURL; a.href = url; var im = a.querySelector('img'); if (im) { im.src = url; } } })
+          .catch(function () {});
+      });
       d8Tick();
       renderAppForm();
     }
     function loadBookings() {
       return fetch(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&order=created_at.desc', { headers: CF_AUTH.headers() })
         .then(function (r) { return r.json(); })
-        .then(function (rows) { ROWS = rows || []; renderBookings(); })
+        .then(function (rows) {
+          ROWS = rows || [];
+          if (!ROWS.length) { TRK = {}; SHOTS = {}; renderBookings(); return null; }
+          /* tracker data bhi sirf inhi (user ki apni) booking ids ke liye */
+          var ids = ROWS.map(function (b) { return b.id; }).join(',');
+          function jget(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }).catch(function () { return []; }); }
+          return Promise.all([
+            jget(CF_AUTH.base + '/rest/v1/app_tracking?booking_id=in.(' + ids + ')&select=*'),
+            jget(CF_AUTH.base + '/rest/v1/app_shots?booking_id=in.(' + ids + ')&select=*&order=created_at.asc')
+          ]).then(function (ex) {
+            TRK = {}; SHOTS = {};
+            (ex[0] || []).forEach(function (t) { TRK[t.booking_id] = t; });
+            (ex[1] || []).forEach(function (s2) { (SHOTS[s2.booking_id] = SHOTS[s2.booking_id] || []).push(s2); });
+            renderBookings();
+          });
+        })
         .catch(function () { document.getElementById('bk-list').innerHTML = '<div class="empty">Orders load nahi ho paye. Page refresh karke dobara dekho.</div>'; });
     }
     /* ---------------- app details form ---------------- */
