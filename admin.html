@@ -118,14 +118,20 @@ label{color:#334155}
   var tab = 'dash';
   var PRICE = { standard: 799, admob: 1499, starter: 599, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
   var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 2, tr: 2, admob: false }, growth: { pub: 2, tr: 2, admob: true }, pro: { pub: 4, tr: 4, admob: true } };
+  /* NAYA plan system (2026-12-12 se): sirf [NEWPLAN] flag wale ya 13 Dec 2026 ke baad bane pack par.
+     Purane users ke pack purane PACKQ quota par hi rahenge. */
+  var NEW_PACKQ = { starter: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 199, trPrice: 499 }, creator: { pub: 2, tr: 1, admob: false, validity: 15, hosting: 299, trPrice: 599 }, growth: { pub: 2, tr: 1, admob: true, validity: 30, hosting: 399, trPrice: 599 }, pro: { pub: 3, tr: 2, admob: true, validity: 30, hosting: 499, trPrice: 599 } };
+  var isNewPackBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return false; } if ((b.description || '').indexOf('[NEWPLAN') >= 0) { return true; } var t = new Date(b.created_at).getTime(); return !isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime(); };
+  var specBk = function (b) { return isNewPackBk(b) ? NEW_PACKQ[b.plan] : PACKQ[b.plan]; };
+  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = NEW_PACKQ[b.plan], t = new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var ve = new Date(t + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per user (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice); };
   var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
   var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
-  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').trim(); };
+  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[NEWPLAN[^\]]*\]/g, '').trim(); };
   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && (b.description || '').indexOf('RZP:') === 0; };
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   var packCounters = function (all, pack) {
-    var PQ = PACKQ[pack.plan]; if (!PQ) { return null; }
+    var PQ = specBk(pack); if (!PQ) { return null; }
     var apps = packAppsOf(all, pack.id);
     return { pubDone: apps.filter(function (x) { return !!doneOf(x); }).length, pubTotal: PQ.pub, trDone: apps.filter(function (x) { return x.status === 'transferred'; }).length, trTotal: PQ.tr, admob: PQ.admob, admobDone: /\[ADMOBDONE:/.test(pack.description || '') };
   };
@@ -135,10 +141,10 @@ label{color:#334155}
     var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(599), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
     var plan = PL[b.plan] || PL.standard;
     var doneD = doneOf(b);
-    var PQ = PACKQ[b.plan], partsLine = '', admobBtn = '';
+    var PQ = specBk(b), partsLine = '', admobBtn = '';
     if (PQ && b.description && b.description.indexOf('RZP:') === 0) {
       var c = packCounters(all, b);
-      if (!opts.noParts) { partsLine = '<p class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (PQ.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + '</p>'; }
+      if (!opts.noParts) { partsLine = '<p class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (PQ.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + newInfoBk(b) + '</p>'; }
       if (PQ.admob && !c.admobDone) { admobBtn = '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>'; }
     }
     var admob = (b.admob_email || b.admob_app_id || b.admob_pub_id || b.admob_ad_types) ? '<p class="kv"><b>AdMob:</b> ' + esc(b.admob_email || '-') + (b.admob_app_id ? ' &middot; App ID: ' + esc(b.admob_app_id) : '') + (b.admob_pub_id ? ' &middot; Pub ID: ' + esc(b.admob_pub_id) : '') + (b.admob_ad_types ? ' &middot; Ads: ' + esc(b.admob_ad_types) : '') + '</p>' : '';
@@ -549,13 +555,13 @@ label{color:#334155}
       '<div class="acts" style="margin-top:10px"><select class="select" id="pm-plan" style="max-width:240px">' +
       [['starter', 'Starter Pack &middot; &#8377;599'], ['creator', 'Creator Pack &middot; &#8377;999'], ['growth', 'Growth Pack &middot; &#8377;1,499'], ['pro', 'Pro Pack &middot; &#8377;1,999'], ['renewal', 'Console Renewal &middot; &#8377;199'], ['transfer', 'Transfer Add-on &middot; &#8377;499']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
       '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
-      '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga). Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
+      '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga) aur NAYE system (validity/hosting/transfer rules) se chalega. Purane pack purane system par hi rahenge. Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
     var actPk = null; for (var _ai = 0; _ai < packs.length; _ai++) { if (packs[_ai].status !== 'expired') { actPk = packs[_ai]; break; } }
     packs.forEach(function (pk, i) {
       var c = packCounters(all, pk);
       html += '<div class="card" style="margin-bottom:6px"><div class="a5-packhead"><h3 style="margin:0">' + (PN[pk.plan] || pk.plan) + ' &middot; ' + money(PRICE[pk.plan] || 0) + (pk === actPk ? ' <span class="pill2">● ACTIVE</span>' : (pk.status === 'expired' ? ' <span class="pill2 warn">Expired</span>' : ' <span class="pill2 warn">History</span>')) + '</h3><span class="tiny muted">Kharida: ' + new Date(pk.created_at).toLocaleString() + '</span></div>' +
-        '<div class="a5-parts"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (c.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : ' &middot; AdMob: nahi hai') + '</div></div>';
+        '<div class="a5-parts"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (c.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : ' &middot; AdMob: nahi hai') + newInfoBk(pk) + '</div></div>';
       html += bookingCard(pk, profs, all, { hideUser: true, noParts: true });
       var apps = packAppsOf(all, pk.id);
       html += apps.length ? apps.map(function (a) { return bookingCard(a, profs, all, { hideUser: true }); }).join('') : '<div class="empty-state" style="padding:14px">Is pack se abhi koi app submit nahi hua.</div>';
@@ -573,7 +579,7 @@ label{color:#334155}
         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
         if (!confirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Payment PAID mark hoga aur plan uske dashboard me turant dikhega.')) { return; }
         pmGo.disabled = true;
-        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan, status: 'booked', payment_status: 'paid' } })
+        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-12]' : ''), status: 'booked', payment_status: 'paid' } })
           .then(function () { show(); })
           .catch(function (er) { pmGo.disabled = false; alert(er.message); });
       };
