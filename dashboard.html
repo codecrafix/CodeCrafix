@@ -226,26 +226,26 @@
               <div class="d2-buy-card">
                 <h4>Starter Pack</h4>
                 <div class="price">₹599 <span>one-time</span></div>
-                <p>1 App/Game publish · Listing + screenshots · 5 din ke andar publish · Transfer ₹499 add-on</p>
+                <p>1 App/Game publish · Validity 15 din · Hosting ₹199/mahina (per user) · Transfer ₹499</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
               </div>
               <div class="d2-buy-card pop">
                 <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
                 <h4>Creator Pack</h4>
                 <div class="price">₹999 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · Listing + ASO · 2 Transfer FREE (30 din ke andar)</p>
+                <p>2 App/Game publish · ⚡ FAST publish · Validity 15 din · Hosting ₹299/mahina (per user) · 1 Transfer FREE, phir ₹599</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Growth Pack</h4>
                 <div class="price">₹1,499 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 2 Transfer FREE (30 din ke andar)</p>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹399/mahina (per user) · 1 Transfer FREE, phir ₹599</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Pro Pack</h4>
                 <div class="price">₹1,999 <span>one-time</span></div>
-                <p>4 App/Game publish · ⚡ FAST publish · AdMob setup shamil · 4 Transfer FREE (30 din ke andar)</p>
+                <p>3 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per user) · 2 Transfer FREE, phir ₹599</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
               </div>
             </div>
@@ -302,6 +302,19 @@
     growth: { name: 'Growth Pack', price: 1499, pub: 2, tr: 2, admob: true, fast: true },
     pro: { name: 'Pro Pack', price: 1999, pub: 4, tr: 4, admob: true, fast: true }
   };
+  /* NAYA plan system (2026-12-12 se): sirf [NEWPLAN] flag wale ya 13 Dec 2026 ke baad bane pack par lagega.
+     Purane users ke pack par purana PACKS quota hi chalega — unka data/system bilkul nahi badlega. */
+  var NEW_PACKS = {
+    starter: { pub: 1, tr: 0, validity: 15, hosting: 199, trPrice: 499 },
+    creator: { pub: 2, tr: 1, validity: 15, hosting: 299, trPrice: 599 },
+    growth: { pub: 2, tr: 1, validity: 30, hosting: 399, trPrice: 599 },
+    pro: { pub: 3, tr: 2, validity: 30, hosting: 499, trPrice: 599 }
+  };
+  function isNewPack(p) { if (!p || !NEW_PACKS[p.plan]) { return false; } if (descOf(p).indexOf('[NEWPLAN') >= 0) { return true; } var t = new Date(p.created_at).getTime(); return !isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime(); }
+  function specOf(p) { var base = PACKS[p.plan]; if (!isNewPack(p)) { return base; } var n = NEW_PACKS[p.plan]; return { name: base.name, price: base.price, pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, isNew: true }; }
+  function validityEndOf(p) { if (!isNewPack(p)) { return null; } var t = new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + NEW_PACKS[p.plan].validity * 86400000); }
+  function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
+  function hostingDueOf(p) { var t = new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
   var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
   var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓', expired: 'Expired' };
@@ -327,7 +340,7 @@
     });
   }
   setInterval(d8Tick, 1000);
-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
     var cd = cleanDesc(b);
@@ -462,7 +475,8 @@
     /* ---------------- bookings: packs, apps, orders ---------------- */
     var ROWS = [];
     function statusPill(st) { return '<span class="pill ' + (st === 'published' || st === 'transferred' || st === 'completed' ? 'green' : 'amber') + '">' + esc(STATUS_LABEL[st] || st || 'booked') + '</span>'; }
-    function renewBlock(a) {
+    function renewBlock(a, p) {
+      if (p && isNewPack(p)) { return ''; }
       if (a.status === 'transferred') { return '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai — <b>renewal khatm</b>, ab koi charge nahi.</span></div>'; }
       if (a.status !== 'published') { return ''; }
       var ld = liveDateOf(a);
@@ -475,7 +489,7 @@
       return '<div class="d2-renew due"><span>🔴 <b>Renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>';
     }
     function transferNote(a, p) {
-      if (!p || !PACKS[p.plan] || PACKS[p.plan].tr <= 0) { return ''; }
+      if (!p || !PACKS[p.plan] || specOf(p).tr <= 0) { return ''; }
       if (a.status !== 'published') { return ''; }
       var we = winEndOf(p);
       if (!we || we.getTime() - Date.now() > 0) { return ''; }
@@ -491,11 +505,11 @@
       return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + (doneD ? '<span class="pill green">DONE ✓</span>' : '') + '</div>' +
         '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
         (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
-        renewBlock(a) + transferNote(a, p) + trkHtml(a) + '</div>';
+        renewBlock(a, p) + transferNote(a, p) + trkHtml(a) + '</div>';
     }
     function transferWindowHtml(p) {
-      var P = PACKS[p.plan];
-      if (!P || P.tr <= 0) { return ''; }
+      var P = specOf(p);
+      if (!P || P.tr <= 0 || P.isNew) { return ''; }
       var we = winEndOf(p);
       if (!we) { return ''; }
       var open = we.getTime() - Date.now() > 0;
@@ -504,26 +518,33 @@
         '<span class="d8-win-closed" style="display:' + (open ? 'none' : '') + '">🔴 <b>Free transfer ka time khatm ho gaya</b> — ab transfer ke liye pehle app ka Renewal (₹199) karana hoga.<br><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></span></div>';
     }
     function packCard(p, myApps, isActive) {
-      var P = PACKS[p.plan];
+      var P = specOf(p);
       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
       var used = live.filter(function (a) { return !!doneDateOf(a); }).length, left = Math.max(0, P.pub - used);
       var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
       var trLeft = Math.max(0, P.tr - transferred);
       var pct = Math.min(100, Math.round(used / P.pub * 100));
       var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
-      var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Transfer bache hain</div>' : '<div class="d2-stat"><b>₹499</b>Transfer add-on se milega</div>';
+      var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Free transfer bache</div>' : '<div class="d2-stat"><b>₹' + (P.trPrice || 499) + '</b>Transfer charge</div>';
+      var vLeft = validityLeftMs(p), vExpired = P.isNew && vLeft !== null && vLeft <= 0;
+      if (vExpired) { left = 0; }
+      var newBlock = '';
+      if (P.isNew) { var ve = validityEndOf(p), hd = hostingDueOf(p); newBlock = '<div class="d8-twin ' + (vExpired ? 'closed' : 'open') + '" data-d8-twin="' + ve.toISOString() + '">' +
+        '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish + free transfer hoga.</span>' +
+        '<span class="d8-win-closed" style="display:' + (vExpired ? '' : 'none') + '">🔴 <b>Validity khatm ho gayi</b> — is pack ka publish quota band ho gaya hai. Aage ke liye naya pack lo.</span></div>' +
+        '<div class="d2-host"><span>🗓️ <b>Hosting (per user):</b> ₹' + P.hosting + ' / mahina · Agli due date: <b>' + fmtDate(hd) + '</b>' + (trLeft <= 0 ? ' · Transfer charge: <b>₹' + P.trPrice + '</b>' : '') + '</span></div>'; }
       var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
         '<div class="d2-pack-body">' +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
         '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="d2-stats"><div class="d2-stat"><b>' + left + ' / ' + P.pub + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' +
-        transferWindowHtml(p) +
-        (live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
+        newBlock + transferWindowHtml(p) +
+        (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
-      if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer Add-on ₹499 lo →</a></div>'; }
+      if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? Charge ₹' + (P.trPrice || 499) + ' lagega — <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a></div>'; }
       return html + trkHtml(p) + '</div></div>';
     }
     function legacyCard(b) {
@@ -583,11 +604,11 @@
         var myA = apps.filter(function (a) { return appPackId(a) === String(p.id); });
         if (i === actIdx) { html += packCard(p, myA, true); return; }
         if (!histShown) { histShown = true; html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
-        var P2 = PACKS[p.plan]; var dn = myA.filter(function (a) { return !!doneDateOf(a); }).length;
+        var P2 = specOf(p); var dn = myA.filter(function (a) { return !!doneDateOf(a); }).length;
         html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done' + (p.status === 'expired' ? ' · <span class="pill red">Expired</span>' : '') + '</span><span class="tag">PURA DEKHO ▾</span></button>' +
           '<div id="hist-' + p.id + '" style="display:none">' + packCard(p, myA, false) + '</div>';
       });
-      if (actIdx >= 0) {
+      if (actIdx >= 0 && !(isNewPack(packs[actIdx]) && validityLeftMs(packs[actIdx]) <= 0)) {
         var AP = PACKS[packs[actIdx].plan];
         var waText = encodeURIComponent('Namaste CodeCrafix team, maine ' + AP.name + ' liya hai. Mujhe apna app publish karna hai — main apni AAB file aur app ka naam bhej raha hu.');
         html += '<div class="d2-submit"><h4>📤 Naya App Submit Karo</h4><p>Form bharne ki tension nahi. Button dabao, WhatsApp par humari team ko apni <b>AAB file aur app ka naam</b> bhej do — baaki sab (listing, screenshots, privacy policy) hum kar denge. Status tumhe yahi dashboard me dikhta rahega.</p><a class="d2-wa-go" href="https://wa.me/916262262913?text=' + waText + '" target="_blank" rel="noopener">💬 WhatsApp par App Submit Karo</a><button type="button" class="d2-up-go" id="d2-go-form">📁 Ya Yahi se File Upload Karo</button></div>';
@@ -638,7 +659,8 @@
     /* ---------------- app details form ---------------- */
     function packLeft(p) {
       var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled' && !!doneDateOf(a); }).length;
-      return PACKS[p.plan].pub - used;
+      if (isNewPack(p) && validityLeftMs(p) <= 0) { return 0; }
+      return specOf(p).pub - used;
     }
     function syncWaLink() {
       var sel = document.getElementById('af-pack');
@@ -739,7 +761,7 @@
     function getJson(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }); }
     function bannerFor(plan) {
       var t = document.getElementById('pay-banner-text');
-      if (PACKS[plan]) { var P = PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> activate ho gaya hai — ' + P.pub + ' publish' + (P.tr ? ' + ' + P.tr + ' transfer FREE (30 din ke andar)' : '') + (P.admob ? ' + AdMob setup' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
+      if (PACKS[plan]) { var P = PACKS[plan]; var N = NEW_PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> turant ACTIVE ho gaya hai — ' + N.pub + ' App/Game publish, validity ' + N.validity + ' din (aaj se shuru)' + (N.tr ? ', ' + N.tr + ' transfer FREE' : '') + ', hosting ₹' + N.hosting + '/mahina (per user)' + (P.admob ? ', AdMob setup shamil' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
       else if (plan === 'renewal') { t.innerHTML = 'Tumhara <b>console renewal</b> ho gaya hai — live app ka hosting time 30 din badha diya gaya hai. Countdown niche app ke saath dikh raha hai.'; }
       else if (plan === 'transfer') { t.innerHTML = 'Tumhara <b>Transfer Add-on</b> activate ho gaya hai. Hamari team 24 ghante ke andar tumse sampark karke transfer process shuru karegi.'; }
       else { t.innerHTML = 'Tumhari booking niche <b>My Packs &amp; Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.'; }
@@ -752,7 +774,7 @@
       loadBookings();
     }
     function createFallbackOrder() {
-      var tag = payId ? 'RZP:' + payId : 'RZP:page-return';
+      var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-12]' : '');
       var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹499' : 'App details pending');
       var checkUrl = payId
         ? CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&description=eq.' + encodeURIComponent(tag) + '&select=id'
