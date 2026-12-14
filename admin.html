@@ -116,7 +116,7 @@ label{color:#334155}
   var SETS = [['announcement', 'Announcement banner text (leave empty to hide)'], ['contact_email', 'Contact email'], ['whatsapp', 'WhatsApp link or number'], ['youtube', 'YouTube channel link'], ['instagram', 'Instagram link']];
   var S = null; try { S = JSON.parse(sessionStorage.getItem('cf_sess') || 'null'); } catch (e) {}
   var tab = 'dash';
-  var PRICE = { standard: 799, admob: 1499, starter: 599, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
+  var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
   var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 2, tr: 2, admob: false }, growth: { pub: 2, tr: 2, admob: true }, pro: { pub: 4, tr: 4, admob: true } };
   /* NAYA plan system (2026-12-12 se): sirf [NEWPLAN] flag wale ya 13 Dec 2026 ke baad bane pack par.
      Purane users ke pack purane PACKQ quota par hi rahenge. */
@@ -138,7 +138,7 @@ label{color:#334155}
   function bookingCard(b, profs, all, opts) {
     opts = opts || {};
     var u = (profs && profs[b.user_id]) || {};
-    var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(599), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
+    var PL = { standard: 'Standard Publishing &middot; ' + money(799) + '/mo', admob: 'Publishing + AdMob &middot; ' + money(1499) + '/mo', starter: 'Starter Pack &middot; ' + money(799), creator: 'Creator Pack &middot; ' + money(999), growth: 'Growth Pack &middot; ' + money(1499), pro: 'Pro Pack &middot; ' + money(1999), renewal: 'Console Renewal &middot; ' + money(199), transfer: 'Transfer Add-on &middot; ' + money(499) };
     var plan = PL[b.plan] || PL.standard;
     var doneD = doneOf(b);
     var PQ = specBk(b), partsLine = '', admobBtn = '';
@@ -553,7 +553,7 @@ label{color:#334155}
         return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(PRICE[b.plan] || 0) + '</b> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
       }).join('') : '<p class="kv">Abhi is user ka koi plan/purchase nahi hai.</p>') +
       '<div class="acts" style="margin-top:10px"><select class="select" id="pm-plan" style="max-width:240px">' +
-      [['starter', 'Starter Pack &middot; &#8377;599'], ['creator', 'Creator Pack &middot; &#8377;999'], ['growth', 'Growth Pack &middot; &#8377;1,499'], ['pro', 'Pro Pack &middot; &#8377;1,999'], ['renewal', 'Console Renewal &middot; &#8377;199'], ['transfer', 'Transfer Add-on &middot; &#8377;499']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
+      [['starter', 'Starter Pack &middot; &#8377;799'], ['creator', 'Creator Pack &middot; &#8377;999'], ['growth', 'Growth Pack &middot; &#8377;1,499'], ['pro', 'Pro Pack &middot; &#8377;1,999'], ['renewal', 'Console Renewal &middot; &#8377;199'], ['transfer', 'Transfer Add-on &middot; &#8377;499']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
       '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
       '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga) aur NAYE system (validity/hosting/transfer/update-limit rules) se chalega. Purane pack purane system par hi rahenge. Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
