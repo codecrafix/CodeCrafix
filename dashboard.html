@@ -226,26 +226,26 @@
               <div class="d2-buy-card">
                 <h4>Starter Pack</h4>
                 <div class="price">₹999 <span>one-time</span></div>
-                <p>1 App/Game publish · Validity 15 din · Hosting ₹399/mahina (per App) · Transfer ₹499 · Pehla update FREE, phir ₹299/update</p>
+                <p>1 App/Game publish · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
               </div>
               <div class="d2-buy-card pop">
                 <span class="d2-pop-tag">SABSE ZYADA PASAND</span>
                 <h4>Creator Pack</h4>
                 <div class="price">₹1,499 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · Validity 15 din · Hosting ₹399/mahina (per App) · 1 Transfer FREE, phir ₹599 · Pehla update FREE, phir ₹299/update</p>
+                <p>2 App/Game publish · ⚡ FAST publish · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Growth Pack</h4>
                 <div class="price">₹1,999 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹399/mahina (per App) · 1 Transfer FREE, phir ₹599 · Pehla update FREE, phir ₹299/update</p>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
                 <h4>Pro Pack</h4>
                 <div class="price">₹2,499 <span>one-time</span></div>
-                <p>3 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹399/mahina (per App) · 1 Transfer FREE, phir ₹599 · Pehla update FREE, phir ₹299/update</p>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · 1 Transfer FREE, phir ₹599 per App · Pehla update FREE, phir ₹299/update</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
               </div>
             </div>
@@ -302,17 +302,34 @@
     growth: { name: 'Growth Pack', price: 1499, pub: 2, tr: 2, admob: true, fast: true },
     pro: { name: 'Pro Pack', price: 1999, pub: 4, tr: 4, admob: true, fast: true }
   };
-  /* NAYA plan system (2026-12-12 se): sirf [NEWPLAN] flag wale ya 13 Dec 2026 ke baad bane pack par lagega.
-     Purane users ke pack par purana PACKS quota hi chalega — unka data/system bilkul nahi badlega. */
-  var NEW_PACKS = {
+  /* Plan system versions:
+     - PACKS_20261216: 16 Dec 2026 wale rate/terms (hosting 399, Creator/Growth/Pro 1 transfer FREE, Pro 3 publish).
+       17 Dec se pehle kharide pack par yahi chalega — purane customer ke terms nahi badlenge.
+     - NEW_PACKS (17 Dec 2026 se naye buyer): hosting 499/mahina per App, sab plan me transfer 599 per App,
+       Creator/Growth me free transfer NAHI, Pro me 2 publish + sirf 1 transfer FREE (phir 599 per App).
+     - Usse purane pack par purana PACKS quota hi chalega. */
+  var PACKS_20261216 = {
     starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 399, trPrice: 499, upd: 1 },
     creator: { price: 1499, pub: 2, tr: 1, validity: 15, hosting: 399, trPrice: 599, upd: 2 },
     growth: { price: 1999, pub: 2, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 3, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 5 }
   };
-  function isNewPack(p) { if (!p || !NEW_PACKS[p.plan]) { return false; } if (descOf(p).indexOf('[NEWPLAN') >= 0) { return true; } var t = new Date(p.created_at).getTime(); return !isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime(); }
-  function specOf(p) { var base = PACKS[p.plan]; if (!isNewPack(p)) { return base; } var n = NEW_PACKS[p.plan]; return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
-  function validityEndOf(p) { if (!isNewPack(p)) { return null; } var t = new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + NEW_PACKS[p.plan].validity * 86400000); }
+  var NEW_PACKS = {
+    starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 1 },
+    creator: { price: 1499, pub: 2, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 2 },
+    growth: { price: 1999, pub: 2, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
+    pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
+  };
+  function packTerms(p) {
+    if (!p || !NEW_PACKS[p.plan]) { return null; }
+    var d = descOf(p), t = new Date(p.created_at).getTime();
+    if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return NEW_PACKS[p.plan]; }
+    if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKS_20261216[p.plan]; }
+    return null;
+  }
+  function isNewPack(p) { return !!packTerms(p); }
+  function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
+  function validityEndOf(p) { var n = packTerms(p); if (!n) { return null; } var t = new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
   function hostingDueOf(p) { var t = new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
@@ -530,7 +547,7 @@
       if (vExpired) { left = 0; }
       var newBlock = '';
       if (P.isNew) { var ve = validityEndOf(p), hd = hostingDueOf(p); newBlock = '<div class="d8-twin ' + (vExpired ? 'closed' : 'open') + '" data-d8-twin="' + ve.toISOString() + '">' +
-        '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish + free transfer hoga.</span>' +
+        '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish hoga' + (P.tr > 0 ? ' + ' + P.tr + ' transfer FREE' : ', transfer ₹' + P.trPrice + ' per App') + '.</span>' +
         '<span class="d8-win-closed" style="display:' + (vExpired ? '' : 'none') + '">🔴 <b>Validity khatm ho gayi</b> — is pack ka publish quota band ho gaya hai. Aage ke liye naya pack lo.</span></div>' +
         '<div class="d2-host"><span>🗓️ <b>Hosting (per App):</b> ₹' + P.hosting + ' / mahina · Agli due date: <b>' + fmtDate(hd) + '</b>' + (trLeft <= 0 ? ' · Transfer charge: <b>₹' + P.trPrice + '</b>' : '') + '</span></div>' +
         '<div class="d2-host"><span>🔄 <b>Update limit:</b> Mahine me <b>' + P.upd + ' update</b> per App/Game (jab tak hamare console me hai) · Pehla update FREE, phir <b>₹299/update</b></span></div>'; }
@@ -762,7 +779,7 @@
     function getJson(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }); }
     function bannerFor(plan) {
       var t = document.getElementById('pay-banner-text');
-      if (PACKS[plan]) { var P = PACKS[plan]; var N = NEW_PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> turant ACTIVE ho gaya hai — ' + N.pub + ' App/Game publish, validity ' + N.validity + ' din (aaj se shuru)' + (N.tr ? ', ' + N.tr + ' transfer FREE' : '') + ', hosting ₹' + N.hosting + '/mahina (per App), pehla update FREE, phir ₹299/update' + (P.admob ? ', AdMob setup shamil' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
+      if (PACKS[plan]) { var P = PACKS[plan]; var N = NEW_PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> turant ACTIVE ho gaya hai — ' + N.pub + ' App/Game publish, validity ' + N.validity + ' din (aaj se shuru)' + (N.tr ? ', ' + N.tr + ' transfer FREE (phir ₹' + N.trPrice + ' per App)' : ', transfer ₹' + N.trPrice + ' per App') + ', hosting ₹' + N.hosting + '/mahina (per App), pehla update FREE, phir ₹299/update' + (P.admob ? ', AdMob setup shamil' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
       else if (plan === 'renewal') { t.innerHTML = 'Tumhara <b>console renewal</b> ho gaya hai — live app ka hosting time 30 din badha diya gaya hai. Countdown niche app ke saath dikh raha hai.'; }
       else if (plan === 'transfer') { t.innerHTML = 'Tumhara <b>Transfer Add-on</b> activate ho gaya hai. Hamari team 24 ghante ke andar tumse sampark karke transfer process shuru karegi.'; }
       else { t.innerHTML = 'Tumhari booking niche <b>My Packs &amp; Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.'; }
@@ -775,8 +792,8 @@
       loadBookings();
     }
     function createFallbackOrder() {
-      var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-12]' : '');
-      var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹499' : 'App details pending');
+      var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-17]' : '');
+      var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
       var checkUrl = payId
         ? CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&description=eq.' + encodeURIComponent(tag) + '&select=id'
         : CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 30 * 60000).toISOString()) + '&select=id';
