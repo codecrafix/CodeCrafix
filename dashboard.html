@@ -239,7 +239,7 @@
               <div class="d2-buy-card">
                 <h4>Growth Pack</h4>
                 <div class="price">₹1,999 <span>one-time</span></div>
-                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
+                <p>1 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
               </div>
               <div class="d2-buy-card">
@@ -314,16 +314,25 @@
     growth: { price: 1999, pub: 2, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 3, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 5 }
   };
-  var NEW_PACKS = {
+  var PACKS_20261217 = {
     starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 1 },
     creator: { price: 1499, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 499, upd: 2 },
     growth: { price: 1999, pub: 2, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
   };
+  /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
+     Usse pehle kharide Growth pack par 2 publish hi rahega — purane buyer ke terms nahi badlenge. */
+  var NEW_PACKS = {
+    starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 1 },
+    creator: { price: 1499, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 499, upd: 2 },
+    growth: { price: 1999, pub: 1, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
+    pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
+  };
   function packTerms(p) {
     if (!p || !NEW_PACKS[p.plan]) { return null; }
     var d = descOf(p), t = new Date(p.created_at).getTime();
-    if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return NEW_PACKS[p.plan]; }
+    if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKS[p.plan]; }
+    if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKS_20261217[p.plan]; }
     if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKS_20261216[p.plan]; }
     return null;
   }
@@ -493,17 +502,19 @@
     var ROWS = [];
     function statusPill(st) { return '<span class="pill ' + (st === 'published' || st === 'transferred' || st === 'completed' ? 'green' : 'amber') + '">' + esc(STATUS_LABEL[st] || st || 'booked') + '</span>'; }
     function renewBlock(a, p) {
-      if (p && isNewPack(p)) { return ''; }
-      if (a.status === 'transferred') { return '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai — <b>renewal khatm</b>, ab koi charge nahi.</span></div>'; }
-      if (a.status !== 'published') { return ''; }
+      /* Hosting renewal timer: admin jaise hi 'Publish ho gaya' mark karega (LIVE date lagegi),
+         usi din se is app ka 30 din ka hosting timer yahan khud chalu ho jayega. */
+      if (a.status === 'transferred') { return '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai — <b>hosting renewal khatm</b>, ab koi charge nahi.</span></div>'; }
       var ld = liveDateOf(a);
-      if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Renewal countdown yahan jald dikhega.</span></div>'; }
+      if (a.status !== 'published' && !ld) { return ''; }
+      var hostAmt = (p && isNewPack(p)) ? specOf(p).hosting : 199;
+      if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Hosting renewal countdown yahan jald dikhega.</span></div>'; }
       var expiry = new Date(new Date(ld + 'T00:00:00').getTime() + 30 * 86400000);
       var leftMs = expiry.getTime() - Date.now();
       var cd = '<b class="d8-cd" data-d8-cd="' + expiry.toISOString() + '">' + fmtCd(leftMs) + '</b>';
-      if (leftMs > 10 * 86400000) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me ' + cd + ' bache (₹199 / 30 din).</span></div>'; }
-      if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>'; }
-      return '<div class="d2-renew due"><span>🔴 <b>Renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo.</span><a href="' + LINKS.renewal + '">Renew ₹199</a></div>';
+      if (leftMs > 10 * 86400000) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me ' + cd + ' bache (₹' + hostAmt + ' / 30 din, due ' + fmtDate(expiry) + ').</span></div>'; }
+      if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Hosting renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo (₹' + hostAmt + ').</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>'; }
+      return '<div class="d2-renew due"><span>🔴 <b>Hosting renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo (₹' + hostAmt + ' / 30 din).</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>';
     }
     function transferNote(a, p) {
       if (!p || !PACKS[p.plan] || specOf(p).tr <= 0) { return ''; }
@@ -792,7 +803,7 @@
       loadBookings();
     }
     function createFallbackOrder() {
-      var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-17]' : '');
+      var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-18]' : '');
       var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
       var checkUrl = payId
         ? CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&description=eq.' + encodeURIComponent(tag) + '&select=id'
