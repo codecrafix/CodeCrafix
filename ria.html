@@ -41,6 +41,14 @@ ol{padding-left:22px}ol li{margin:8px 0}
 @keyframes zipShine{0%{left:-80%}60%,100%{left:130%}}
 .success{background:#052e16;border:1px solid #22c55e;border-radius:16px;padding:18px;margin:16px 0;text-align:center}
 .success h2{color:#4ade80;font-size:22px}
+
+/* Responsive: mobile / tablet / desktop */
+img{max-width:100%;height:auto}
+@media(min-width:768px){.wrap{max-width:640px}h1{font-size:34px}.price{font-size:56px}.zipbtn .big{font-size:30px}}
+@media(max-width:480px){.wrap{padding:0 10px 110px}h1{font-size:23px}.price{font-size:40px}.card{padding:16px}.zipbtn{padding:18px 12px}.zipbtn .big{font-size:22px}.trust span{font-size:12px;padding:6px 9px}}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(13,3,16,.92);backdrop-filter:blur(8px);border-top:1px solid #5b183d}
+.stickybar button{width:100%;max-width:520px;margin:0 auto;display:block;border:0;cursor:pointer;padding:17px;border-radius:16px;font-size:19px;font-weight:900;color:#2b1200;background:linear-gradient(90deg,#facc15,#f97316,#ec4899);animation:zipPulse 1.6s ease-in-out infinite}
+@media(min-width:768px){.stickybar{display:none}}
 footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 </style></head><body>
 <div class="wrap">
@@ -113,19 +121,22 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 <button class="recover" id="recoverBtn" type="button">Mera Payment Ho Gaya Hai — Download Lao</button>
 <p class="note" id="recoverMsg"></p></div>
 
+<div class="stickybar" id="stickyBar"><button type="button" id="stickyBuy">🗂️ ZIP Download — Sirf ₹199 Pay Karo</button></div>
 <footer>CodeCrafix • Sirf 18+ • Digital product</footer>
 </div>
 <script>
 var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev";
 var PAYMENT_LINK = "https://rzp.io/rzp/geB5d9IS";
 var buyBtn=document.getElementById('buyBtn'),buyMsg=document.getElementById('buyMsg');
+function goPay(){try{localStorage.setItem('ria_pending','1');}catch(e){}buyMsg.textContent='Razorpay payment page khul raha hai… Payment ke baad wapas isi page par aana.';window.location.href=PAYMENT_LINK;}
+document.getElementById('stickyBuy').addEventListener('click',goPay);
 buyBtn.addEventListener('click',function(){
   try{localStorage.setItem('ria_pending','1');}catch(e){}
   buyMsg.textContent='Razorpay payment page khul raha hai… Payment ke baad wapas isi page par aana.';
   window.location.href=PAYMENT_LINK;
 });
 function showDownload(downloadUrl){
-  document.getElementById('buyBox').classList.add('hidden');
+  document.getElementById('buyBox').classList.add('hidden');var sb=document.getElementById('stickyBar');if(sb)sb.style.display='none';
   var dl=document.getElementById('dlBtn');dl.href=downloadUrl;
   document.getElementById('dlBox').classList.remove('hidden');
   document.getElementById('dlBox').scrollIntoView({behavior:'smooth'});
