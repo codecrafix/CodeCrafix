@@ -5,14 +5,18 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0d0310;color:#fff;line-height:1.55}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -80px,#4a1030,#0d0310 60%);color:#fff;line-height:1.55}
 .wrap{max-width:520px;margin:0 auto;padding:0 14px 40px}
 .banner{width:100%;display:block;border-radius:0 0 22px 22px;box-shadow:0 12px 45px rgba(255,0,128,.45)}
 h1{font-size:27px;margin:18px 0 4px;text-align:center}
 .sub{text-align:center;color:#f9a8d4}
 .price{text-align:center;font-size:46px;font-weight:900;color:#fde047;margin:8px 0 2px;text-shadow:0 0 24px rgba(253,224,71,.45)}
 .price small{font-size:15px;color:#f9a8d4;font-weight:600}
-.card{background:#1f0a18;border:1px solid #4a1030;border-radius:16px;padding:18px;margin:16px 0}
+.card{background:linear-gradient(180deg,#260d1e,#1a0814);border:1px solid #5b183d;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.trust{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
+.trust span{background:#2a0e20;border:1px solid #5b183d;color:#fbcfe8;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px}
+.recover{display:block;width:100%;margin-top:14px;padding:15px;border-radius:14px;border:1px solid #ec4899;background:transparent;color:#f9a8d4;font-weight:800;font-size:16px;cursor:pointer}
+.recover:active{transform:scale(.98)}
 .card h2{font-size:19px;margin-bottom:10px;color:#fde047}
 ol{padding-left:22px}ol li{margin:8px 0}
 .tick{list-style:none}.tick li{margin:8px 0;padding-left:28px;position:relative}
@@ -36,7 +40,6 @@ ol{padding-left:22px}ol li{margin:8px 0}
 @keyframes zipFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes zipBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes zipShine{0%{left:-80%}60%,100%{left:130%}}
-.wa{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:18px;padding:15px;border-radius:14px;background:#22c55e;color:#062b12;margin-top:12px}
 .success{background:#052e16;border:1px solid #22c55e;border-radius:16px;padding:18px;margin:16px 0;text-align:center}
 .success h2{color:#4ade80;font-size:22px}
 footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
@@ -47,6 +50,7 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 <h1>Ria Exclusive Photo Collection</h1>
 <p class="sub">Private &amp; Secure Delivery • Instant Download</p>
 <div class="price">₹199 <small>ek baar ka payment</small></div>
+<div class="trust"><span>🔒 Secure Razorpay Payment</span><span>⚡ Turant Download</span><span>📱 UPI / GPay / PhonePe</span><span>🔞 Sirf 18+</span></div>
 
 <!-- Step 1: bada ZIP button -> click = Razorpay payment -->
 <div id="buyBox">
@@ -98,9 +102,15 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 <li>Ek baar ₹199 — monthly charge nahi</li>
 </ul></div>
 
-<div class="card"><h2>Problem aaye to?</h2>
-<p>Payment ho gaya lekin download na ho to screenshot WhatsApp par bhej do — turant madad milegi.</p>
-<a class="wa" href="https://wa.me/916262262913?text=Sir%2C%20maine%20Ria%20collection%20ka%20%E2%82%B9199%20payment%20kar%20diya%20hai.%20ZIP%20download%20me%20problem%20hai." target="_blank" rel="noopener">WhatsApp Par Screenshot Bhejo</a></div>
+<div class="card"><h2>Payment ke baad download na aaye to?</h2>
+<ol>
+<li>Page band mat karo, 10 second ruko — download button yahi aayega.</li>
+<li>Button na aaye to neeche <b>“Mera payment ho gaya hai”</b> wala button dabao, download wapas aa jayega.</li>
+<li>Payment ka <b>Payment ID</b> (pay_ se shuru hota hai) screenshot me save rakho.</li>
+<li>Download ek hi baar hota hai, isliye achhe internet par download karo aur pura hone tak page band mat karo.</li>
+</ol>
+<button class="recover" id="recoverBtn" type="button">Mera Payment Ho Gaya Hai — Download Lao</button>
+<p class="note" id="recoverMsg"></p></div>
 
 <footer>CodeCrafix • Sirf 18+ • Digital product</footer>
 </div>
@@ -110,7 +120,7 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev";
 var buyBtn=document.getElementById('buyBtn'),buyMsg=document.getElementById('buyMsg');
 buyBtn.addEventListener('click',function(){
-  if(WORKER_URL.indexOf('http')!==0){buyMsg.textContent='Payment system abhi set ho raha hai, thodi der me try karo ya WhatsApp karo.';return;}
+  if(WORKER_URL.indexOf('http')!==0){buyMsg.textContent='Payment system abhi chalu ho raha hai, thodi der baad dobara try karo.';return;}
   buyBtn.disabled=true;buyMsg.textContent='Payment khul raha hai, ruko…';
   fetch(WORKER_URL+'/api/create-order',{method:'POST'})
    .then(function(r){return r.json();})
@@ -119,9 +129,9 @@ buyBtn.addEventListener('click',function(){
      var rzp=new Razorpay({key:d.key_id,amount:d.amount,currency:'INR',order_id:d.order_id,
        name:'Ria Exclusive Photo Collection',description:'ZIP Photo Collection — ₹199',
        theme:{color:'#ec4899'},
-       handler:function(resp){verifyPayment(resp);},
+       handler:function(resp){try{localStorage.setItem('ria_pay',JSON.stringify(resp));}catch(e){} verifyPayment(resp);},
        modal:{ondismiss:function(){buyBtn.disabled=false;buyMsg.textContent='Payment band ho gaya. Dobara try karo.';}}});
-     rzp.open();
+     rzp.on('payment.failed',function(){buyBtn.disabled=false;buyMsg.textContent='Payment fail ho gaya, paisa kata ho to bank khud wapas kar dega. Dobara try karo.';});rzp.open();
    })
    .catch(function(){buyBtn.disabled=false;buyMsg.textContent='Payment nahi khula. Internet check karke dobara try karo.';});
 });
@@ -141,6 +151,11 @@ function verifyPayment(resp){
      },{once:true});
    })
    .catch(function(){buyBtn.disabled=false;
-     buyMsg.textContent='Payment ho gaya ho to screenshot WhatsApp par bhej do, ZIP turant milegi.';});
+     buyMsg.textContent='Payment ho gaya hai to neeche 'Mera Payment Ho Gaya Hai' button dabao, download wapas aa jayega.';});
 }
+document.getElementById('recoverBtn').addEventListener('click',function(){
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('ria_pay')||'null');}catch(e){}
+  if(!saved){document.getElementById('recoverMsg').textContent='Is phone/browser me payment record nahi mila. Payment wale hi phone se ye page kholo.';return;}
+  document.getElementById('recoverMsg').textContent='Payment check ho raha hai…';verifyPayment(saved);
+});
 </script></body></html>
