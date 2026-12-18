@@ -5,88 +5,83 @@
 <meta name="description" content="Ria Exclusive Photo Collection sirf ₹199. UPI payment, turant ZIP download.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0d0310;color:#fff;line-height:1.45}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0b0b0f;color:#f5f5f7;line-height:1.45}
 img{display:block;max-width:100%}
 a{text-decoration:none}
 .hidden{display:none!important}
-.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(600px 380px at 50% -60px,#5b1038,#0d0310 65%)}
-.card{position:relative;margin:14px 14px 0;border-radius:26px;overflow:hidden;box-shadow:0 18px 55px rgba(255,0,128,.4);border:1px solid #7a1c4d}
-.card img{width:100%;height:min(54dvh,540px);object-fit:cover;object-position:top center}
-.online{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:14px}
+.card{background:#17171e;border:1px solid #2a2a35;border-radius:24px;padding:22px 20px}
+.badge{display:table;margin:0 auto;background:#2a2140;color:#b7a6ff;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:999px}
+h1{text-align:center;font-size:clamp(28px,7.5vw,40px);font-weight:800;line-height:1.15;margin-top:16px}
+.sub{text-align:center;color:#a7a7b3;font-size:16px;margin-top:10px}
+.hero{position:relative;margin-top:18px;border-radius:18px;overflow:hidden}
+.hero img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center}
+.online{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px}
 .online i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;box-shadow:0 0 8px #22c55e}
-.age{position:absolute;top:14px;right:14px;background:#ec4899;color:#fff;font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px}
-.grad{position:absolute;left:0;right:0;bottom:0;padding:52px 18px 16px;background:linear-gradient(transparent,rgba(10,0,8,.92) 55%)}
-.name{font-size:32px;font-weight:900;line-height:1.1}
-.name span{color:#f9a8d4;font-size:20px;font-weight:700}
-.tag{color:#fbcfe8;font-size:15px;margin-top:4px}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-.chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px}
-.buy{padding:16px 16px 6px;text-align:center}
-.price{font-size:44px;font-weight:900;color:#fde047;line-height:1;text-shadow:0 0 24px rgba(253,224,71,.45)}
-.price small{font-size:15px;color:#f9a8d4;font-weight:700}
-.paybtn{position:relative;overflow:hidden;display:block;width:100%;margin:14px 0 0;color:#2b1200;font-weight:900;text-align:center;
- background:linear-gradient(90deg,#facc15,#f97316,#ec4899,#facc15);background-size:300% 100%;
- padding:19px 12px;border-radius:20px;animation:pulse 1.6s ease-in-out infinite,flow 3s linear infinite}
-.paybtn .big{display:block;font-size:24px;line-height:1.2}
-.paybtn .small{display:block;font-size:14.5px;font-weight:800;margin-top:2px}
+.age{position:absolute;top:12px;right:12px;background:#ec4899;color:#fff;font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px}
+.price{text-align:center;margin-top:20px;font-size:46px;font-weight:800;line-height:1}
+.price small{font-size:15px;color:#a7a7b3;font-weight:600}
+.paybtn{position:relative;overflow:hidden;display:block;width:100%;margin-top:16px;text-align:center;color:#fff;
+ background:linear-gradient(90deg,#8b7cf6,#ec4899,#8b7cf6);background-size:250% 100%;
+ padding:18px 12px;border-radius:16px;animation:pulse 1.6s ease-in-out infinite,flow 3s linear infinite}
+.paybtn .big{display:block;font-size:21px;font-weight:800;line-height:1.2}
+.paybtn .small{display:block;font-size:13.5px;font-weight:600;opacity:.92;margin-top:2px}
 .paybtn:active{transform:scale(.98)}
 .paybtn:after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;pointer-events:none;
- background:linear-gradient(105deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 2.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}50%{box-shadow:0 0 0 15px rgba(236,72,153,0)}}
-@keyframes flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(139,124,246,.5)}50%{box-shadow:0 0 0 14px rgba(139,124,246,0)}}
+@keyframes flow{0%{background-position:0% 50%}100%{background-position:250% 50%}}
 @keyframes shine{0%{left:-80%}60%,100%{left:130%}}
-.secure{color:#f9a8d4;font-size:13px;margin-top:9px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px 16px 4px}
-.step{background:#220a1a;border:1px solid #5b183d;border-radius:16px;padding:12px 8px;text-align:center}
+.secure{text-align:center;color:#8e8e9a;font-size:13.5px;margin-top:12px}
+h2{font-size:20px;font-weight:800;margin-bottom:12px}
+.check{list-style:none}
+.check li{padding:7px 0;font-size:16px;color:#e8e8ee}
+.check li:before{content:"✓ ";color:#4ade80;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{background:#101016;border:1px solid #2a2a35;border-radius:16px;padding:14px 8px;text-align:center}
 .step .ic{font-size:22px}
-.step b{display:block;font-size:13.5px;margin-top:4px}
-.step p{font-size:12px;color:#f3c6dc;margin-top:2px}
-.dl{margin:16px;background:#052e16;border:1px solid #22c55e;border-radius:20px;padding:20px 18px;text-align:center}
-.dl h2{color:#4ade80;font-size:24px}
-.dl p{font-size:15px;margin-top:7px}
-.spin{width:42px;height:42px;margin:6px auto 12px;border-radius:50%;border:5px solid #14532d;border-top-color:#4ade80;animation:sp 0.8s linear infinite}
+.step b{display:block;font-size:13.5px;margin-top:5px}
+.step p{font-size:12px;color:#a7a7b3;margin-top:2px}
+details{border-top:1px solid #2a2a35;padding:14px 2px}
+details:first-of-type{border-top:none;padding-top:2px}
+summary{cursor:pointer;font-size:16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"⌄";color:#a7a7b3}
+details p{color:#a7a7b3;font-size:14.5px;margin-top:8px}
+.dl{background:#052e16;border:1px solid #22c55e;border-radius:24px;padding:24px 20px;text-align:center}
+.dl h2{color:#4ade80;font-size:24px;margin:0}
+.dl p{font-size:15px;margin-top:8px}
+.spin{width:42px;height:42px;margin:4px auto 14px;border-radius:50%;border:5px solid #14532d;border-top-color:#4ade80;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.note{font-size:13.5px;color:#bbf7d0;text-align:center;margin-top:10px;min-height:18px}
-footer{text-align:center;color:#a1627d;font-size:12.5px;padding:16px 16px 96px;margin-top:auto}
+.note{font-size:13.5px;color:#bbf7d0;margin-top:12px;min-height:18px}
+footer{text-align:center;color:#6d6d7a;font-size:12.5px;padding:4px 0 0}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
- background:rgba(13,3,16,.94);border-top:1px solid #5b183d}
-.sticky a{display:block;max-width:452px;margin:0 auto;text-align:center;padding:16px;border-radius:16px;font-size:18px;font-weight:900;
- color:#2b1200;background:linear-gradient(90deg,#facc15,#f97316,#ec4899);animation:pulse 1.6s ease-in-out infinite}
+ background:rgba(11,11,15,.95);border-top:1px solid #2a2a35}
+.sticky a{display:block;max-width:492px;margin:0 auto;text-align:center;padding:16px;border-radius:16px;font-size:18px;font-weight:800;
+ color:#fff;background:linear-gradient(90deg,#8b7cf6,#ec4899);animation:pulse 1.6s ease-in-out infinite}
 @media(min-width:900px){
- .app{max-width:980px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px 26px;padding:26px}
- .card{margin:0;grid-row:span 3}
- .card img{height:min(82dvh,720px)}
- .buy,.steps{padding-left:0;padding-right:0}
- .dl{margin:16px 0}
- footer{grid-column:1/-1;padding-bottom:8px}
+ .wrap{max-width:1020px;display:grid;grid-template-columns:1.05fr .95fr;align-items:start;padding:28px 24px 40px;gap:18px}
+ .main{grid-row:span 3}
  .sticky{display:none}
- .name{font-size:38px}.price{font-size:54px}
 }
 </style></head><body>
-<div class="app">
-<div class="card">
+<div class="wrap">
+
+<div class="card main" id="buyBox">
+<span class="badge">Sirf 18+ ke liye • Private collection</span>
+<h1>Ria Exclusive<br>Photo Collection</h1>
+<p class="sub">Meri private photos, ZIP file me — payment ke turant baad download, bina wait kiye.</p>
+<div class="hero">
 <img src="poster.jpg" alt="Ria" fetchpriority="high">
 <span class="online"><i></i>Online hai</span>
 <span class="age">18+ 🔞</span>
-<div class="grad">
-<div class="name">Ria <span>• Exclusive Photos</span></div>
-<p class="tag">Meri private photo collection — sirf tumhare liye 💌 ZIP file me turant milegi</p>
-<div class="chips"><span>📸 Private Photos</span><span>⚡ Turant Download</span><span>🔒 100% Private</span></div>
-</div></div>
-
-<div class="buy" id="buyBox">
+</div>
 <div class="price">₹199 <small>ek baar ka payment</small></div>
 <a class="paybtn" href="https://rzp.io/rzp/k5V6E6v">
-<span class="big">🗂️ ZIP DOWNLOAD KARO</span>
-<span class="small">Sirf ₹199 Pay Karo • Turant Milega 👉</span>
+<span class="big">Abhi kharido — ZIP Download</span>
+<span class="small">Sirf ₹199 pay karo, turant milega 👉</span>
 </a>
-<p class="secure">🔒 Secure Razorpay • UPI / GPay / PhonePe / Paytm • Monthly charge nahi</p>
-</div>
-
-<div class="steps" id="stepsBox">
-<div class="step"><span class="ic">👆</span><b>1. Click Karo</b><p>Bade button par</p></div>
-<div class="step"><span class="ic">💳</span><b>2. ₹199 Pay</b><p>UPI se, 1 minute</p></div>
-<div class="step"><span class="ic">🗂️</span><b>3. ZIP Download</b><p>Payment ke baad apne aap</p></div>
+<p class="secure">Razorpay secure • UPI / GPay / PhonePe / Paytm • Ek baar ka payment, monthly charge nahi</p>
 </div>
 
 <div class="dl hidden" id="dlBox">
@@ -97,9 +92,35 @@ footer{text-align:center;color:#a1627d;font-size:12.5px;padding:16px 16px 96px;m
 <p class="note" id="dlMsg">Download ke baad: Files → Downloads → ZIP → Extract</p>
 </div>
 
+<div class="card" id="getBox">
+<h2>Isme kya milega</h2>
+<ul class="check">
+<li>Exclusive &amp; personal photo collection (ZIP)</li>
+<li>Payment ke turant baad download — automatic</li>
+<li>Private &amp; secure delivery, bina payment koi access nahi</li>
+<li>Ek baar ₹199 — monthly charge nahi</li>
+</ul>
+</div>
+
+<div class="card" id="stepsBox">
+<h2>Kaise milega? (2 minute)</h2>
+<div class="steps">
+<div class="step"><span class="ic">👆</span><b>1. Click karo</b><p>Upar wale button par</p></div>
+<div class="step"><span class="ic">💳</span><b>2. ₹199 pay</b><p>UPI se, 1 minute</p></div>
+<div class="step"><span class="ic">🗂️</span><b>3. ZIP download</b><p>Payment ke baad apne aap</p></div>
+</div>
+</div>
+
+<div class="card" id="faqBox">
+<h2>FAQ</h2>
+<details><summary>Download kaise milega?</summary><p>Payment hote hi aap apne aap is page par wapas aa jaoge aur ZIP download khud shuru ho jayega. Kuch type nahi karna hai.</p></details>
+<details><summary>ZIP file kaise khulegi?</summary><p>Phone me Files → Downloads me jao, ZIP par tap karke Extract karo. Saari photos khul jayengi.</p></details>
+<details><summary>Payment safe hai?</summary><p>Ha, payment Razorpay se hota hai — UPI, GPay, PhonePe, Paytm sab chalta hai. Ek payment par ek hi download milta hai, isliye achhe internet par download karo aur pura hone tak page band mat karo.</p></details>
+</div>
+
 <footer>Ria • Sirf 18+ • Digital product</footer>
 </div>
-<div class="sticky" id="stickyBar"><a href="https://rzp.io/rzp/k5V6E6v">🗂️ ZIP Download — Sirf ₹199</a></div>
+<div class="sticky" id="stickyBar"><a href="https://rzp.io/rzp/k5V6E6v">ZIP Download — Sirf ₹199</a></div>
 
 <script>
 var WORKER_URL="https://ria-checkout.codecrafix.workers.dev";
@@ -123,7 +144,9 @@ function startDownload(url){
   var pid=g('razorpay_payment_id')||g('payment_id');
   if(!pid)return;
   document.getElementById('buyBox').classList.add('hidden');
+  document.getElementById('getBox').classList.add('hidden');
   document.getElementById('stepsBox').classList.add('hidden');
+  document.getElementById('faqBox').classList.add('hidden');
   var sb=document.getElementById('stickyBar');if(sb)sb.style.display='none';
   var box=document.getElementById('dlBox');box.classList.remove('hidden');
   box.scrollIntoView({behavior:'smooth'});
