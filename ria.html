@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ria Exclusive Photo Collection — Sirf ₹199</title>
+<meta name="description" content="Ria Exclusive Photo Collection sirf ₹199 me. UPI payment ke baad turant ZIP download.">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0d0310;color:#fff;line-height:1.55}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 40px}
+.banner{width:100%;display:block;border-radius:0 0 22px 22px;box-shadow:0 12px 45px rgba(255,0,128,.45)}
+h1{font-size:27px;margin:18px 0 4px;text-align:center}
+.sub{text-align:center;color:#f9a8d4}
+.price{text-align:center;font-size:46px;font-weight:900;color:#fde047;margin:8px 0 2px;text-shadow:0 0 24px rgba(253,224,71,.45)}
+.price small{font-size:15px;color:#f9a8d4;font-weight:600}
+.card{background:#1f0a18;border:1px solid #4a1030;border-radius:16px;padding:18px;margin:16px 0}
+.card h2{font-size:19px;margin-bottom:10px;color:#fde047}
+ol{padding-left:22px}ol li{margin:8px 0}
+.tick{list-style:none}.tick li{margin:8px 0;padding-left:28px;position:relative}
+.tick li:before{content:"✓";position:absolute;left:0;color:#4ade80;font-weight:800}
+.note{font-size:14px;color:#f9a8d4;text-align:center;margin-top:10px}
+.hidden{display:none!important}
+/* Bada animated ZIP download button */
+.zipbtn{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;
+ border:0;cursor:pointer;text-decoration:none;color:#2b1200;font-weight:900;
+ background:linear-gradient(90deg,#facc15,#f97316,#ec4899,#facc15);background-size:300% 100%;
+ padding:22px 16px;border-radius:20px;margin:18px 0 6px;
+ animation:zipPulse 1.6s ease-in-out infinite,zipFlow 3s linear infinite}
+.zipbtn .big{font-size:26px;line-height:1.15}
+.zipbtn .small{font-size:15px;font-weight:800}
+.zipbtn .zipicon{font-size:44px;line-height:1;animation:zipBounce 1.2s ease-in-out infinite}
+.zipbtn:after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);
+ animation:zipShine 2.2s ease-in-out infinite}
+.zipbtn:disabled{opacity:.55;animation:none;cursor:not-allowed}
+@keyframes zipPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(236,72,153,.55)}50%{transform:scale(1.035);box-shadow:0 0 0 16px rgba(236,72,153,0)}}
+@keyframes zipFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes zipBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes zipShine{0%{left:-80%}60%,100%{left:130%}}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:18px;padding:15px;border-radius:14px;background:#22c55e;color:#062b12;margin-top:12px}
+.success{background:#052e16;border:1px solid #22c55e;border-radius:16px;padding:18px;margin:16px 0;text-align:center}
+.success h2{color:#4ade80;font-size:22px}
+footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
+</style></head><body>
+<div class="wrap">
+<!-- Banner image: Vivek ki di gayi poster image -->
+<img class="banner" src="poster.png" alt="Ria Exclusive Photo Collection">
+<h1>Ria Exclusive Photo Collection</h1>
+<p class="sub">Private &amp; Secure Delivery • Instant Download</p>
+<div class="price">₹199 <small>ek baar ka payment</small></div>
+
+<!-- Step 1: bada ZIP button -> click = Razorpay payment -->
+<div id="buyBox">
+<button class="zipbtn" id="buyBtn" type="button">
+  <span class="zipicon">🗂️⬇️</span>
+  <span class="big">ZIP FILE DOWNLOAD KARO</span>
+  <span class="small">Sirf ₹199 Pay Karo • Turant Download Milega</span>
+</button>
+<p class="note">🔒 100% Secure Payment — Razorpay • UPI / PhonePe / GPay / Paytm</p>
+<p class="note" id="buyMsg"></p>
+</div>
+
+<!-- Step 2: payment ke baad hi dikhega -->
+<div id="dlBox" class="success hidden">
+<h2>✅ Payment Ho Gaya!</h2>
+<p>Ab neeche wala bada button dabao — ZIP download ho jayegi.<br>
+<b>Dhyan do: ek payment par ZIP sirf EK BAAR download hogi</b>, isliye download pura hone tak page band mat karo.</p>
+<a class="zipbtn" id="dlBtn" href="#" download>
+  <span class="zipicon">🗂️⬇️</span>
+  <span class="big">ZIP DOWNLOAD KARO</span>
+  <span class="small">Ek baar hi download hoga</span>
+</a>
+<p class="note" id="dlMsg"></p>
+</div>
+
+<div class="card"><h2>Kaise milega? (2 minute)</h2>
+<ol>
+<li>Upar <b>bade ZIP button</b> par click karo.</li>
+<li>Razorpay payment khulega — <b>UPI</b> se ₹199 pay karo.</li>
+<li>Payment hote hi <b>isi page par ZIP download button</b> aa jayega.</li>
+<li>Button dabao — ZIP file download ho jayegi. Bas!</li>
+</ol></div>
+
+<div class="card"><h2>ZIP file kaise kholein? (Beginner ke liye)</h2>
+<ol>
+<li>Download ke baad phone me <b>Files / My Files</b> app kholo.</li>
+<li><b>Downloads</b> folder me ZIP file par tap karo.</li>
+<li><b>Extract / Unzip</b> dabao — photos folder me khul jayengi.</li>
+<li>Extract na aaye to Play Store se free <b>RAR</b> ya <b>ZArchiver</b> install karke kholo.</li>
+<li>iPhone: Files → Downloads → ZIP par tap, folder ban jayega.</li>
+<li>Computer: ZIP par right-click → <b>Extract All</b>.</li>
+</ol></div>
+
+<div class="card"><h2>Kya milega?</h2>
+<ul class="tick">
+<li>Exclusive &amp; personal photo collection (ZIP)</li>
+<li>Payment ke turant baad download</li>
+<li>Private &amp; secure delivery — bina payment koi access nahi</li>
+<li>Ek baar ₹199 — monthly charge nahi</li>
+</ul></div>
+
+<div class="card"><h2>Problem aaye to?</h2>
+<p>Payment ho gaya lekin download na ho to screenshot WhatsApp par bhej do — turant madad milegi.</p>
+<a class="wa" href="https://wa.me/916262262913?text=Sir%2C%20maine%20Ria%20collection%20ka%20%E2%82%B9199%20payment%20kar%20diya%20hai.%20ZIP%20download%20me%20problem%20hai." target="_blank" rel="noopener">WhatsApp Par Screenshot Bhejo</a></div>
+
+<footer>CodeCrafix • Sirf 18+ • Digital product</footer>
+</div>
+<script>
+/* Worker deploy hone ke baad yaha uska URL daalo, jaise:
+   var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev"; */
+var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev";
+var buyBtn=document.getElementById('buyBtn'),buyMsg=document.getElementById('buyMsg');
+buyBtn.addEventListener('click',function(){
+  if(WORKER_URL.indexOf('http')!==0){buyMsg.textContent='Payment system abhi set ho raha hai, thodi der me try karo ya WhatsApp karo.';return;}
+  buyBtn.disabled=true;buyMsg.textContent='Payment khul raha hai, ruko…';
+  fetch(WORKER_URL+'/api/create-order',{method:'POST'})
+   .then(function(r){return r.json();})
+   .then(function(d){
+     if(!d.order_id)throw new Error(d.error||'order fail');
+     var rzp=new Razorpay({key:d.key_id,amount:d.amount,currency:'INR',order_id:d.order_id,
+       name:'Ria Exclusive Photo Collection',description:'ZIP Photo Collection — ₹199',
+       theme:{color:'#ec4899'},
+       handler:function(resp){verifyPayment(resp);},
+       modal:{ondismiss:function(){buyBtn.disabled=false;buyMsg.textContent='Payment band ho gaya. Dobara try karo.';}}});
+     rzp.open();
+   })
+   .catch(function(){buyBtn.disabled=false;buyMsg.textContent='Payment nahi khula. Internet check karke dobara try karo.';});
+});
+function verifyPayment(resp){
+  buyMsg.textContent='Payment check ho raha hai, page band mat karo…';
+  fetch(WORKER_URL+'/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)})
+   .then(function(r){return r.json();})
+   .then(function(d){
+     if(!d.download_url)throw new Error(d.error||'verify fail');
+     document.getElementById('buyBox').classList.add('hidden');
+     var dl=document.getElementById('dlBtn');dl.href=d.download_url;
+     document.getElementById('dlBox').classList.remove('hidden');
+     document.getElementById('dlBox').scrollIntoView({behavior:'smooth'});
+     dl.addEventListener('click',function(){
+       document.getElementById('dlMsg').textContent='Download shuru ho gaya. Pura hone tak page band mat karo.';
+       setTimeout(function(){dl.style.pointerEvents='none';dl.style.opacity='.55';},1500);
+     },{once:true});
+   })
+   .catch(function(){buyBtn.disabled=false;
+     buyMsg.textContent='Payment ho gaya ho to screenshot WhatsApp par bhej do, ZIP turant milegi.';});
+}
+</script></body></html>
