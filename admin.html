@@ -123,8 +123,11 @@ label{color:#334155}
      new-system pack par PACKQ_20261216 (hosting 399, 1 transfer FREE, Pro 3 publish) hi chalega —
      purane customer ke terms nahi badlenge. Usse purane pack par PACKQ. */
   var PACKQ_20261216 = { starter: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 399, trPrice: 499, upd: 1 }, creator: { pub: 2, tr: 1, admob: false, validity: 15, hosting: 399, trPrice: 599, upd: 2 }, growth: { pub: 2, tr: 1, admob: true, validity: 30, hosting: 399, trPrice: 599, upd: 3 }, pro: { pub: 3, tr: 1, admob: true, validity: 30, hosting: 399, trPrice: 599, upd: 5 } };
-  var NEW_PACKQ = { starter: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { pub: 2, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
-  var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
+  var PACKQ_20261217 = { starter: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { pub: 2, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
+     Usse pehle kharide Growth pack par 2 publish hi rahega. */
+  var NEW_PACKQ = { starter: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
   var isNewPackBk = function (b) { return !!packTermsBk(b); };
   var specBk = function (b) { return packTermsBk(b) || PACKQ[b.plan]; };
   var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), t = new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var ve = new Date(t + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
@@ -163,7 +166,7 @@ label{color:#334155}
       '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + '</p>' +
       '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + BK_STS.map(function (st) { return '<option' + (st === b.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
                   ((b.description || '').indexOf('RZP:') === 0 ? '<select class="select" data-bpay="' + b.id + '" style="max-width:120px" title="Payment status"><option value="paid"' + (b.payment_status === 'paid' ? ' selected' : '') + '>paid</option><option value="pending"' + (b.payment_status === 'paid' ? '' : ' selected') + '>pending</option></select>' : '') +
-                  (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Done mark karo</button>') : '') +
+                  (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Publish ho gaya — mark karo</button>') : '') +
       '<button class="btn btn-outline btn-sm" data-trk="' + b.id + '" type="button">&#128205; App Tracking</button>' +
       '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div>' +
       '<div id="trk-' + b.id + '"></div></div></div>';
@@ -185,7 +188,9 @@ label{color:#334155}
         api('/rest/v1/bookings?id=eq.' + bid + '&select=description').then(function (rows) {
           var d = (rows && rows[0] && rows[0].description) || '';
           var iso = todayIso();
-          patch.description = /\[LIVE:\d{4}-\d{2}-\d{2}\]/.test(d) ? d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/, '[LIVE:' + iso + ']') : (d ? d + '\n[LIVE:' + iso + ']' : '[LIVE:' + iso + ']');
+          var nd2 = /\[LIVE:\d{4}-\d{2}-\d{2}\]/.test(d) ? d : (d ? d + '\n[LIVE:' + iso + ']' : '[LIVE:' + iso + ']');
+          if (!/\[DONE:/.test(nd2)) { nd2 = nd2 + '\n[DONE:' + iso + ']'; }
+          patch.description = nd2;
           go();
         }).catch(go);
       } else { go(); }
@@ -201,12 +206,14 @@ label{color:#334155}
       if (dl) { delShot(dl.getAttribute('data-bid'), dl.getAttribute('data-tkdel'), dl.getAttribute('data-path')); return; }
       var db = e.target.closest('[data-bdone]');
       if (db) {
-        if (!confirm('Is app ka kaam pura ho gaya hai? DONE mark karne se user ke pack ka 1 publish quota use hoga aur ye part user ke profile me band (done) ho jayega.')) { return; }
+        if (!confirm('App Play Store par publish ho gaya hai? Mark karne se: 1 publish quota use hoga, app LIVE dikhega, aur customer ke dashboard me aaj se 30 din ka hosting renewal timer khud chalu ho jayega.')) { return; }
         var did = db.getAttribute('data-bdone');
         api('/rest/v1/bookings?id=eq.' + did + '&select=description').then(function (rows) {
           var dd2 = (rows && rows[0] && rows[0].description) || '';
-          if (/\[DONE:/.test(dd2)) { return null; }
-          return api('/rest/v1/bookings?id=eq.' + did, { method: 'PATCH', body: { description: (dd2 ? dd2 + '\n' : '') + '[DONE:' + todayIso() + ']' } });
+          var iso = todayIso(), nd = dd2;
+          if (!/\[DONE:/.test(nd)) { nd = (nd ? nd + '\n' : '') + '[DONE:' + iso + ']'; }
+          if (!/\[LIVE:/.test(nd)) { nd = nd + '\n[LIVE:' + iso + ']'; }
+          return api('/rest/v1/bookings?id=eq.' + did, { method: 'PATCH', body: { description: nd, status: 'published' } });
         }).then(show).catch(function (er) { alert(er.message); show(); });
         return;
       }
@@ -583,7 +590,7 @@ label{color:#334155}
         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
         if (!confirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Payment PAID mark hoga aur plan uske dashboard me turant dikhega.')) { return; }
         pmGo.disabled = true;
-        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-17]' : ''), status: 'booked', payment_status: 'paid' } })
+        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-18]' : ''), status: 'booked', payment_status: 'paid' } })
           .then(function () { show(); })
           .catch(function (er) { pmGo.disabled = false; alert(er.message); });
       };
