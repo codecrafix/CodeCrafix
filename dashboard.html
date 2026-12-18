@@ -350,6 +350,17 @@
   function appPackId(b) { var m = descOf(b).match(/^PACKAPP:([^\n]+)/); return m ? m[1].trim() : ''; }
   function liveDateOf(b) { var m = descOf(b).match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
   function doneDateOf(b) { var m = descOf(b).match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
+  function tagDatesOf(b, tag) { var out = [], re = new RegExp('\\[' + tag + ':(\\d{4}-\\d{2}-\\d{2})\\]', 'g'), m; var d = descOf(b); while ((m = re.exec(d))) { out.push(m[1]); } return out; }
+  /* Updates: admin [UPD:date] har update par lagata hai, [UPDCOUNT:n] set kiya total. */
+  function updInfoOf(b) { var dates = tagDatesOf(b, 'UPD'); var m = descOf(b).match(/\[UPDCOUNT:(\d+)\]/); return { count: m ? parseInt(m[1], 10) : dates.length, dates: dates, last: dates.length ? dates[dates.length - 1] : null }; }
+  /* Quota fix (18 Dec): pack par publish mark ([PACKDONE:]/purana [DONE:]) bhi DONE count hoga. */
+  function packUsedOf(p, myApps) {
+    var live = (myApps || []).filter(function (a) { return a.status !== 'cancelled'; });
+    var appDone = live.filter(function (a) { return !!doneDateOf(a); }).length;
+    var legacy = doneDateOf(p) ? 1 : 0;
+    var packDone = tagDatesOf(p, 'PACKDONE').length;
+    return Math.min(specOf(p).pub, Math.max(appDone, legacy) + packDone);
+  }
   function admobDoneOf(b) { return /\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/.test(descOf(b)); }
   function winEndOf(p) { var t = new Date(p && p.created_at).getTime(); return isNaN(t) ? null : new Date(t + 30 * 86400000); }
   function fmtCd(ms) { if (!ms || ms <= 0) { return '0 din 00:00:00'; } var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400); sec -= d * 86400; var h = Math.floor(sec / 3600); sec -= h * 3600; var m = Math.floor(sec / 60), ss = sec - m * 60; function z(n) { return (n < 10 ? '0' : '') + n; } return d + ' din ' + z(h) + ':' + z(m) + ':' + z(ss); }
@@ -366,7 +377,7 @@
     });
   }
   setInterval(d8Tick, 1000);
-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
     var cd = cleanDesc(b);
@@ -516,6 +527,12 @@
       if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Hosting renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo (₹' + hostAmt + ').</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>'; }
       return '<div class="d2-renew due"><span>🔴 <b>Hosting renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo (₹' + hostAmt + ' / 30 din).</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>';
     }
+    function updBlock(a, p) {
+      var ui = updInfoOf(a);
+      if (!ui.count && !ui.dates.length) { return ''; }
+      var lim = (p && specOf(p).upd) ? ' · mahine me ' + specOf(p).upd + ' update limit' : '';
+      return '<div class="d2-host"><span>🔄 <b>Updates: ' + ui.count + ' ho gaye</b>' + (ui.last ? ' · last update: <b>' + fmtDate(ui.last + 'T00:00:00') + '</b>' : '') + (ui.dates.length > 1 ? ' · saari dates: ' + ui.dates.join(', ') : '') + lim + ' · pehla FREE, phir ₹299/update</span></div>';
+    }
     function transferNote(a, p) {
       if (!p || !PACKS[p.plan] || specOf(p).tr <= 0) { return ''; }
       if (a.status !== 'published') { return ''; }
@@ -533,7 +550,7 @@
       return '<div class="d2-app"><div class="row"><b>' + esc(a.app_name || 'App') + '</b>' + statusPill(a.status) + (doneD ? '<span class="pill green">DONE ✓</span>' : '') + '</div>' +
         '<div class="meta">' + (a.package_name ? esc(a.package_name) + ' · ' : '') + (a.category ? esc(a.category) + ' · ' : '') + 'Submitted ' + fmtDate(a.created_at) + '</div>' +
         (det.length ? '<div class="details" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8e4dc;color:#33463b;font-size:.86rem;line-height:1.6">' + det.join('') + '</div>' : '') +
-        renewBlock(a, p) + transferNote(a, p) + trkHtml(a) + '</div>';
+        updBlock(a, p) + renewBlock(a, p) + transferNote(a, p) + trkHtml(a) + '</div>';
     }
     function transferWindowHtml(p) {
       var P = specOf(p);
@@ -548,7 +565,7 @@
     function packCard(p, myApps, isActive) {
       var P = specOf(p);
       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
-      var used = live.filter(function (a) { return !!doneDateOf(a); }).length, left = Math.max(0, P.pub - used);
+      var used = packUsedOf(p, myApps), left = Math.max(0, P.pub - used);
       var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
       var trLeft = Math.max(0, P.tr - transferred);
       var pct = Math.min(100, Math.round(used / P.pub * 100));
@@ -571,7 +588,13 @@
         newBlock + transferWindowHtml(p) +
         (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
+      else if (used > 0) {
+        var pdDates = tagDatesOf(p, 'PACKDONE'); var pdLast = pdDates.length ? pdDates[pdDates.length - 1] : doneDateOf(p);
+        html += '<div class="d2-app"><div class="row"><b>' + esc(p.app_name && p.app_name !== 'App details pending' ? p.app_name : 'Tumhara App') + '</b>' + statusPill('published') + '<span class="pill green">DONE ✓</span></div>' +
+          '<div class="meta">Publish ho gaya' + (pdLast ? ' · ' + fmtDate(pdLast + 'T00:00:00') : '') + '</div>' + updBlock(p, p) + renewBlock(p, p) + '</div>';
+      }
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
+      if (live.length) { html += updBlock(p, p); }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
       if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? Charge ₹' + (P.trPrice || 499) + ' lagega — <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a></div>'; }
       return html + trkHtml(p) + '</div></div>';
@@ -687,7 +710,7 @@
     }
     /* ---------------- app details form ---------------- */
     function packLeft(p) {
-      var used = ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id) && a.status !== 'cancelled' && !!doneDateOf(a); }).length;
+      var used = packUsedOf(p, ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id); }));
       if (isNewPack(p) && validityLeftMs(p) <= 0) { return 0; }
       return specOf(p).pub - used;
     }
