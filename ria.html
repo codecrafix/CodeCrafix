@@ -10,10 +10,8 @@ img{display:block;max-width:100%}
 a{text-decoration:none}
 .hidden{display:none!important}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(600px 380px at 50% -60px,#5b1038,#0d0310 65%)}
-
-/* Profile card — dating app style */
 .card{position:relative;margin:14px 14px 0;border-radius:26px;overflow:hidden;box-shadow:0 18px 55px rgba(255,0,128,.4);border:1px solid #7a1c4d}
-.card img{width:100%;height:min(58dvh,560px);object-fit:cover;object-position:top center}
+.card img{width:100%;height:min(54dvh,540px);object-fit:cover;object-position:top center}
 .online{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px}
 .online i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;box-shadow:0 0 8px #22c55e}
 .age{position:absolute;top:14px;right:14px;background:#ec4899;color:#fff;font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px}
@@ -23,8 +21,6 @@ a{text-decoration:none}
 .tag{color:#fbcfe8;font-size:15px;margin-top:4px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px}
-
-/* Price + payment */
 .buy{padding:16px 16px 6px;text-align:center}
 .price{font-size:44px;font-weight:900;color:#fde047;line-height:1;text-shadow:0 0 24px rgba(253,224,71,.45)}
 .price small{font-size:15px;color:#f9a8d4;font-weight:700}
@@ -40,46 +36,34 @@ a{text-decoration:none}
 @keyframes flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes shine{0%{left:-80%}60%,100%{left:130%}}
 .secure{color:#f9a8d4;font-size:13px;margin-top:9px}
-
-/* 3 chhote steps ek line me */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px 16px 4px}
 .step{background:#220a1a;border:1px solid #5b183d;border-radius:16px;padding:12px 8px;text-align:center}
 .step .ic{font-size:22px}
 .step b{display:block;font-size:13.5px;margin-top:4px}
 .step p{font-size:12px;color:#f3c6dc;margin-top:2px}
-
-/* Payment ke baad download */
-.dl{margin:14px 16px 0;background:#052e16;border:1px solid #22c55e;border-radius:20px;padding:18px;text-align:center}
-.dl h2{color:#4ade80;font-size:22px}
-.dl p{font-size:14.5px;margin-top:6px}
-.help{margin:14px 16px 0;background:#220a1a;border:1px solid #5b183d;border-radius:20px;padding:16px}
-.help b{font-size:15.5px}
-.help p{font-size:13.5px;color:#f3c6dc;margin-top:5px}
-.help input{width:100%;padding:14px;border-radius:13px;border:1px solid #5b183d;background:#14040f;color:#fff;font-size:16px;margin-top:12px}
-.recover{display:block;width:100%;margin-top:10px;padding:15px;border:0;border-radius:13px;cursor:pointer;
- background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-weight:900;font-size:16px}
-.note{font-size:13.5px;color:#f9a8d4;text-align:center;margin-top:9px;min-height:18px}
+.dl{margin:16px;background:#052e16;border:1px solid #22c55e;border-radius:20px;padding:20px 18px;text-align:center}
+.dl h2{color:#4ade80;font-size:24px}
+.dl p{font-size:15px;margin-top:7px}
+.spin{width:42px;height:42px;margin:6px auto 12px;border-radius:50%;border:5px solid #14532d;border-top-color:#4ade80;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{font-size:13.5px;color:#bbf7d0;text-align:center;margin-top:10px;min-height:18px}
 footer{text-align:center;color:#a1627d;font-size:12.5px;padding:16px 16px 96px;margin-top:auto}
-
-/* Sticky bottom */
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
  background:rgba(13,3,16,.94);border-top:1px solid #5b183d}
 .sticky a{display:block;max-width:452px;margin:0 auto;text-align:center;padding:16px;border-radius:16px;font-size:18px;font-weight:900;
  color:#2b1200;background:linear-gradient(90deg,#facc15,#f97316,#ec4899);animation:pulse 1.6s ease-in-out infinite}
-
 @media(min-width:900px){
  .app{max-width:980px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px 26px;padding:26px}
- .card{margin:0;grid-row:span 4}
+ .card{margin:0;grid-row:span 3}
  .card img{height:min(82dvh,720px)}
- .buy,.steps,.help,.dl{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+ .buy,.steps{padding-left:0;padding-right:0}
+ .dl{margin:16px 0}
  footer{grid-column:1/-1;padding-bottom:8px}
  .sticky{display:none}
  .name{font-size:38px}.price{font-size:54px}
 }
 </style></head><body>
 <div class="app">
-
-<!-- Profile card -->
 <div class="card">
 <img src="poster.jpg" alt="Ria" fetchpriority="high">
 <span class="online"><i></i>Online hai</span>
@@ -90,85 +74,77 @@ footer{text-align:center;color:#a1627d;font-size:12.5px;padding:16px 16px 96px;m
 <div class="chips"><span>📸 Private Photos</span><span>⚡ Turant Download</span><span>🔒 100% Private</span></div>
 </div></div>
 
-<!-- Price + Payment -->
 <div class="buy" id="buyBox">
 <div class="price">₹199 <small>ek baar ka payment</small></div>
-<a class="paybtn" href="https://rzp.io/rzp/geB5d9IS">
+<a class="paybtn" href="https://rzp.io/rzp/k5V6E6v">
 <span class="big">🗂️ ZIP DOWNLOAD KARO</span>
 <span class="small">Sirf ₹199 Pay Karo • Turant Milega 👉</span>
 </a>
 <p class="secure">🔒 Secure Razorpay • UPI / GPay / PhonePe / Paytm • Monthly charge nahi</p>
-<p class="note" id="buyMsg"></p>
 </div>
 
-<!-- 3 steps -->
-<div class="steps">
+<div class="steps" id="stepsBox">
 <div class="step"><span class="ic">👆</span><b>1. Click Karo</b><p>Bade button par</p></div>
 <div class="step"><span class="ic">💳</span><b>2. ₹199 Pay</b><p>UPI se, 1 minute</p></div>
-<div class="step"><span class="ic">🗂️</span><b>3. ZIP Download</b><p>Turant, private</p></div>
+<div class="step"><span class="ic">🗂️</span><b>3. ZIP Download</b><p>Payment ke baad apne aap</p></div>
 </div>
 
-<!-- Payment ke baad -->
 <div class="dl hidden" id="dlBox">
-<h2>✅ Payment Ho Gaya!</h2>
-<p>Button dabao, ZIP download ho jayegi. <b>Ek payment = ek hi download</b>, page band mat karo.</p>
-<a class="paybtn" id="dlBtn" href="#" download><span class="big">🗂️ ZIP DOWNLOAD KARO</span><span class="small">Ek baar hi download hoga</span></a>
-<p class="note" id="dlMsg"></p>
+<div class="spin" id="spin"></div>
+<h2 id="dlTitle">✅ Payment Ho Gaya!</h2>
+<p id="dlText">ZIP download apne aap shuru ho raha hai… page band mat karo.</p>
+<a class="paybtn hidden" id="dlBtn" href="#" download><span class="big">🗂️ ZIP DOWNLOAD KARO</span><span class="small">Ek payment = ek hi download</span></a>
+<p class="note" id="dlMsg">Download ke baad: Files → Downloads → ZIP → Extract</p>
 </div>
 
-<!-- Download lao -->
-<div class="help">
-<b>✅ Payment ho gaya? Download yahan se lao</b>
-<p>Razorpay success page wala <b>Payment ID</b> (pay_ se shuru) daalo. ZIP kholna: Files → Downloads → ZIP → Extract.</p>
-<input id="payIdInput" type="text" placeholder="Payment ID daalo (pay_...)" autocomplete="off">
-<button class="recover" id="recoverBtn" type="button">⬇️ Download Lao</button>
-<p class="note" id="recoverMsg"></p>
+<footer>Ria • Sirf 18+ • Digital product</footer>
 </div>
-
-<footer>CodeCrafix • Sirf 18+ • Digital product</footer>
-</div>
-<div class="sticky" id="stickyBar"><a href="https://rzp.io/rzp/geB5d9IS">🗂️ ZIP Download — Sirf ₹199</a></div>
+<div class="sticky" id="stickyBar"><a href="https://rzp.io/rzp/k5V6E6v">🗂️ ZIP Download — Sirf ₹199</a></div>
 
 <script>
 var WORKER_URL="https://ria-checkout.codecrafix.workers.dev";
-function showDownload(url){
+function startDownload(url){
+  var spin=document.getElementById('spin');if(spin)spin.style.display='none';
+  var btn=document.getElementById('dlBtn');
+  btn.href=url;btn.classList.remove('hidden');
+  document.getElementById('dlText').textContent='ZIP download shuru ho gaya hai. Pura hone tak page band mat karo.';
+  var started=false;
+  btn.addEventListener('click',function(){
+    if(started)return;started=true;
+    document.getElementById('dlMsg').textContent='Download shuru! Files → Downloads me ZIP milegi, wahan Extract karo.';
+    setTimeout(function(){btn.style.pointerEvents='none';btn.style.opacity='.55';},2000);
+  });
+  setTimeout(function(){btn.click();},700);
+}
+(function(){
+  var q=new URLSearchParams(window.location.search);
+  var h=new URLSearchParams((window.location.hash||'').replace(/^#/,''));
+  function g(k){return q.get(k)||h.get(k)||'';}
+  var pid=g('razorpay_payment_id')||g('payment_id');
+  if(!pid)return;
+  document.getElementById('buyBox').classList.add('hidden');
+  document.getElementById('stepsBox').classList.add('hidden');
   var sb=document.getElementById('stickyBar');if(sb)sb.style.display='none';
-  var dl=document.getElementById('dlBtn');dl.href=url;
   var box=document.getElementById('dlBox');box.classList.remove('hidden');
   box.scrollIntoView({behavior:'smooth'});
-  dl.addEventListener('click',function(){
-    document.getElementById('dlMsg').textContent='Download shuru! Pura hone tak page band mat karo.';
-    setTimeout(function(){dl.style.pointerEvents='none';dl.style.opacity='.55';},1500);
-  },{once:true});
-}
-function verifyLink(payload,msgEl){
-  msgEl.textContent='Payment check ho raha hai, page band mat karo…';
-  fetch(WORKER_URL+'/api/verify-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  history.replaceState(null,'',window.location.pathname);
+  fetch(WORKER_URL+'/api/verify-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    razorpay_payment_id:pid,
+    razorpay_order_id:g('razorpay_order_id'),
+    razorpay_payment_link_id:g('razorpay_payment_link_id'),
+    razorpay_payment_link_reference_id:g('razorpay_payment_link_reference_id'),
+    razorpay_payment_link_status:g('razorpay_payment_link_status')||g('status'),
+    razorpay_signature:g('razorpay_signature')
+  })})
    .then(function(r){return r.json();})
    .then(function(d){
      if(!d.download_url)throw new Error(d.error||'verify fail');
-     try{localStorage.setItem('ria_pay_id',payload.razorpay_payment_id||payload.payment_id||'');}catch(e){}
-     showDownload(d.download_url);
+     startDownload(d.download_url);
    })
-   .catch(function(){msgEl.textContent='Payment ID sahi daalo (pay_ se shuru hota hai).';});
-}
-document.getElementById('recoverBtn').addEventListener('click',function(){
-  var v=(document.getElementById('payIdInput').value||'').trim();
-  var msg=document.getElementById('recoverMsg');
-  if(!v){try{v=localStorage.getItem('ria_pay_id')||'';}catch(e){}}
-  if(!v){msg.textContent='Pehle Payment ID daalo (pay_ se shuru hota hai).';return;}
-  verifyLink({payment_id:v},msg);
-});
-(function(){
-  var q=new URLSearchParams(window.location.search);
-  var pid=q.get('razorpay_payment_id');
-  if(pid&&q.get('razorpay_payment_link_status')==='paid'){
-    verifyLink({razorpay_payment_id:pid,
-      razorpay_payment_link_id:q.get('razorpay_payment_link_id')||'',
-      razorpay_payment_link_reference_id:q.get('razorpay_payment_link_reference_id')||'',
-      razorpay_payment_link_status:q.get('razorpay_payment_link_status')||'',
-      razorpay_signature:q.get('razorpay_signature')||''},document.getElementById('buyMsg'));
-    history.replaceState(null,'',window.location.pathname);
-  }
+   .catch(function(){
+     document.getElementById('spin').style.display='none';
+     document.getElementById('dlTitle').textContent='Payment check nahi ho paya';
+     document.getElementById('dlText').textContent='Page refresh mat karo. Payment ka screenshot save rakho, download yahi milega.';
+   });
 })();
 </script></body></html>
