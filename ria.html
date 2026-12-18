@@ -2,7 +2,6 @@
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ria Exclusive Photo Collection — Sirf ₹199</title>
 <meta name="description" content="Ria Exclusive Photo Collection sirf ₹199 me. UPI payment ke baad turant ZIP download.">
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -80px,#4a1030,#0d0310 60%);color:#fff;line-height:1.55}
@@ -79,8 +78,9 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 <div class="card"><h2>Kaise milega? (2 minute)</h2>
 <ol>
 <li>Upar <b>bade ZIP button</b> par click karo.</li>
-<li>Razorpay payment khulega — <b>UPI</b> se ₹199 pay karo.</li>
-<li>Payment hote hi <b>isi page par ZIP download button</b> aa jayega.</li>
+<li>Razorpay payment page khulega — <b>UPI</b> se ₹199 pay karo.</li>
+<li>Payment ke baad <b>wapas isi page par aao</b> (back dabao ya page dobara kholo).</li>
+<li>Neeche <b>Payment ID</b> (pay_ se shuru, Razorpay success page par dikhta hai) daalo — <b>ZIP download button</b> aa jayega.</li>
 <li>Button dabao — ZIP file download ho jayegi. Bas!</li>
 </ol></div>
 
@@ -105,57 +105,64 @@ footer{text-align:center;color:#a1627d;font-size:13px;margin-top:20px}
 <div class="card"><h2>Payment ke baad download na aaye to?</h2>
 <ol>
 <li>Page band mat karo, 10 second ruko — download button yahi aayega.</li>
-<li>Button na aaye to neeche <b>“Mera payment ho gaya hai”</b> wala button dabao, download wapas aa jayega.</li>
+<li>Neeche apna <b>Payment ID</b> daal kar button dabao, download aa jayega.</li>
 <li>Payment ka <b>Payment ID</b> (pay_ se shuru hota hai) screenshot me save rakho.</li>
 <li>Download ek hi baar hota hai, isliye achhe internet par download karo aur pura hone tak page band mat karo.</li>
 </ol>
+<input id="payIdInput" type="text" placeholder="Payment ID daalo (pay_...)" autocomplete="off" style="width:100%;padding:15px;border-radius:14px;border:1px solid #5b183d;background:#14040f;color:#fff;font-size:16px;margin-top:6px">
 <button class="recover" id="recoverBtn" type="button">Mera Payment Ho Gaya Hai — Download Lao</button>
 <p class="note" id="recoverMsg"></p></div>
 
 <footer>CodeCrafix • Sirf 18+ • Digital product</footer>
 </div>
 <script>
-/* Worker deploy hone ke baad yaha uska URL daalo, jaise:
-   var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev"; */
 var WORKER_URL = "https://ria-checkout.codecrafix.workers.dev";
+var PAYMENT_LINK = "https://rzp.io/rzp/geB5d9IS";
 var buyBtn=document.getElementById('buyBtn'),buyMsg=document.getElementById('buyMsg');
 buyBtn.addEventListener('click',function(){
-  if(WORKER_URL.indexOf('http')!==0){buyMsg.textContent='Payment system abhi chalu ho raha hai, thodi der baad dobara try karo.';return;}
-  buyBtn.disabled=true;buyMsg.textContent='Payment khul raha hai, ruko…';
-  fetch(WORKER_URL+'/api/create-order',{method:'POST'})
-   .then(function(r){return r.json();})
-   .then(function(d){
-     if(!d.order_id)throw new Error(d.error||'order fail');
-     var rzp=new Razorpay({key:d.key_id,amount:d.amount,currency:'INR',order_id:d.order_id,
-       name:'Ria Exclusive Photo Collection',description:'ZIP Photo Collection — ₹199',
-       theme:{color:'#ec4899'},
-       handler:function(resp){try{localStorage.setItem('ria_pay',JSON.stringify(resp));}catch(e){} verifyPayment(resp);},
-       modal:{ondismiss:function(){buyBtn.disabled=false;buyMsg.textContent='Payment band ho gaya. Dobara try karo.';}}});
-     rzp.on('payment.failed',function(){buyBtn.disabled=false;buyMsg.textContent='Payment fail ho gaya, paisa kata ho to bank khud wapas kar dega. Dobara try karo.';});rzp.open();
-   })
-   .catch(function(){buyBtn.disabled=false;buyMsg.textContent='Payment nahi khula. Internet check karke dobara try karo.';});
+  try{localStorage.setItem('ria_pending','1');}catch(e){}
+  buyMsg.textContent='Razorpay payment page khul raha hai… Payment ke baad wapas isi page par aana.';
+  window.location.href=PAYMENT_LINK;
 });
-function verifyPayment(resp){
-  buyMsg.textContent='Payment check ho raha hai, page band mat karo…';
-  fetch(WORKER_URL+'/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)})
+function showDownload(downloadUrl){
+  document.getElementById('buyBox').classList.add('hidden');
+  var dl=document.getElementById('dlBtn');dl.href=downloadUrl;
+  document.getElementById('dlBox').classList.remove('hidden');
+  document.getElementById('dlBox').scrollIntoView({behavior:'smooth'});
+  dl.addEventListener('click',function(){
+    document.getElementById('dlMsg').textContent='Download shuru ho gaya. Pura hone tak page band mat karo.';
+    setTimeout(function(){dl.style.pointerEvents='none';dl.style.opacity='.55';},1500);
+  },{once:true});
+}
+function verifyLink(payload,msgEl){
+  msgEl.textContent='Payment check ho raha hai, page band mat karo…';
+  fetch(WORKER_URL+'/api/verify-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
    .then(function(r){return r.json();})
    .then(function(d){
      if(!d.download_url)throw new Error(d.error||'verify fail');
-     document.getElementById('buyBox').classList.add('hidden');
-     var dl=document.getElementById('dlBtn');dl.href=d.download_url;
-     document.getElementById('dlBox').classList.remove('hidden');
-     document.getElementById('dlBox').scrollIntoView({behavior:'smooth'});
-     dl.addEventListener('click',function(){
-       document.getElementById('dlMsg').textContent='Download shuru ho gaya. Pura hone tak page band mat karo.';
-       setTimeout(function(){dl.style.pointerEvents='none';dl.style.opacity='.55';},1500);
-     },{once:true});
+     try{localStorage.setItem('ria_pay_id',payload.razorpay_payment_id||payload.payment_id||'');}catch(e){}
+     showDownload(d.download_url);
    })
-   .catch(function(){buyBtn.disabled=false;
-     buyMsg.textContent='Payment ho gaya hai to neeche 'Mera Payment Ho Gaya Hai' button dabao, download wapas aa jayega.';});
+   .catch(function(){msgEl.textContent='Payment ID sahi daalo (pay_ se shuru hota hai). Payment Razorpay success page par dikhta hai.';});
 }
 document.getElementById('recoverBtn').addEventListener('click',function(){
-  var saved=null;try{saved=JSON.parse(localStorage.getItem('ria_pay')||'null');}catch(e){}
-  if(!saved){document.getElementById('recoverMsg').textContent='Is phone/browser me payment record nahi mila. Payment wale hi phone se ye page kholo.';return;}
-  document.getElementById('recoverMsg').textContent='Payment check ho raha hai…';verifyPayment(saved);
+  var v=(document.getElementById('payIdInput').value||'').trim();
+  var msg=document.getElementById('recoverMsg');
+  if(!v){try{v=localStorage.getItem('ria_pay_id')||'';}catch(e){}}
+  if(!v){msg.textContent='Pehle Payment ID daalo (pay_ se shuru hota hai).';return;}
+  verifyLink({payment_id:v},msg);
 });
+/* Razorpay callback redirect se aaye to auto-unlock */
+(function(){
+  var q=new URLSearchParams(window.location.search);
+  var pid=q.get('razorpay_payment_id');
+  if(pid&&q.get('razorpay_payment_link_status')==='paid'){
+    verifyLink({razorpay_payment_id:pid,
+      razorpay_payment_link_id:q.get('razorpay_payment_link_id')||'',
+      razorpay_payment_link_reference_id:q.get('razorpay_payment_link_reference_id')||'',
+      razorpay_payment_link_status:q.get('razorpay_payment_link_status')||'',
+      razorpay_signature:q.get('razorpay_signature')||''},buyMsg);
+    history.replaceState(null,'',window.location.pathname);
+  }
+})();
 </script></body></html>
