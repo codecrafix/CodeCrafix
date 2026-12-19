@@ -184,28 +184,31 @@ footer .fine{margin-top:10px;font-size:14px}
   .wrap{max-width:1140px;padding-left:32px;padding-right:32px}
   .header-in{min-height:68px}
   .logo{font-size:25px}
-  /* Hero: left text + price, right bada poster — dono column balanced */
+  /* Hero desktop: left text, right poster — neeche full-width price section left-right */
   .hero{padding:64px 0 72px}
   .hero-grid{
-    display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
-    column-gap:56px;row-gap:28px;align-items:center;
-    grid-template-areas:"text poster" "price poster";
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    column-gap:60px;row-gap:44px;align-items:center;
+    grid-template-areas:"text poster" "price price";
   }
-  .hero-text{grid-area:text;align-self:end}
-  .hero-poster{grid-area:poster;align-self:center;justify-self:center;width:100%;max-width:480px}
+  .hero-text{grid-area:text;align-self:center}
+  .hero-poster{grid-area:poster;align-self:center;justify-self:end;width:100%;max-width:500px}
   .poster{width:100%;border-radius:24px;box-shadow:0 28px 64px rgba(0,0,0,.5)}
-  h1{font-size:clamp(44px,4.6vw,58px);margin-top:20px}
-  .hero-sub{font-size:20px;margin-top:18px;max-width:30em}
+  h1{font-size:clamp(46px,4.8vw,62px);margin-top:20px}
+  .hero-sub{font-size:21px;margin-top:20px;max-width:29em}
   .pill{font-size:15px;padding:7px 18px}
+  /* Price section: left price + note, right Download Pack button + trust */
   .price-card{
-    grid-area:price;align-self:start;text-align:left;
-    padding:26px 28px;border-radius:22px;max-width:560px;
-    display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;
+    grid-area:price;text-align:left;width:100%;
+    padding:30px 36px;border-radius:24px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);
+    grid-template-areas:"big btn" "note trust";
+    column-gap:48px;row-gap:8px;align-items:center;
   }
-  .price-big{font-size:58px;grid-row:1}
-  .price-note{grid-row:1;align-self:center;margin-top:0;font-size:17px}
-  .price-card .btn{grid-column:1/-1;margin-top:18px;min-height:60px;font-size:21px}
-  .price-card .trust{grid-column:1/-1;text-align:center;margin-top:14px}
+  .price-big{grid-area:big;font-size:64px}
+  .price-note{grid-area:note;margin-top:0;font-size:18px}
+  .price-card .btn{grid-area:btn;width:100%;margin-top:0;min-height:64px;font-size:22px}
+  .price-card .trust{grid-area:trust;text-align:center;margin-top:4px;font-size:14px}
   .trust br{display:none}
   /* Neeche ke sections desktop par saans lein */
   section.block{padding:60px 0 10px}
