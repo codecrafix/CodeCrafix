@@ -718,7 +718,7 @@
       var appPlans = ROWS.filter(isAppPlan);
       var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b) && !isAppPlan(b); });
       var html = '';
-      if (appPlans.length) { html += '<h3 style="margin:4px 0 10px;font-size:1.05rem;color:#33463b">📱 Mera App Plan</h3>' + appPlans.map(appPlanCard).join('') + '<h3 style="margin:22px 0 10px;font-size:1.05rem;color:#33463b">🖥️ Console Plan</h3>'; }
+      if (appPlans.length) { html += '<h3 style="margin:4px 0 10px;font-size:1.05rem;color:#33463b">📱 Mera App Plan</h3>' + appPlans.map(appPlanCard).join('') + (packs.length ? '<h3 style="margin:22px 0 10px;font-size:1.05rem;color:#33463b">🖥️ Console Plan (App plan ke saath included)</h3>' : '<div class="empty" style="margin-top:16px">🖥️ Console plan app publish complete hote hi yahi ACTIVE dikhega — validity, hosting, transfer, update sab ke saath.</div>'); }
       var actIdx = -1;
       packs.forEach(function (p, i) { if (actIdx < 0 && p.status !== 'expired') { actIdx = i; } });
       var histShown = false;
