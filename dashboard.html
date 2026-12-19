@@ -340,6 +340,9 @@
     for (var k in NEW_PACKS[p.plan]) { t[k] = NEW_PACKS[p.plan][k]; }
     var paidM = descOf(p).match(/\[PAIDAMT:(\d+)\]/);
     t.price = paidM ? parseInt(paidM[1], 10) : ((o && o.price) ? o.price : PACKS[p.plan].price);
+    /* Purane Creator buyers (13 Dec 2026 se pehle, Sayan/Anil) ko 2 publish quota mila tha —
+       new terms ke baad bhi dusra quota baki dikhega, gayab nahi hoga. */
+    if (!o && p.plan === 'creator') { t.pub = 2; }
     return t;
   }
   function isNewPack(p) { return !!packTerms(p); }
@@ -602,7 +605,15 @@
       ' · <b>Bacha hua: ' + inr(baki) + '</b>' + (baki > 0 ? ' (app ready par dena hai, uske baad code/database handover)' : ' — pura payment ho gaya ✓') +
       '</div><div class="trk"><h4>📍 App Progress</h4><div class="steps">' + steps + '</div></div></div>';
   }
-    function summaryBox(p, P, vLeft, vExpired, trLeft) {
+    function appStatusOf(p, myApps) {
+      var apps = (myApps || []).filter(function (a) { return a.status !== 'cancelled'; });
+      var used = packUsedOf(p, myApps);
+      if (p.status === 'transferred' || apps.some(function (a) { return a.status === 'transferred'; })) { return { done: true, label: 'Transfer ho gaya ✓ — app tumhare apne console par hai' }; }
+      if (p.status === 'published' || p.status === 'completed' || used > 0) { return { done: true, label: 'Publish Complete / LIVE ✓' }; }
+      if (p.status === 'in-progress' || apps.some(function (a) { return a.status === 'in-progress'; })) { return { done: false, label: 'Review / kaam chal raha hai — publish abhi nahi hua' }; }
+      return { done: false, label: 'Booked / Pending — publish abhi nahi hua, review ka wait karo' };
+    }
+    function summaryBox(p, P, vLeft, vExpired, trLeft, myApps) {
       var ve = P.isNew ? validityEndOf(p) : null;
       var hd = P.isNew ? hostingDueOf(p) : null;
       var hostAmt = 499;
@@ -610,6 +621,8 @@
       var rows = [];
       var pubD = liveDateOf(p);
       if (pubD) { rows.push('<div>📅 <b>App publish date:</b> ' + fmtDate(pubD + 'T00:00:00') + ' — hosting aur validity isi date se active hai</div>'); }
+      var ast = appStatusOf(p, myApps);
+      rows.push('<div>' + (ast.done ? '✅' : '⏳') + ' <b>App status:</b> ' + ast.label + '</div>');
       rows.push('<div>📌 <b>Plan status:</b> ' + (vExpired ? 'Validity khatm' : 'ACTIVE') + ' — ' + esc(P.name) + '</div>');
       if (P.isNew && ve) { rows.push('<div>⏳ <b>Validity:</b> ' + (vExpired ? 'khatm ho gayi' : Math.max(0, Math.ceil(vLeft / 86400000)) + ' din bachi hai') + ' (' + fmtDate(ve) + ' tak)</div>'); }
       rows.push('<div>🗓️ <b>Hosting:</b> ₹' + hostAmt + ' / mahina per app' + (hd ? ' · agli due date <b>' + fmtDate(hd) + '</b>' : ' · app LIVE hone ke baad 30 din ke cycle se') + '</div>');
@@ -627,7 +640,7 @@
       var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (descOf(p).indexOf('[APPPLANLINK:') >= 0 ? '<span class="d2-badge blue">App plan ke saath included</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
       var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Free transfer bache</div>' : '<div class="d2-stat"><b>₹' + (P.trPrice || 499) + '</b>Transfer charge</div>';
       var vLeft = validityLeftMs(p), vExpired = P.isNew && vLeft !== null && vLeft <= 0;
-      if (vExpired) { left = 0; }
+      if (vExpired && used === 0) { left = 0; }
       var newBlock = '';
       if (P.isNew) { var ve = validityEndOf(p), hd = hostingDueOf(p); newBlock = '<div class="d8-twin ' + (vExpired ? 'closed' : 'open') + '" data-d8-twin="' + ve.toISOString() + '">' +
         '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish hoga' + (P.tr > 0 ? ' + ' + P.tr + ' transfer FREE' : ', transfer ₹' + P.trPrice + ' per App') + '.</span>' +
@@ -640,7 +653,7 @@
         '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="d2-stats"><div class="d2-stat"><b>' + left + ' / ' + P.pub + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' +
-        summaryBox(p, P, vLeft, vExpired, trLeft) + newBlock + transferWindowHtml(p) +
+        summaryBox(p, P, vLeft, vExpired, trLeft, myApps) + newBlock + transferWindowHtml(p) +
         (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹499 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
       else if (used > 0) {
@@ -648,7 +661,7 @@
         html += '<div class="d2-app"><div class="row"><b>' + esc(p.app_name && p.app_name !== 'App details pending' ? p.app_name : 'Tumhara App') + '</b>' + statusPill('published') + '<span class="pill green">DONE ✓</span></div>' +
           '<div class="meta">Publish ho gaya' + (pdLast ? ' · ' + fmtDate(pdLast + 'T00:00:00') : '') + '</div>' + updBlock(p, p) + renewBlock(p, p) + '</div>';
       }
-      else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
+      else { var ast2 = appStatusOf(p, myApps); html += '<div class="d2-app"><div class="row"><b>' + esc(p.app_name && p.app_name !== 'App details pending' ? p.app_name : 'Tumhara App') + '</b>' + statusPill(p.status || 'booked') + '</div><div class="meta">⏳ ' + ast2.label + '. Publish complete hote hi yahi LIVE dikhega.</div></div>'; }
       if (live.length) { html += updBlock(p, p); }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
       if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? Charge ₹' + (P.trPrice || 499) + ' lagega — ' + ((P.trPrice || 499) === 499 ? '<a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a>' : '<a href="https://wa.me/916262262913?text=' + encodeURIComponent('Hi CodeCrafix! Mujhe app transfer karwana hai (₹' + (P.trPrice || 599) + ')') + '" target="_blank" rel="noopener" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a>') + '</div>'; }
@@ -713,7 +726,7 @@
         var myA = apps.filter(function (a) { return appPackId(a) === String(p.id); });
         if (i === actIdx) { html += packCard(p, myA, true); return; }
         if (!histShown) { histShown = true; html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
-        var P2 = specOf(p); var dn = myA.filter(function (a) { return !!doneDateOf(a); }).length;
+        var P2 = specOf(p); var dn = packUsedOf(p, myA);
         html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done' + (p.status === 'expired' ? ' · <span class="pill red">Expired</span>' : '') + '</span><span class="tag">PURA DEKHO ▾</span></button>' +
           '<div id="hist-' + p.id + '" style="display:none">' + packCard(p, myA, false) + '</div>';
       });
