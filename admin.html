@@ -104,6 +104,9 @@ body{background:#eef3f0}
 .item{border-radius:16px;padding:16px}
 .btn{min-height:40px}
 .menu-btn{display:none}
+.ucard{cursor:pointer}.ucard:hover{border-color:#22c55e;box-shadow:0 6px 18px rgba(15,60,35,.1)}
+.uhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+
 @media(max-width:820px){
  .shell{display:block}
  .menu-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:10px;min-height:44px}
@@ -140,7 +143,7 @@ body{background:#eef3f0}
     </form>
     <div style="display:flex;align-items:center;gap:10px;margin:16px 0 12px"><span style="flex:1;height:1px;background:#d9e2dc"></span><span class="tiny muted">ya</span><span style="flex:1;height:1px;background:#d9e2dc"></span></div>
     <button class="btn btn-outline btn-block" id="gbtn" type="button">Google se sign in karo</button>
-    <p class="tiny muted" style="margin-top:8px">Sirf admin Google account (barmanvivek0786@gmail.com) se hi andar ja sakte ho.</p>
+    <p class="tiny muted" style="margin-top:8px">Sirf admin Google account (<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4f2d2e3d222e213926392a247f7877790f28222e2623612c2022">[email&#160;protected]</a>) se hi andar ja sakte ho.</p>
   </div>
 
   <div id="app" hidden>
@@ -179,7 +182,7 @@ body{background:#eef3f0}
   </div>
 </div>
 
-<script src="assets/js/config.js?v=20261005a"></script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="assets/js/config.js?v=20261005a"></script>
 <script>
 (function () {
   var C = (window.CODECRAFIX_CONFIG || {}).supabase || {}, U = C.url.replace(/\/$/, ''), K = C.anonKey;
@@ -342,7 +345,7 @@ body{background:#eef3f0}
     var PQ = specBk(b), partsLine = '', admobBtn = '';
     if (PQ && b.description && b.description.indexOf('RZP:') === 0) {
       var c = packCounters(all, b);
-      if (!opts.noParts) { partsLine = '<p class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (PQ.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + newInfoBk(b) + '</p>'; }
+      if (!opts.noParts) { partsLine = '<div class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;line-height:1.7"><b>Publish quota:</b> DONE ' + c.pubDone + '/' + c.pubTotal + '<br><b>Transfer:</b> ' + c.trDone + '/' + c.trTotal + (PQ.admob ? '<br><b>AdMob:</b> ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + newInfoBk(b).replace(/ &middot; /g, '<br>') + '</div>'; }
       if (PQ.admob && !c.admobDone) { admobBtn = '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>'; }
       if (c.pubDone < c.pubTotal) { admobBtn += '<div class="acts"><button class="btn btn-primary btn-sm" data-bpackdone="' + b.id + '" type="button">✓ Publish ho gaya — mark karo (quota DONE hoga)</button></div>'; }
     }
@@ -401,6 +404,10 @@ body{background:#eef3f0}
     $('#view').onclick = async function (e) {
       var ub = e.target.closest('[data-uback]');
       if (ub) { usersMode = 'list'; profileUid = null; show(); return; }
+      var cb = e.target.closest('[data-cback]');
+      if (cb) { consoleUid = null; show(); return; }
+      var cu = e.target.closest('[data-cuser]');
+      if (cu) { consoleUid = cu.getAttribute('data-cuser'); show(); return; }
       var tk = e.target.closest('[data-trk]');
       if (tk) { toggleTracking(tk.getAttribute('data-trk')); return; }
       var sv = e.target.closest('[data-tksave]');
@@ -749,6 +756,48 @@ body{background:#eef3f0}
     });
   }
 
+
+  var consoleUid = null, appUid = null;
+  var PLAN_NAMES = { standard:'Standard Publishing', admob:'Publishing + AdMob', starter:'Starter Pack', creator:'Creator Pack', growth:'Growth Pack', pro:'Pro Pack', renewal:'Console Renewal', transfer:'Transfer Add-on', 'app-simple':'Simple App', 'app-business':'Business App', 'app-growth':'Growth App' };
+  function groupUsers(list, profs) {
+    var groups = {}, order = [];
+    list.forEach(function (b) {
+      var uid = b.user_id || 'unknown';
+      if (!groups[uid]) { groups[uid] = { uid: uid, user: profs[uid] || {}, bookings: [] }; order.push(groups[uid]); }
+      groups[uid].bookings.push(b);
+    });
+    return order;
+  }
+  function userListCards(groups, attr) {
+    if (!groups.length) { return '<div class="empty-state">Abhi koi booking nahi hai.</div>'; }
+    return groups.map(function (g) {
+      var u = g.user, plans = [], statuses = [];
+      g.bookings.forEach(function (b) {
+        var pn = PLAN_NAMES[b.plan] || b.plan;
+        if (plans.indexOf(pn) < 0) { plans.push(pn); }
+        var st = b.status || 'booked';
+        if (statuses.indexOf(st) < 0) { statuses.push(st); }
+      });
+      var pend = g.bookings.filter(function (b) { return b.payment_status !== 'paid'; }).length;
+      return '<div class="card item ucard"><div class="grow"><h3>' + esc(u.full_name || '(no name)') + '</h3>' +
+        '<p class="kv"><b>Email:</b> ' + esc(u.email || g.uid) + '</p>' +
+        (u.phone ? '<p class="kv"><b>Phone:</b> ' + esc(u.phone) + '</p>' : '') +
+        '<p class="kv"><b>Bookings:</b> ' + g.bookings.length + ' &middot; <b>Plan:</b> ' + esc(plans.join(', ')) + '</p>' +
+        '<div class="mt-1">' + statuses.map(function (st) { return '<span class="pill2' + (st === 'published' || st === 'completed' ? '' : ' warn') + '">' + esc(st) + '</span>'; }).join('') +
+        (pend ? '<span class="pill2 warn">payment pending: ' + pend + '</span>' : '<span class="pill2">payment paid</span>') + '</div>' +
+        '<div class="acts"><button class="btn btn-primary btn-sm" ' + attr + '="' + esc(g.uid) + '" type="button">Is user ki bookings dekho →</button></div>' +
+        '</div></div>';
+    }).join('');
+  }
+  function userDetailHead(g, backAttr, title) {
+    var u = g.user;
+    var ini = (u.full_name || u.email || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+    return '<div class="bar"><button class="btn btn-outline btn-sm" ' + backAttr + '="1" type="button">← Saare users</button><h2 style="margin:0">' + title + '</h2></div>' +
+      '<div class="card uhead"><div class="a5-ava">' + esc(ini) + '</div><div><h3 style="margin:0">' + esc(u.full_name || '(no name)') + '</h3>' +
+      '<p class="kv"><b>Email:</b> ' + esc(u.email || g.uid) + (u.phone ? ' &middot; <b>Phone:</b> ' + esc(u.phone) : '') + '</p>' +
+      '<p class="kv"><b>Bookings:</b> ' + g.bookings.length + ' (sirf isi user ki neeche dikh rahi hain)</p></div></div>';
+  }
+
   /* ---------- bookings (website service bookings) ---------- */
   function vBookings() {
     return Promise.all([
@@ -760,9 +809,18 @@ body{background:#eef3f0}
       var paid = l.filter(function (b) { return b.payment_status === 'paid'; });
       var rev = paid.reduce(function (a, b) { return a + priceOfBk(b); }, 0);
       var pend = l.filter(function (b) { return b.payment_status !== 'paid'; }).length;
-      $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>paid bookings</div><div class="card"><b>' + money(rev) + '</b>booking revenue</div><div class="card"><b>' + pend + '</b>payment pending</div><div class="card"><b>' + l.length + '</b>total bookings</div></div>' +
-        renewalPanelHtml(l, profs) +
-        (l.map(function (b) { return bookingCard(b, profs, l, {}); }).join('') || '<div class="empty-state">No bookings yet.</div>');
+      var groups = groupUsers(l, profs);
+      var sel = consoleUid ? groups.filter(function (g) { return String(g.uid) === String(consoleUid); })[0] : null;
+      if (consoleUid && !sel) { consoleUid = null; }
+      if (sel) {
+        $('#view').innerHTML = userDetailHead(sel, 'data-cback', 'Console Bookings') +
+          renewalPanelHtml(sel.bookings, profs) +
+          sel.bookings.map(function (b) { return bookingCard(b, profs, l, { hideUser: true }); }).join('');
+      } else {
+        $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>paid bookings</div><div class="card"><b>' + money(rev) + '</b>booking revenue</div><div class="card"><b>' + pend + '</b>payment pending</div><div class="card"><b>' + l.length + '</b>total bookings</div></div>' +
+          renewalPanelHtml(l, profs) +
+          '<h2 class="mb-1">User chuno — usi ki bookings khulengi</h2>' + userListCards(groups, 'data-cuser');
+      }
       wireBookingView();
     });
   }
@@ -792,7 +850,8 @@ body{background:#eef3f0}
         '</div><label style="display:block;margin-top:10px">Note<textarea class="textarea" id="ab-note" rows="2" placeholder="Client ki requirement / note"></textarea></label>' +
         '<div class="acts"><button class="btn btn-primary" id="ab-create" type="button">App Booking Banao</button></div>' +
         '<p class="hint">Client pehle website par register kare, phir yaha booking banao — tabhi use dashboard me sab dikhega. Advance 50% aane par hi kaam shuru.</p></div>';
-      var cards = apps.map(function (b) {
+      var cardsById = {};
+      apps.forEach(function (b) {
         var P = APPPLANS[b.plan], u = profs[b.user_id] || {};
         var adv = appPay(b, 'ADV'), bal = appPay(b, 'BAL');
         var paidAmt = adv.amt + bal.amt, baki = Math.max(0, P.price - paidAmt);
@@ -802,7 +861,7 @@ body{background:#eef3f0}
         var consInfo = consRow
           ? '<span class="pill2">🟢 Console ACTIVE: ' + esc(P.consoleName) + '</span> <span class="kv">Publish: <b>' + esc(pub || liveOf(consRow) || '-') + '</b> · ' + esc(newInfoBk(consRow).replace(/&middot;/g, '·').replace(/<[^>]+>/g, '')) + '</span>'
           : '<span class="pill2 warn">Console plan abhi active nahi — Publish Complete mark karte hi ' + esc(P.consoleName) + ' active ho jayega</span>';
-        return '<div class="card item" data-appbk="' + esc(b.id) + '"><div class="grow">' +
+        cardsById[b.id] = '<div class="card item" data-appbk="' + esc(b.id) + '"><div class="grow">' +
           '<h3>' + esc(b.app_name || P.name) + ' <span class="pill2">' + esc(P.name + ' · ' + money(P.price)) + '</span> <span class="pill2 ' + (stage === 'live' || stage === 'handover' ? '' : 'warn') + '">' + esc(appStageLabel(stage)) + '</span></h3>' +
           '<p class="kv"><b>Client:</b> ' + esc(u.full_name || '-') + ' · ' + esc(u.email || '-') + (u.phone ? ' · ' + esc(u.phone) : '') + '<br>' +
           '<b>Kul:</b> ' + money(P.price) + ' · <b>Advance:</b> ' + money(adv.amt) + (adv.date ? ' (' + esc(adv.date) + ')' : '') + ' · <b>Baki payment:</b> ' + money(bal.amt) + (bal.date ? ' (' + esc(bal.date) + ')' : '') + ' · <b>Bacha hua:</b> ' + money(baki) + '<br>' +
@@ -823,17 +882,28 @@ body{background:#eef3f0}
           '<button class="btn btn-danger" data-ab-del type="button">Delete booking</button></div>' +
           '<p class="hint">Publish Complete dabate hi included console plan usi publish date se active: validity + hosting ₹499/mahina countdown shuru, dashboard me client ko Publish Complete + Console ACTIVE dikhega. Handover sirf pura payment aane ke baad.</p>' +
           '</div></div>';
-      }).join('');
-      $('#view').innerHTML = '<h2 class="mb-1">App Bookings</h2><div class="stat">' +
-        '<div class="card"><b>' + apps.length + '</b>app bookings</div><div class="card"><b>' + money(totalAdv) + '</b>advance aaya</div>' +
-        '<div class="card"><b>' + money(totalBal) + '</b>baki payment aaya</div><div class="card"><b>' + liveN + '</b>publish complete</div></div>' +
-        form + (cards || '<div class="empty-state">Abhi koi app booking nahi hai. Upar se pehli booking banao.</div>');
+      });
+      var agroups = groupUsers(apps, profs);
+      var asel = appUid ? agroups.filter(function (g) { return String(g.uid) === String(appUid); })[0] : null;
+      if (appUid && !asel) { appUid = null; }
+      if (asel) {
+        var myCards = apps.filter(function (b) { return String(b.user_id) === String(appUid); });
+        $('#view').innerHTML = userDetailHead(asel, 'data-aback', 'App Bookings') +
+          myCards.map(function (b) { return cardsById[b.id] || ''; }).join('');
+      } else {
+        $('#view').innerHTML = '<h2 class="mb-1">App Bookings</h2><div class="stat">' +
+          '<div class="card"><b>' + apps.length + '</b>app bookings</div><div class="card"><b>' + money(totalAdv) + '</b>advance aaya</div>' +
+          '<div class="card"><b>' + money(totalBal) + '</b>baki payment aaya</div><div class="card"><b>' + liveN + '</b>publish complete</div></div>' +
+          form + (apps.length ? '<h2 class="mb-1">User chuno — usi ki app bookings khulengi</h2>' + userListCards(agroups, 'data-auser') : '<div class="empty-state">Abhi koi app booking nahi hai. Upar se pehli booking banao.</div>');
+      }
+      document.querySelectorAll('[data-auser]').forEach(function (btn) { btn.onclick = function () { appUid = btn.getAttribute('data-auser'); show(); }; });
+      var abk = document.querySelector('[data-aback]'); if (abk) { abk.onclick = function () { appUid = null; show(); }; }
       var byId = {}; apps.forEach(function (b) { byId[b.id] = b; });
       var patchApp = function (b, desc, extra) {
         var body = { description: desc }; if (extra) { Object.keys(extra).forEach(function (k) { body[k] = extra[k]; }); }
         return api('/rest/v1/bookings?id=eq.' + b.id, { method: 'PATCH', body: body });
       };
-      $('#ab-create').onclick = function () {
+      if ($('#ab-create')) { $('#ab-create').onclick = function () {
         var uid = $('#ab-user').value, plan = $('#ab-plan').value, appName = $('#ab-app').value.trim();
         var advAmt = Number($('#ab-adv').value) || 0, advDate = $('#ab-advdate').value || todayIso();
         var delivery = $('#ab-delivery').value, note = $('#ab-note').value.trim();
@@ -844,7 +914,7 @@ body{background:#eef3f0}
           (delivery ? ' [DELIVERY:' + delivery + ']' : '') + (note ? '\n' + note : '');
         api('/rest/v1/bookings', { method: 'POST', body: { user_id: uid, plan: plan, app_name: appName || P.name, description: desc, status: 'booked', payment_status: advAmt >= P.price ? 'paid' : 'pending' } })
           .then(show).catch(function (er) { alert(er.message); });
-      };
+      }; }
       document.querySelectorAll('[data-appbk]').forEach(function (cardEl) {
         var b = byId[cardEl.getAttribute('data-appbk')]; if (!b) { return; }
         var q = function (sel) { return cardEl.querySelector(sel); };
