@@ -595,6 +595,19 @@
       ' · <b>Bacha hua: ' + inr(baki) + '</b>' + (baki > 0 ? ' (app ready par dena hai, uske baad code/database handover)' : ' — pura payment ho gaya ✓') +
       '</div><div class="trk"><h4>📍 App Progress</h4><div class="steps">' + steps + '</div></div></div>';
   }
+    function summaryBox(p, P, vLeft, vExpired, trLeft) {
+      var ve = P.isNew ? validityEndOf(p) : null;
+      var hd = P.isNew ? hostingDueOf(p) : null;
+      var hostAmt = P.isNew ? P.hosting : 199;
+      var upd = (typeof updInfoOf === 'function') ? updInfoOf(p) : null;
+      var rows = [];
+      rows.push('<div>📌 <b>Plan status:</b> ' + (vExpired ? 'Validity khatm' : 'ACTIVE') + ' — ' + esc(P.name) + '</div>');
+      if (P.isNew && ve) { rows.push('<div>⏳ <b>Validity:</b> ' + (vExpired ? 'khatm ho gayi' : Math.max(0, Math.ceil(vLeft / 86400000)) + ' din bachi hai') + ' (' + fmtDate(ve) + ' tak)</div>'); }
+      rows.push('<div>🗓️ <b>Hosting:</b> ₹' + hostAmt + ' / mahina per app' + (hd ? ' · agli due date <b>' + fmtDate(hd) + '</b>' : ' · app LIVE hone ke baad 30 din ke cycle se') + '</div>');
+      rows.push('<div>🔄 <b>Update:</b> pehla update FREE, uske baad ₹299/update</div>');
+      rows.push('<div>🔁 <b>Transfer:</b> ' + (P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app') + ' · apne console par transfer ke baad hosting khatm</div>');
+      return '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.9;font-size:.9rem;color:#33463b"><b style="color:#14532d">📋 Tumhara plan ek nazar me</b>' + rows.join('') + '</div>';
+    }
     function packCard(p, myApps, isActive) {
       var P = specOf(p);
       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
@@ -618,7 +631,7 @@
         '<div class="d2-quota"><span>Publish quota (DONE hue apps)</span><span>' + used + ' / ' + P.pub + ' done</span></div>' +
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="d2-stats"><div class="d2-stat"><b>' + left + ' / ' + P.pub + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' +
-        newBlock + transferWindowHtml(p) +
+        summaryBox(p, P, vLeft, vExpired, trLeft) + newBlock + transferWindowHtml(p) +
         (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
       else if (used > 0) {
