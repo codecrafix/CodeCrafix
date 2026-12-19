@@ -241,11 +241,11 @@ body{background:#eef3f0}
   var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
   var isNewPackBk = function (b) { return !!packTermsBk(b); };
   var specBk = function (b) { return packTermsBk(b) || PACKQ[b.plan]; };
-  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(t + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(parseInt(manualTagOf(b, 'HOSTAMT') || n.hosting, 10)) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
+  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var actD = activatedOf(b); var vt0 = ld ? t : (actD ? new Date(actD + 'T00:00:00').getTime() : t); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(vt0 + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(parseInt(manualTagOf(b, 'HOSTAMT') || n.hosting, 10)) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
   var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
   var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
-  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|PACKDONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[NEWPLAN[^\]]*\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER)[^\]]*\]/g, '').trim(); };
+  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|PACKDONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[NEWPLAN[^\]]*\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED)[^\]]*\]/g, '').trim(); };
   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && ((b.description || '').indexOf('RZP:') === 0 || (b.description || '').indexOf('[MANUAL:') >= 0); };
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   /* Price pack ke version se: naya pack naya rate (Growth 1999), purana buyer purana rate. */
@@ -261,6 +261,11 @@ body{background:#eef3f0}
      (Sayan: 1 payment ₹999, quota 2 — revenue ek baar). */
   var isMoneyBk = function (b) { var d = (b && b.description) || ''; if (d.indexOf('PACKAPP:') === 0) { return false; } if (d.indexOf('[APPPLANLINK:') >= 0) { return false; } return d.indexOf('RZP:') === 0 || d.indexOf('[MANUAL:') >= 0 || !!PACKQ[b.plan]; };
   var revAmtOf = function (b) { if (!isMoneyBk(b)) { return 0; } var m = ((b && b.description) || '').match(/\[PAIDAMT:(\d+)\]/); return m ? parseInt(m[1], 10) : priceOfBk(b); };
+  /* Ek payment = ek revenue: same Razorpay payment id ya same manual entry
+     (email+plan+amount) ki duplicate paid row dobara nahi ginegi. */
+  var payKeyOf = function (b) { var d = (b && b.description) || ''; var rz = d.match(/^RZP:([^\s\[]+)/); if (rz && rz[1].indexOf('manual-admin-activation') !== 0) { return 'rzp:' + rz[1]; } var me = manualEmailOf(b); if (me) { return 'manual:' + me + ':' + b.plan + ':' + revAmtOf(b); } return 'row:' + b.id; };
+  var dedupePaid = function (rows) { var seen = {}, out = []; rows.forEach(function (b) { var k = payKeyOf(b); if (seen[k]) { return; } seen[k] = 1; out.push(b); }); return out; };
+  var activatedOf = function (b) { var m = ((b && b.description) || '').match(/\[ACTIVATED:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
   var tagDates = function (b, tag) { var out = [], re = new RegExp('\\[' + tag + ':(\\d{4}-\\d{2}-\\d{2})\\]', 'g'), m; var d = (b && b.description) || ''; while ((m = re.exec(d))) { out.push(m[1]); } return out; };
   var liveOf = function (b) { var m = ((b && b.description) || '').match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
   /* Updates: [UPD:date] har update par, [UPDCOUNT:n] admin ka set kiya total (override). */
@@ -382,7 +387,7 @@ body{background:#eef3f0}
       '<p class="kv"><b>Booked:</b> ' + new Date(b.created_at).toLocaleString() + (liveOf(b) ? ' &middot; <b>📅 App publish date: ' + liveOf(b) + '</b> (hosting/validity isi date se active)' : '') + '</p>' +
       (isAppOrPack ? '<div class="acts" style="align-items:center"><label style="font-size:.85rem">📅 Publish date (apni marzi ki date chuno): <input class="input" type="date" data-pubdate="' + b.id + '" value="' + (liveOf(b) || todayIso()) + '" style="max-width:170px;display:inline-block"></label><button class="btn btn-outline btn-sm" data-setlive="' + b.id + '" type="button">Publish date set karo</button></div><p class="hint">Date set karte hi user dashboard me yahi publish date dikhegi aur hosting/validity/renewal isi date se gina jayega.</p>' : '') +
       '<div class="acts"><select class="select" data-bs="' + b.id + '" style="max-width:170px">' + BK_STS.map(function (st) { return '<option' + (st === b.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
-                  ((b.description || '').indexOf('RZP:') === 0 ? '<select class="select" data-bpay="' + b.id + '" style="max-width:120px" title="Payment status"><option value="paid"' + (b.payment_status === 'paid' ? ' selected' : '') + '>paid</option><option value="pending"' + (b.payment_status === 'paid' ? '' : ' selected') + '>pending</option></select>' : '') +
+                  (isMoneyBk(b) ? '<select class="select" data-bpay="' + b.id + '" style="max-width:120px" title="Payment status"><option value="paid"' + (b.payment_status === 'paid' ? ' selected' : '') + '>paid</option><option value="pending"' + (b.payment_status === 'paid' ? '' : ' selected') + '>pending</option></select>' : '') +
                   (b.description && b.description.indexOf('PACKAPP:') === 0 ? (doneD ? '<span class="pill2">DONE ✓ ' + doneD + '</span>' : '<button class="btn btn-sm" data-bdone="' + b.id + '" type="button">✓ Publish ho gaya — mark karo</button>') : '') +
       '<button class="btn btn-outline btn-sm" data-trk="' + b.id + '" type="button">&#128205; App Tracking</button>' +
       '<button class="btn btn-danger btn-sm" data-bx="' + b.id + '" type="button">Delete</button></div>' +
@@ -393,7 +398,17 @@ body{background:#eef3f0}
       var ps = e.target.closest('[data-bpay]');
       if (ps) {
         if (!(await cfConfirm('Change payment status to \u201C' + ps.value + '\u201D?'))) { show(); return; }
-        api('/rest/v1/bookings?id=eq.' + ps.getAttribute('data-bpay'), { method: 'PATCH', body: { payment_status: ps.value } }).then(show).catch(function (er) { alert(er.message); show(); });
+        var pbid = ps.getAttribute('data-bpay');
+        if (ps.value !== 'paid') { api('/rest/v1/bookings?id=eq.' + pbid, { method: 'PATCH', body: { payment_status: ps.value } }).then(show).catch(function (er) { alert(er.message); show(); }); return; }
+        /* Booking ACTIVE/paid karte hi automatic setup: activation date aaj se,
+           naya pack hai to naye terms tag — validity/hosting/quota/dashboard
+           sab isi row se khud chalega, alag se kuch set nahi karna. */
+        api('/rest/v1/bookings?id=eq.' + pbid + '&select=description,plan,created_at').then(function (rows) {
+          var r0 = (rows && rows[0]) || {}; var d0 = r0.description || '';
+          if (!/\[ACTIVATED:/.test(d0)) { d0 = (d0 + ' [ACTIVATED:' + todayIso() + ']').trim(); }
+          if (NEW_PACKQ[r0.plan] && d0.indexOf('[NEWPLAN') < 0 && new Date(r0.created_at).getTime() >= new Date('2026-12-18T11:45:00+05:30').getTime()) { d0 += ' [NEWPLAN:2026-12-18]'; }
+          return api('/rest/v1/bookings?id=eq.' + pbid, { method: 'PATCH', body: { payment_status: 'paid', description: d0 } });
+        }).then(show).catch(function (er) { alert(er.message); show(); });
         return;
       }
       var st = e.target.closest('[data-bs]'); if (!st) { return; }
@@ -443,7 +458,7 @@ body{background:#eef3f0}
         mba.disabled = true;
         Promise.all([
           api('/rest/v1/profiles?select=id,email,full_name,phone&limit=300').catch(function () { return []; }),
-          api('/rest/v1/bookings?select=id,user_id,description&limit=500').catch(function () { return []; })
+          api('/rest/v1/bookings?select=id,user_id,plan,description&limit=500').catch(function () { return []; })
         ]).then(function (rr) {
           var prof = rr[0].filter(function (p) { return String(p.email || '').toLowerCase() === mEmail; })[0];
           var exist = rr[1].filter(function (b) { return manualEmailOf(b) === mEmail && b.plan === mPlan; })[0];
@@ -451,6 +466,10 @@ body{background:#eef3f0}
             (mHost ? '[HOSTAMT:' + mHost + ']' : '') + (mValid ? '[VALIDTILL:' + mValid + ']' : '') + (mFree ? '[FREETRANSFER:1]' : '') +
             ' [NEWPLAN:2026-12-16]' + (mPub ? ' [LIVE:' + mPub + '] [PACKDONE:' + mPub + ']' : '') +
             '\nManual booking — paisa website ke bahar aaya (UPI/QR). App: ' + mApp + (mPkg ? ' (' + mPkg + ')' : '');
+          if (exist) { /* dobara add = wahi booking update, revenue double nahi; purane update tags bache rahenge */
+            var keep = ((exist.description || '').match(/\[(UPD|UPDCOUNT|ADMOBDONE):[^\]]*\]/g) || []).join(' ');
+            if (keep) { desc += ' ' + keep; }
+          }
           var body = { plan: mPlan, app_name: mApp || 'App details pending', package_name: mPkg || null, description: desc, status: mPub ? 'published' : 'booked', payment_status: 'paid' };
           if (exist) { body.user_id = prof ? prof.id : exist.user_id; return api('/rest/v1/bookings?id=eq.' + exist.id, { method: 'PATCH', body: body }); }
           body.user_id = prof ? prof.id : (S && S.user ? S.user.id : null);
@@ -870,7 +889,7 @@ body{background:#eef3f0}
       res[1].forEach(function (p) { profs[p.id] = p; });
       var realL = l.filter(function (b) { return !isOwnBk(b, profs); });
       var moneyL = realL.filter(isMoneyBk);
-      var paid = moneyL.filter(function (b) { return b.payment_status === 'paid'; });
+      var paid = dedupePaid(moneyL.filter(function (b) { return b.payment_status === 'paid'; }));
       var rev = paid.reduce(function (a, b) { return a + revAmtOf(b); }, 0);
       var pend = moneyL.filter(function (b) { return b.payment_status !== 'paid'; }).length;
       var groups = groupUsers(l, profs);
@@ -990,6 +1009,9 @@ body{background:#eef3f0}
         var delivery = $('#ab-delivery').value, note = $('#ab-note').value.trim();
         if (!uid) { alert('Pehle client select karo'); return; }
         var P = APPPLANS[plan];
+        var dupApp = apps.filter(function (x) { return String(x.user_id) === String(uid) && x.plan === plan && x.status !== 'cancelled' && String(x.app_name || '').toLowerCase() === String(appName || P.name).toLowerCase(); })[0];
+        if (dupApp) { alert('Is client ki ye app booking pehle se hai — duplicate nahi banegi, revenue double nahi hoga. Neeche user kholkar wahi booking update karo.'); return; }
+        this.disabled = true;
         var desc = 'APPPLAN:' + plan + ' [APPSTAGE:' + (advAmt > 0 ? 'working' : 'advance-pending') + ']' +
           (advAmt > 0 ? ' [ADV:' + advAmt + ':' + advDate + ']' : '') +
           (delivery ? ' [DELIVERY:' + delivery + ']' : '') + (note ? '\n' + note : '');
@@ -1014,6 +1036,9 @@ body{background:#eef3f0}
           var P = APPPLANS[b.plan];
           var paidAmt = (Number(q('[data-ab-adv]').value) || 0) + (Number(q('[data-ab-bal]').value) || 0);
           if (st === 'handover' && paidAmt < P.price) { alert('Handover abhi nahi — pura payment baki hai (' + money(P.price - paidAmt) + ' bacha hai). Code/database handover pura payment ke baad hi.'); return; }
+          /* Status Publish Complete/Handover save karte hi included console
+             automatic active — alag button dabana zaroori nahi. */
+          if ((st === 'live' || st === 'handover') && !all.some(function (x) { return (x.description || '').indexOf('[APPPLANLINK:' + b.id + ']') >= 0; })) { q('[data-ab-publish]').click(); return; }
           patchApp(b, collectDesc(), { payment_status: paidAmt >= P.price ? 'paid' : 'pending' }).then(show).catch(function (er) { alert(er.message); });
         };
         q('[data-ab-publish]').onclick = async function () {
@@ -1166,9 +1191,11 @@ body{background:#eef3f0}
         var plan = $('#pm-plan').value;
         var appName = plan === 'renewal' ? 'Console Renewal — ₹199' : (plan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
+        var dupPlan = mine.filter(function (x) { return x.plan === plan && x.payment_status === 'paid' && x.status !== 'expired' && x.status !== 'cancelled' && (x.description || '').indexOf('[APPPLANLINK:') < 0; })[0];
+        if (dupPlan && NEW_PACKQ[plan]) { alert('Is user ka ye plan pehle se ACTIVE/paid hai — dobara active karne se revenue double ho jayega, isliye roka gaya. Naya plan dena hai to pehle purana expired karo.'); return; }
         if (!(await cfConfirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Payment PAID mark hoga aur plan uske dashboard me turant dikhega.'))) { return; }
         pmGo.disabled = true;
-        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-18]' : ''), status: 'booked', payment_status: 'paid' } })
+        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-18]' : '') + ' [ACTIVATED:' + todayIso() + ']', status: 'booked', payment_status: 'paid' } })
           .then(function () { show(); })
           .catch(function (er) { pmGo.disabled = false; alert(er.message); });
       };
