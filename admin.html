@@ -249,7 +249,7 @@ body{background:#eef3f0}
   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && ((b.description || '').indexOf('RZP:') === 0 || (b.description || '').indexOf('[MANUAL:') >= 0); };
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   /* Price pack ke version se: naya pack naya rate (Growth 1999), purana buyer purana rate. */
-  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { var t = new Date(b.created_at).getTime(); return (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime()) ? 599 : 499; } return PRICE[b.plan] || 0; };
+  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { var t = new Date(b.created_at).getTime(); return (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime()) ? 599 : 499; } if (b.plan === 'renewal') { var rt = new Date(b.created_at).getTime(); return (!isNaN(rt) && rt >= new Date('2026-12-19T00:00:00+05:30').getTime()) ? 499 : 199; } return PRICE[b.plan] || 0; };
   /* Vivek ke apne/admin/test accounts — revenue aur booking count me kabhi count nahi honge */
   var OWN_EMAILS = ['barmanvivek0786@gmail.com','codecrafix.official@gmail.com','test@codecrafix.shop','mrvivekbarmansom@gmail.com','mispinki0786@gmail.com'];
   var isOwnEmail = function (em) { return OWN_EMAILS.indexOf(String(em || '').toLowerCase().trim()) >= 0; };
@@ -1162,7 +1162,7 @@ body{background:#eef3f0}
         return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(priceOfBk(b)) + '</b> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
       }).join('') : '<p class="kv">Abhi is user ka koi plan/purchase nahi hai.</p>') +
       '<div class="acts" style="margin-top:10px"><select class="select" id="pm-plan" style="max-width:240px">' +
-      [['starter', 'Starter Pack &middot; &#8377;999'], ['creator', 'Creator Pack &middot; &#8377;1,499'], ['growth', 'Growth Pack &middot; &#8377;1,999'], ['pro', 'Pro Pack &middot; &#8377;2,499'], ['renewal', 'Console Renewal &middot; &#8377;199'], ['transfer', 'Transfer Add-on &middot; &#8377;599']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
+      [['starter', 'Starter Pack &middot; &#8377;999'], ['creator', 'Creator Pack &middot; &#8377;1,499'], ['growth', 'Growth Pack &middot; &#8377;1,999'], ['pro', 'Pro Pack &middot; &#8377;2,499'], ['renewal', 'Hosting Renewal &middot; &#8377;499'], ['transfer', 'Transfer Add-on &middot; plan ke hisab se']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
       '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
       '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga) aur NAYE system (validity/hosting/transfer/update-limit rules) se chalega. Purane pack purane system par hi rahenge. Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
@@ -1189,7 +1189,7 @@ body{background:#eef3f0}
     if (pmGo) {
       pmGo.onclick = async function () {
         var plan = $('#pm-plan').value;
-        var appName = plan === 'renewal' ? 'Console Renewal — ₹199' : (plan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
+        var appName = plan === 'renewal' ? 'Hosting Renewal — ₹499' : (plan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
         var dupPlan = mine.filter(function (x) { return x.plan === plan && x.payment_status === 'paid' && x.status !== 'expired' && x.status !== 'cancelled' && (x.description || '').indexOf('[APPPLANLINK:') < 0; })[0];
         if (dupPlan && NEW_PACKQ[plan]) { alert('Is user ka ye plan pehle se ACTIVE/paid hai — dobara active karne se revenue double ho jayega, isliye roka gaya. Naya plan dena hai to pehle purana expired karo.'); return; }
