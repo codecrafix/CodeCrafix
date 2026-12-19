@@ -736,7 +736,7 @@ body{background:#eef3f0}
       $('#view').innerHTML = '<h2 class="mb-1">Needs your attention</h2><div class="stat">' +
         card(r[5].length, 'reviews waiting for approval', 'reviews', true) + card(inbox, 'new messages / requests', 'inbox', true) + card(bkPend, 'bookings waiting for payment', 'bookings', true) + card(renewDue, '🔔 hosting renewal due / 7 din me due', 'bookings', true) + '</div>' +
         '<h2 class="mb-1">Overview</h2><div class="stat">' +
-        card(realBk.filter(isMoneyBk).length, 'real bookings (admin/test chhodkar)', 'bookings') + card(realUsers, 'real registered users', 'users') +
+        card(dedupePaid(realBk.filter(isMoneyBk)).length, 'real bookings (admin/test chhodkar)', 'bookings') + card(realUsers, 'real registered users', 'users') +
         card(r[7].length, 'tutorials', 'tutorials') + card(r[8].length, 'blog posts', 'blog') + card(r[6].length, 'subscribers', 'subscribers') + '</div>';
       $('#view').onclick = function (e) { var c = e.target.closest('[data-go]'); if (c) { go(c.getAttribute('data-go')); } };
     });
@@ -891,7 +891,7 @@ body{background:#eef3f0}
       var moneyL = realL.filter(isMoneyBk);
       var paid = dedupePaid(moneyL.filter(function (b) { return b.payment_status === 'paid'; }));
       var rev = paid.reduce(function (a, b) { return a + revAmtOf(b); }, 0);
-      var pend = moneyL.filter(function (b) { return b.payment_status !== 'paid'; }).length;
+      var pend = dedupePaid(moneyL.filter(function (b) { return b.payment_status !== 'paid'; })).length;
       var groups = groupUsers(l, profs);
       var sel = consoleUid ? groups.filter(function (g) { return String(g.uid) === String(consoleUid); })[0] : null;
       if (consoleUid && !sel) { consoleUid = null; }
@@ -900,8 +900,8 @@ body{background:#eef3f0}
           renewalPanelHtml(sel.bookings, profs, true) +
           sel.bookings.map(function (b) { return bookingCard(b, profs, l, { hideUser: true }); }).join('');
       } else {
-        $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>real paid bookings</div><div class="card"><b>' + money(rev) + '</b>real revenue (asal client se aaya paisa)</div><div class="card"><b>' + pend + '</b>real payment pending</div><div class="card"><b>' + realL.length + '</b>real total bookings</div></div>' +
-          '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki booking neeche list me dikhegi, par upar ke number aur revenue me count nahi hoti. Ek payment = ek revenue (quota wale app dobara nahi gine jate).</p>' +
+        $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>real bookings (paid)</div><div class="card"><b>' + money(rev) + '</b>real revenue (asal client se aaya paisa)</div><div class="card"><b>' + pend + '</b>payment pending</div></div>' +
+          '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki booking neeche list me dikhegi, par upar ke number aur revenue me count nahi hoti. Ek client ki ek booking = ek payment. Dusra quota publish alag booking nahi ginta, isliye paid bookings aur kul bookings ek hi number hai.</p>' +
           '<div class="card" style="padding:16px;margin-bottom:16px"><h3 style="margin:0 0 6px">➕ Manual Booking Add Karo (paisa website ke bahar aaya ho)</h3>' +
           '<p class="hint">Pawan Meena ke liye details bhari hui hain — bas button dabao. Client ko bolo isi email se login/register kare; uske baad yahi form dobara bharne se booking uske account se jud jayegi.</p>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">' +
