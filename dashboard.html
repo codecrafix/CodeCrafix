@@ -338,9 +338,9 @@
   }
   function isNewPack(p) { return !!packTerms(p); }
   function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
-  function validityEndOf(p) { var n = packTerms(p); if (!n) { return null; } var ld = descOf(p).indexOf('[APPPLANLINK:') >= 0 ? liveDateOf(p) : null; var t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
+  function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; if (vt) { return new Date(vt + 'T23:59:59'); } var n = packTerms(p); if (!n) { return null; } var ld = liveDateOf(p); var t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
-  function hostingDueOf(p) { var ld2 = descOf(p).indexOf('[APPPLANLINK:') >= 0 ? liveDateOf(p) : null; var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
+  function hostingDueOf(p) { var ld2 = liveDateOf(p); var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
   var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
   var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓', expired: 'Expired' };
@@ -377,7 +377,7 @@
     });
   }
   setInterval(d8Tick, 1000);
-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').trim(); return d; }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER)[^\]]*\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
     var cd = cleanDesc(b);
@@ -598,14 +598,16 @@
     function summaryBox(p, P, vLeft, vExpired, trLeft) {
       var ve = P.isNew ? validityEndOf(p) : null;
       var hd = P.isNew ? hostingDueOf(p) : null;
-      var hostAmt = P.isNew ? P.hosting : 199;
+      var hostAmt = parseInt((descOf(p).match(/\[HOSTAMT:(\d+)\]/) || [])[1] || (P.isNew ? P.hosting : 199), 10);
       var upd = (typeof updInfoOf === 'function') ? updInfoOf(p) : null;
       var rows = [];
+      var pubD = liveDateOf(p);
+      if (pubD) { rows.push('<div>📅 <b>App publish date:</b> ' + fmtDate(pubD + 'T00:00:00') + ' — hosting aur validity isi date se active hai</div>'); }
       rows.push('<div>📌 <b>Plan status:</b> ' + (vExpired ? 'Validity khatm' : 'ACTIVE') + ' — ' + esc(P.name) + '</div>');
       if (P.isNew && ve) { rows.push('<div>⏳ <b>Validity:</b> ' + (vExpired ? 'khatm ho gayi' : Math.max(0, Math.ceil(vLeft / 86400000)) + ' din bachi hai') + ' (' + fmtDate(ve) + ' tak)</div>'); }
       rows.push('<div>🗓️ <b>Hosting:</b> ₹' + hostAmt + ' / mahina per app' + (hd ? ' · agli due date <b>' + fmtDate(hd) + '</b>' : ' · app LIVE hone ke baad 30 din ke cycle se') + '</div>');
       rows.push('<div>🔄 <b>Update:</b> pehla update FREE, uske baad ₹299/update</div>');
-      rows.push('<div>🔁 <b>Transfer:</b> ' + (P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app') + ' · apne console par transfer ke baad hosting khatm</div>');
+      rows.push('<div>🔁 <b>Transfer:</b> ' + (descOf(p).indexOf('[FREETRANSFER:') >= 0 ? '1 transfer FREE bacha hai' : (P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app')) + ' · apne console par transfer ke baad hosting khatm</div>');
       return '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.9;font-size:.9rem;color:#33463b"><b style="color:#14532d">📋 Tumhara plan ek nazar me</b>' + rows.join('') + '</div>';
     }
     function packCard(p, myApps, isActive) {
