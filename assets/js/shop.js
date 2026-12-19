@@ -8,7 +8,7 @@
   if (!SB.url || !SB.anonKey) { return; }
   var BASE = SB.url.replace(/\/$/, ''), REST = BASE + '/rest/v1', FN = BASE + '/functions/v1';
   var HDR = { apikey: SB.anonKey, Authorization: 'Bearer ' + SB.anonKey };
-  var CAT = { game: ['🎮', 'Game'], app: ['📱', 'App'], tool: ['🛠️', 'Tool'], prompt: ['✨', 'Prompt'], code: ['💻', 'Code'], other: ['📦', 'Other'] };
+  var CAT = { app: ['📱', 'App'], tool: ['🛠️', 'Tool'], prompt: ['✨', 'Prompt'], code: ['💻', 'Code'], other: ['📦', 'Other'] };
   var COLS = 'id,slug,title,category,short_desc,price_inr,compare_price_inr,cover_url,file_format,version,placements,sort_order,created_at';
   var PRODUCTS = [];
 
@@ -79,6 +79,7 @@
 
   /* ---------- placements ---------- */
   function render(list) {
+    list = (list || []).filter(function (p) { return p.category !== 'game'; });
     PRODUCTS = list;
     var home = $('#cf-featured-grid');
     if (home) {
@@ -86,7 +87,7 @@
       if (h.length) {
         home.innerHTML = h.map(card).join(''); layout(home, h.length, 4);
         var hd = $('#store .section-head');
-        if (hd) { $('h2', hd).textContent = 'New in the store'; $('p', hd).textContent = 'The latest games, apps, tools and code from CodeCrafix — free downloads and premium products.'; }
+        if (hd) { $('h2', hd).textContent = 'New in the store'; $('p', hd).textContent = 'The latest apps and tools from CodeCrafix.'; }
       }
     }
     var sg = $('#cf-store-grid');
@@ -118,7 +119,7 @@
         w.innerHTML = '<h2 style="font-size:1.3rem;text-align:center;margin-bottom:18px">⭐ Featured</h2><div class="product-grid">' + fe.map(card).join('') + '</div>';
         nfb.parentNode.insertBefore(w, nfb); layout($('.product-grid', w), fe.length, 4);
       }
-      var h1 = $('h1'); if (h1 && items.length) { h1.innerHTML = 'Games, apps, tools &amp; <span class="grad-text">code</span>'; var sp = h1.parentNode.querySelector('p'); if (sp) { sp.textContent = 'Download free products instantly, or buy premium ones securely. Every card shows clearly if it is free or paid.'; } }
+      var h1 = $('h1'); if (h1 && items.length) { h1.innerHTML = 'Apps &amp; <span class="grad-text">tools</span>'; var sp = h1.parentNode.querySelector('p'); if (sp) { sp.textContent = 'Download free products instantly, or buy premium ones securely. Every card shows clearly if it is free or paid.'; } }
     }
     var news = $('#cf-newsletter'), tut = news && news.closest('section'), tl = list.filter(has('tutorials'));
     var oldTut = document.getElementById('cf-shop-tutorials'); if (oldTut) { oldTut.remove(); }
