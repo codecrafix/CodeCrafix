@@ -519,18 +519,19 @@
       var ld = liveDateOf(a);
       if (a.status !== 'published' && !ld) { return ''; }
       var hostAmt = (p && isNewPack(p)) ? specOf(p).hosting : 199;
+      var renewBtn = hostAmt === 199 ? '<a href="' + LINKS.renewal + '">Renew ₹199</a>' : '<a href="https://wa.me/916262262913?text=' + encodeURIComponent('Hi CodeCrafix! Meri hosting renewal ₹' + hostAmt + ' karni hai') + '" target="_blank" rel="noopener">Renew ₹' + hostAmt + ' — WhatsApp karo</a>';
       if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Hosting renewal countdown yahan jald dikhega.</span></div>'; }
       var expiry = new Date(new Date(ld + 'T00:00:00').getTime() + 30 * 86400000);
       var leftMs = expiry.getTime() - Date.now();
       var cd = '<b class="d8-cd" data-d8-cd="' + expiry.toISOString() + '">' + fmtCd(leftMs) + '</b>';
       if (leftMs > 10 * 86400000) { return '<div class="d2-renew ok"><span>🟢 Console hosting active — renewal me ' + cd + ' bache (₹' + hostAmt + ' / 30 din, due ' + fmtDate(expiry) + ').</span></div>'; }
-      if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Hosting renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo (₹' + hostAmt + ').</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>'; }
-      return '<div class="d2-renew due"><span>🔴 <b>Hosting renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo (₹' + hostAmt + ' / 30 din).</span><a href="' + LINKS.renewal + '">Renew ₹' + hostAmt + '</a></div>';
+      if (leftMs > 0) { return '<div class="d2-renew warn"><span>⏳ Hosting renewal me sirf ' + cd + ' bache hain — app live rakhne ke liye renew kar lo (₹' + hostAmt + ').</span>' + renewBtn + '</div>'; }
+      return '<div class="d2-renew due"><span>🔴 <b>Hosting renewal due hai!</b> App ko hamare console par live rakhne ke liye abhi renew karo (₹' + hostAmt + ' / 30 din).</span>' + renewBtn + '</div>';
     }
     function updBlock(a, p) {
       var ui = updInfoOf(a);
       if (!ui.count && !ui.dates.length) { return ''; }
-      var lim = (p && specOf(p).upd) ? ' · mahine me ' + specOf(p).upd + ' update limit' : '';
+      var lim = '';
       return '<div class="d2-host"><span>🔄 <b>Updates: ' + ui.count + ' ho gaye</b>' + (ui.last ? ' · last update: <b>' + fmtDate(ui.last + 'T00:00:00') + '</b>' : '') + (ui.dates.length > 1 ? ' · saari dates: ' + ui.dates.join(', ') : '') + lim + ' · pehla FREE, phir ₹299/update</span></div>';
     }
     function transferNote(a, p) {
@@ -626,7 +627,7 @@
         '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish hoga' + (P.tr > 0 ? ' + ' + P.tr + ' transfer FREE' : ', transfer ₹' + P.trPrice + ' per App') + '.</span>' +
         '<span class="d8-win-closed" style="display:' + (vExpired ? '' : 'none') + '">🔴 <b>Validity khatm ho gayi</b> — is pack ka publish quota band ho gaya hai. Aage ke liye naya pack lo.</span></div>' +
         '<div class="d2-host"><span>🗓️ <b>Hosting (per App):</b> ₹' + P.hosting + ' / mahina · Agli due date: <b>' + fmtDate(hd) + '</b>' + (trLeft <= 0 ? ' · Transfer charge: <b>₹' + P.trPrice + '</b>' : '') + '</span></div>' +
-        '<div class="d2-host"><span>🔄 <b>Update limit:</b> Mahine me <b>' + P.upd + ' update</b> per App/Game (jab tak hamare console me hai) · Pehla update FREE, phir <b>₹299/update</b></span></div>'; }
+        '<div class="d2-host"><span>🔄 <b>Update:</b> Pehla update FREE, phir <b>₹299/update</b> (jab tak hamare console me hai)</span></div>'; }
       var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
         '<div class="d2-pack-body">' +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
@@ -644,7 +645,7 @@
       else { html += '<div style="font-size:.88rem;color:#42534a;margin-top:10px">Abhi tak is pack se koi app submit nahi hua. Neeche wale form se pehle app ki details bhej do.</div>'; }
       if (live.length) { html += updBlock(p, p); }
       if (left > 0) { html += '<div style="margin-top:14px"><a href="#app-form-card" data-pack-link="' + p.id + '" style="display:inline-block;background:#0a7a4b;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:.9rem">➕ Is pack se app submit karo</a></div>'; }
-      if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? Charge ₹' + (P.trPrice || 499) + ' lagega — <a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a></div>'; }
+      if (P.tr === 0) { html += '<div style="margin-top:12px;font-size:.87rem;color:#42534a">Transfer chahiye? Charge ₹' + (P.trPrice || 499) + ' lagega — ' + ((P.trPrice || 499) === 499 ? '<a href="' + LINKS.transfer + '" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a>' : '<a href="https://wa.me/916262262913?text=' + encodeURIComponent('Hi CodeCrafix! Mujhe app transfer karwana hai (₹' + (P.trPrice || 599) + ')') + '" target="_blank" rel="noopener" style="color:#0a7a4b;font-weight:700">Transfer ke liye baat karo →</a>') + '</div>'; }
       return html + trkHtml(p) + '</div></div>';
     }
     function legacyCard(b) {
@@ -877,7 +878,7 @@
     }
     function createFallbackOrder() {
       var tag = (payId ? 'RZP:' + payId : 'RZP:page-return') + (PACKS[paidPlan] ? ' [NEWPLAN:2026-12-18]' : '');
-      var appName = paidPlan === 'renewal' ? 'Console Renewal — ₹199' : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
+      var appName = paidPlan === 'renewal' ? 'Hosting Renewal'  : (paidPlan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
       var checkUrl = payId
         ? CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&description=eq.' + encodeURIComponent(tag) + '&select=id'
         : CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 30 * 60000).toISOString()) + '&select=id';
