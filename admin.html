@@ -151,7 +151,8 @@ body{background:#eef3f0}
       <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="tabs">&#9776; Menu</button>
       <nav class="tabs" id="tabs">
         <button class="filter-btn active" data-t="dash" type="button">&#128202; Dashboard</button>
-        <button class="filter-btn" data-t="bookings" type="button">&#129534; Bookings</button>
+        <button class="filter-btn" data-t="bookings" type="button">&#129534; Console Bookings</button>
+        <button class="filter-btn" data-t="appbookings" type="button">&#128241; App Bookings</button>
         <button class="filter-btn" data-t="users" type="button">&#128101; Users</button>
         <button class="filter-btn" data-t="inbox" type="button">&#128236; Inbox</button>
         <button class="filter-btn" data-t="reviews" type="button">&#11088; Reviews</button>
@@ -237,7 +238,7 @@ body{background:#eef3f0}
   var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
   var isNewPackBk = function (b) { return !!packTermsBk(b); };
   var specBk = function (b) { return packTermsBk(b) || PACKQ[b.plan]; };
-  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), t = new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var ve = new Date(t + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
+  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = (b.description || '').indexOf('[APPPLANLINK:') >= 0 ? liveOf(b) : null, t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var ve = new Date(t + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
   var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
   var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
@@ -304,6 +305,34 @@ body{background:#eef3f0}
     return '<div class="card" style="margin-bottom:16px;border-color:' + (dueSoon ? '#fca5a5' : '#bbf7d0') + '"><h3 style="margin:0 0 4px">🔔 Renewal &amp; Update Notifications' + (dueSoon ? ' — <span style="color:#b91c1c">' + dueSoon + ' renewal due/jaldi due hai!</span>' : '') + '</h3>' +
       (es.length ? rows : '<p class="kv">Abhi koi live app nahi hai — publish mark karte hi yahan renewal date aur update detail khud dikhne lagegi.</p>') + '</div>';
   };
+
+  /* ===== APP PLANS (19 Dec 2026) — app booking + included console plan =====
+     App booking = bookings row, plan app-simple/app-business/app-growth,
+     description tags: [ADV:amt:date] [BAL:amt:date] [APPSTAGE:x]
+     [DELIVERY:date] [PUBLISHED:date] [CONSOLEBOOKING:id]
+     Publish Complete par included console plan ki alag bookings row banti hai
+     (RZP:appplan-included + [NEWPLAN:2026-12-18] + [LIVE:date] + [DONE:date]
+     + [APPPLANLINK:appBookingId]) — isiliye console validity/hosting/quota
+     purane proper system se hi chalta hai, random naya system nahi. */
+  var APPPLANS = {
+    'app-simple': { name: 'Simple App', price: 5000, console: 'starter', consoleName: 'Starter ₹999' },
+    'app-business': { name: 'Business App', price: 10000, console: 'creator', consoleName: 'Creator ₹1,499' },
+    'app-growth': { name: 'Growth App', price: 15000, console: 'growth', consoleName: 'Growth ₹1,999' }
+  };
+  var APP_STAGES = [['advance-pending','Advance pending'],['working','Kaam chal raha hai'],['ready','App ready'],['review','Review me hai'],['live','Publish Complete / Live'],['handover','Handover ho gaya']];
+  var isAppPlanBk = function (b) { return !!APPPLANS[b && b.plan]; };
+  var appTag = function (b, tag) { var m = ((b && b.description) || '').match(new RegExp('\\[' + tag + ':([^\\]]+)\\]')); return m ? m[1] : null; };
+  var appPay = function (b, tag) { var v = appTag(b, tag); if (!v) { return { amt: 0, date: '' }; } var p = v.split(':'); return { amt: Number(p[0]) || 0, date: p[1] || '' }; };
+  var appStageOf = function (b) { return appTag(b, 'APPSTAGE') || 'advance-pending'; };
+  var appStageLabel = function (st) { for (var i = 0; i < APP_STAGES.length; i++) { if (APP_STAGES[i][0] === st) { return APP_STAGES[i][1]; } } return st; };
+  var setAppTag = function (desc, tag, val) {
+    var d = String(desc || '');
+    var re = new RegExp('\\[' + tag + ':[^\\]]*\\]');
+    if (val === null || val === '') { return d.replace(re, '').replace(/\s{2,}/g, ' ').trim(); }
+    if (re.test(d)) { return d.replace(re, '[' + tag + ':' + val + ']'); }
+    return (d + ' [' + tag + ':' + val + ']').trim();
+  };
+  var appNotesOf = function (b) { return String((b && b.description) || '').replace(/^APPPLAN:[^\n]*(\n|$)/, '').replace(/\[(ADV|BAL|APPSTAGE|DELIVERY|PUBLISHED|CONSOLEBOOKING):[^\]]*\]/g, '').trim(); };
   function bookingCard(b, profs, all, opts) {
     opts = opts || {};
     var u = (profs && profs[b.user_id]) || {};
@@ -599,7 +628,7 @@ body{background:#eef3f0}
   if (menuBtn) { menuBtn.onclick = function () { var tb = $('#tabs'); var open = tb.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }; }
   function show() {
     var v = $('#view'); v.onclick = null; v.innerHTML = '<div class="empty-state">Loading…</div>';
-    ({ dash: vDash, bookings: vBookings, users: vUsers, inbox: vInbox, reviews: vReviews, tutorials: vTutorials, blog: vBlog, subscribers: function () { box = 'newsletter_subscribers'; return vInbox(); }, settings: vSettings })[tab]().catch(function (er) { v.innerHTML = '<div class="form-msg err">' + esc(er.message) + '</div>'; });
+    ({ dash: vDash, bookings: vBookings, appbookings: vAppBookings, users: vUsers, inbox: vInbox, reviews: vReviews, tutorials: vTutorials, blog: vBlog, subscribers: function () { box = 'newsletter_subscribers'; return vInbox(); }, settings: vSettings })[tab]().catch(function (er) { v.innerHTML = '<div class="form-msg err">' + esc(er.message) + '</div>'; });
   }
 
   /* ---------- dashboard ---------- */
@@ -726,15 +755,149 @@ body{background:#eef3f0}
       api('/rest/v1/bookings?select=*&order=created_at.desc&limit=200'),
       api('/rest/v1/profiles?select=id,email,full_name,phone').catch(function () { return []; })
     ]).then(function (res) {
-      var l = res[0], profs = {};
+      var l = res[0].filter(function (b) { return !isAppPlanBk(b); }), profs = {};
       res[1].forEach(function (p) { profs[p.id] = p; });
       var paid = l.filter(function (b) { return b.payment_status === 'paid'; });
       var rev = paid.reduce(function (a, b) { return a + priceOfBk(b); }, 0);
       var pend = l.filter(function (b) { return b.payment_status !== 'paid'; }).length;
-      $('#view').innerHTML = '<div class="stat"><div class="card"><b>' + paid.length + '</b>paid bookings</div><div class="card"><b>' + money(rev) + '</b>booking revenue</div><div class="card"><b>' + pend + '</b>payment pending</div><div class="card"><b>' + l.length + '</b>total bookings</div></div>' +
+      $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>paid bookings</div><div class="card"><b>' + money(rev) + '</b>booking revenue</div><div class="card"><b>' + pend + '</b>payment pending</div><div class="card"><b>' + l.length + '</b>total bookings</div></div>' +
         renewalPanelHtml(l, profs) +
         (l.map(function (b) { return bookingCard(b, profs, l, {}); }).join('') || '<div class="empty-state">No bookings yet.</div>');
       wireBookingView();
+    });
+  }
+
+
+  /* ---------- app bookings (Simple/Business/Growth app plans) ---------- */
+  function vAppBookings() {
+    return Promise.all([
+      api('/rest/v1/bookings?select=*&order=created_at.desc&limit=500'),
+      api('/rest/v1/profiles?select=id,email,full_name,phone&order=created_at.desc&limit=300').catch(function () { return []; })
+    ]).then(function (res) {
+      var all = res[0], profs = {};
+      res[1].forEach(function (p) { profs[p.id] = p; });
+      var apps = all.filter(isAppPlanBk);
+      var totalAdv = 0, totalBal = 0, liveN = 0;
+      apps.forEach(function (b) { totalAdv += appPay(b, 'ADV').amt; totalBal += appPay(b, 'BAL').amt; if (appStageOf(b) === 'live' || appStageOf(b) === 'handover') { liveN++; } });
+      var userOpts = res[1].map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.full_name || '(no name)') + ' — ' + (p.email || '') + (p.phone ? ' — ' + p.phone : '')) + '</option>'; }).join('');
+      var planOpts = Object.keys(APPPLANS).map(function (k) { var P = APPPLANS[k]; return '<option value="' + k + '">' + esc(P.name + ' — ' + money(P.price) + ' (included console: ' + P.consoleName + ')') + '</option>'; }).join('');
+      var form = '<div class="card" style="padding:16px;margin-bottom:16px"><h3 style="margin:0 0 10px">➕ Nayi App Booking</h3>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">' +
+        '<label>Client (registered user)<select class="select" id="ab-user">' + userOpts + '</select></label>' +
+        '<label>App Plan<select class="select" id="ab-plan">' + planOpts + '</select></label>' +
+        '<label>App / Business naam<input class="input" id="ab-app" placeholder="App ka naam"></label>' +
+        '<label>Advance aaya (₹)<input class="input" id="ab-adv" type="number" min="0" placeholder="50% advance"></label>' +
+        '<label>Advance tareekh<input class="input" id="ab-advdate" type="date" value="' + todayIso() + '"></label>' +
+        '<label>Delivery date (5 din)<input class="input" id="ab-delivery" type="date"></label>' +
+        '</div><label style="display:block;margin-top:10px">Note<textarea class="textarea" id="ab-note" rows="2" placeholder="Client ki requirement / note"></textarea></label>' +
+        '<div class="acts"><button class="btn btn-primary" id="ab-create" type="button">App Booking Banao</button></div>' +
+        '<p class="hint">Client pehle website par register kare, phir yaha booking banao — tabhi use dashboard me sab dikhega. Advance 50% aane par hi kaam shuru.</p></div>';
+      var cards = apps.map(function (b) {
+        var P = APPPLANS[b.plan], u = profs[b.user_id] || {};
+        var adv = appPay(b, 'ADV'), bal = appPay(b, 'BAL');
+        var paidAmt = adv.amt + bal.amt, baki = Math.max(0, P.price - paidAmt);
+        var stage = appStageOf(b), pub = appTag(b, 'PUBLISHED'), consId = appTag(b, 'CONSOLEBOOKING');
+        var consRow = consId ? all.filter(function (x) { return String(x.id) === String(consId); })[0] : all.filter(function (x) { return (x.description || '').indexOf('[APPPLANLINK:' + b.id + ']') >= 0; })[0];
+        var stageOpts = APP_STAGES.map(function (st) { return '<option value="' + st[0] + '"' + (st[0] === stage ? ' selected' : '') + '>' + esc(st[1]) + '</option>'; }).join('');
+        var consInfo = consRow
+          ? '<span class="pill2">🟢 Console ACTIVE: ' + esc(P.consoleName) + '</span> <span class="kv">Publish: <b>' + esc(pub || liveOf(consRow) || '-') + '</b> · ' + esc(newInfoBk(consRow).replace(/&middot;/g, '·').replace(/<[^>]+>/g, '')) + '</span>'
+          : '<span class="pill2 warn">Console plan abhi active nahi — Publish Complete mark karte hi ' + esc(P.consoleName) + ' active ho jayega</span>';
+        return '<div class="card item" data-appbk="' + esc(b.id) + '"><div class="grow">' +
+          '<h3>' + esc(b.app_name || P.name) + ' <span class="pill2">' + esc(P.name + ' · ' + money(P.price)) + '</span> <span class="pill2 ' + (stage === 'live' || stage === 'handover' ? '' : 'warn') + '">' + esc(appStageLabel(stage)) + '</span></h3>' +
+          '<p class="kv"><b>Client:</b> ' + esc(u.full_name || '-') + ' · ' + esc(u.email || '-') + (u.phone ? ' · ' + esc(u.phone) : '') + '<br>' +
+          '<b>Kul:</b> ' + money(P.price) + ' · <b>Advance:</b> ' + money(adv.amt) + (adv.date ? ' (' + esc(adv.date) + ')' : '') + ' · <b>Baki payment:</b> ' + money(bal.amt) + (bal.date ? ' (' + esc(bal.date) + ')' : '') + ' · <b>Bacha hua:</b> ' + money(baki) + '<br>' +
+          '<b>Delivery date:</b> ' + esc(appTag(b, 'DELIVERY') || '-') + ' · <b>Included console:</b> ' + esc(P.consoleName) + '</p>' +
+          '<p style="margin-top:8px">' + consInfo + '</p>' +
+          (appNotesOf(b) ? '<p class="kv">📝 ' + esc(appNotesOf(b)) + '</p>' : '') +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px">' +
+          '<label>Status<select class="select" data-ab-stage>' + stageOpts + '</select></label>' +
+          '<label>Advance ₹<input class="input" data-ab-adv type="number" min="0" value="' + adv.amt + '"></label>' +
+          '<label>Advance date<input class="input" data-ab-advdate type="date" value="' + esc(adv.date) + '"></label>' +
+          '<label>Baki payment ₹<input class="input" data-ab-bal type="number" min="0" value="' + bal.amt + '"></label>' +
+          '<label>Baki date<input class="input" data-ab-baldate type="date" value="' + esc(bal.date) + '"></label>' +
+          '<label>Delivery date<input class="input" data-ab-delivery type="date" value="' + esc(appTag(b, 'DELIVERY') || '') + '"></label>' +
+          '<label>Publish date<input class="input" data-ab-pubdate type="date" value="' + esc(pub || todayIso()) + '"></label>' +
+          '</div>' +
+          '<div class="acts"><button class="btn btn-outline" data-ab-save type="button">Save karo</button>' +
+          '<button class="btn btn-primary" data-ab-publish type="button">✅ Publish Complete — Console Active Karo</button>' +
+          '<button class="btn btn-danger" data-ab-del type="button">Delete booking</button></div>' +
+          '<p class="hint">Publish Complete dabate hi included console plan usi publish date se active: validity + hosting ₹499/mahina countdown shuru, dashboard me client ko Publish Complete + Console ACTIVE dikhega. Handover sirf pura payment aane ke baad.</p>' +
+          '</div></div>';
+      }).join('');
+      $('#view').innerHTML = '<h2 class="mb-1">App Bookings</h2><div class="stat">' +
+        '<div class="card"><b>' + apps.length + '</b>app bookings</div><div class="card"><b>' + money(totalAdv) + '</b>advance aaya</div>' +
+        '<div class="card"><b>' + money(totalBal) + '</b>baki payment aaya</div><div class="card"><b>' + liveN + '</b>publish complete</div></div>' +
+        form + (cards || '<div class="empty-state">Abhi koi app booking nahi hai. Upar se pehli booking banao.</div>');
+      var byId = {}; apps.forEach(function (b) { byId[b.id] = b; });
+      var patchApp = function (b, desc, extra) {
+        var body = { description: desc }; if (extra) { Object.keys(extra).forEach(function (k) { body[k] = extra[k]; }); }
+        return api('/rest/v1/bookings?id=eq.' + b.id, { method: 'PATCH', body: body });
+      };
+      $('#ab-create').onclick = function () {
+        var uid = $('#ab-user').value, plan = $('#ab-plan').value, appName = $('#ab-app').value.trim();
+        var advAmt = Number($('#ab-adv').value) || 0, advDate = $('#ab-advdate').value || todayIso();
+        var delivery = $('#ab-delivery').value, note = $('#ab-note').value.trim();
+        if (!uid) { alert('Pehle client select karo'); return; }
+        var P = APPPLANS[plan];
+        var desc = 'APPPLAN:' + plan + ' [APPSTAGE:' + (advAmt > 0 ? 'working' : 'advance-pending') + ']' +
+          (advAmt > 0 ? ' [ADV:' + advAmt + ':' + advDate + ']' : '') +
+          (delivery ? ' [DELIVERY:' + delivery + ']' : '') + (note ? '\n' + note : '');
+        api('/rest/v1/bookings', { method: 'POST', body: { user_id: uid, plan: plan, app_name: appName || P.name, description: desc, status: 'booked', payment_status: advAmt >= P.price ? 'paid' : 'pending' } })
+          .then(show).catch(function (er) { alert(er.message); });
+      };
+      document.querySelectorAll('[data-appbk]').forEach(function (cardEl) {
+        var b = byId[cardEl.getAttribute('data-appbk')]; if (!b) { return; }
+        var q = function (sel) { return cardEl.querySelector(sel); };
+        var collectDesc = function () {
+          var d = b.description || '';
+          d = setAppTag(d, 'APPSTAGE', q('[data-ab-stage]').value);
+          var av = Number(q('[data-ab-adv]').value) || 0;
+          d = setAppTag(d, 'ADV', av > 0 ? av + ':' + (q('[data-ab-advdate]').value || todayIso()) : null);
+          var bv = Number(q('[data-ab-bal]').value) || 0;
+          d = setAppTag(d, 'BAL', bv > 0 ? bv + ':' + (q('[data-ab-baldate]').value || todayIso()) : null);
+          d = setAppTag(d, 'DELIVERY', q('[data-ab-delivery]').value || null);
+          return d;
+        };
+        q('[data-ab-save]').onclick = function () {
+          var st = q('[data-ab-stage]').value;
+          var P = APPPLANS[b.plan];
+          var paidAmt = (Number(q('[data-ab-adv]').value) || 0) + (Number(q('[data-ab-bal]').value) || 0);
+          if (st === 'handover' && paidAmt < P.price) { alert('Handover abhi nahi — pura payment baki hai (' + money(P.price - paidAmt) + ' bacha hai). Code/database handover pura payment ke baad hi.'); return; }
+          patchApp(b, collectDesc(), { payment_status: paidAmt >= P.price ? 'paid' : 'pending' }).then(show).catch(function (er) { alert(er.message); });
+        };
+        q('[data-ab-publish]').onclick = async function () {
+          var P = APPPLANS[b.plan];
+          var pubDate = q('[data-ab-pubdate]').value || todayIso();
+          var ok = await cfConfirm('Publish Complete mark karna hai?\n\nApp: ' + (b.app_name || P.name) + '\nPublish date: ' + pubDate + '\nIncluded console plan ' + P.consoleName + ' usi din se ACTIVE ho jayega — validity aur hosting ₹499/mahina countdown shuru.');
+          if (!ok) { return; }
+          try {
+            var existing = all.filter(function (x) { return (x.description || '').indexOf('[APPPLANLINK:' + b.id + ']') >= 0; })[0];
+            var consId = existing ? existing.id : null;
+            if (!existing) {
+              var rows = await api('/rest/v1/bookings', { method: 'POST', prefer: 'return=representation', body: {
+                user_id: b.user_id, plan: P.console, app_name: b.app_name || P.name,
+                description: 'RZP:appplan-included-' + b.id + ' [NEWPLAN:2026-12-18] [APPPLANLINK:' + b.id + '] [LIVE:' + pubDate + '] [DONE:' + pubDate + ']',
+                status: 'published', payment_status: 'paid'
+              } });
+              consId = rows && rows[0] && rows[0].id;
+            } else {
+              var cd = existing.description || '';
+              cd = setAppTag(cd, 'LIVE', pubDate); cd = setAppTag(cd, 'DONE', pubDate);
+              await api('/rest/v1/bookings?id=eq.' + existing.id, { method: 'PATCH', body: { description: cd, status: 'published', payment_status: 'paid' } });
+            }
+            var d = collectDesc();
+            d = setAppTag(d, 'APPSTAGE', 'live'); d = setAppTag(d, 'PUBLISHED', pubDate);
+            if (consId) { d = setAppTag(d, 'CONSOLEBOOKING', consId); }
+            await patchApp(b, d, { status: 'published' });
+            show();
+          } catch (er) { alert(er.message); }
+        };
+        q('[data-ab-del]').onclick = async function () {
+          if (await cfConfirm('Ye app booking delete karna hai? Included console booking alag se Console Bookings me rahegi.')) {
+            api('/rest/v1/bookings?id=eq.' + b.id, { method: 'DELETE' }).then(show).catch(function (er) { alert(er.message); });
+          }
+        };
+      });
     });
   }
 
