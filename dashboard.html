@@ -338,7 +338,7 @@
   }
   function isNewPack(p) { return !!packTerms(p); }
   function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
-  function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; if (vt) { return new Date(vt + 'T23:59:59'); } var n = packTerms(p); if (!n) { return null; } var ld = liveDateOf(p); var t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
+  function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; if (vt) { return new Date(vt + 'T23:59:59'); } var n = packTerms(p); if (!n) { return null; } var ld = liveDateOf(p); var ad = (descOf(p).match(/\[ACTIVATED:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; var t = ld ? new Date(ld + 'T00:00:00').getTime() : (ad ? new Date(ad + 'T00:00:00').getTime() : new Date(p.created_at).getTime()); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
   function hostingDueOf(p) { var ld2 = liveDateOf(p); var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
@@ -377,7 +377,7 @@
     });
   }
   setInterval(d8Tick, 1000);
-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER)[^\]]*\]/g, '').trim(); return d; }
+  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED)[^\]]*\]/g, '').trim(); return d; }
   function detailLines(b) {
     var det = [];
     var cd = cleanDesc(b);
