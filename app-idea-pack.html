@@ -77,6 +77,7 @@ header{
 h1{font-size:clamp(30px,6.5vw,52px);font-weight:800;margin-top:16px}
 h1 .amber{display:block;color:var(--amber)}
 .hero-sub{margin-top:14px;font-size:clamp(17px,3vw,20px);color:#EDE9FE;max-width:34em}
+.hero-points{display:none}
 .poster{border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.45);width:100%;object-fit:contain;background:var(--indigo)}
 .price-card{
   background:#fff;color:var(--slate);border-radius:20px;padding:22px 20px;
@@ -184,19 +185,35 @@ footer .fine{margin-top:10px;font-size:14px}
   .wrap{max-width:1140px;padding-left:32px;padding-right:32px}
   .header-in{min-height:68px}
   .logo{font-size:25px}
-  /* Hero desktop: left text, right poster — neeche full-width price section left-right */
-  .hero{padding:64px 0 72px}
+  /* Hero desktop FINAL: dono column barabar height — left text vertically center,
+     right poster column ki poori width (4:5), neeche full-width price section */
+  .hero{padding:56px 0 64px}
   .hero-grid{
-    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
-    column-gap:60px;row-gap:44px;align-items:center;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:52px;row-gap:40px;align-items:stretch;
     grid-template-areas:"text poster" "price price";
   }
-  .hero-text{grid-area:text;align-self:center}
-  .hero-poster{grid-area:poster;align-self:center;justify-self:end;width:100%;max-width:500px}
-  .poster{width:100%;border-radius:24px;box-shadow:0 28px 64px rgba(0,0,0,.5)}
-  h1{font-size:clamp(46px,4.8vw,62px);margin-top:20px}
-  .hero-sub{font-size:21px;margin-top:20px;max-width:29em}
+  .hero-text{
+    grid-area:text;display:flex;flex-direction:column;justify-content:center;
+    align-items:flex-start;padding:8px 0;
+  }
+  .hero-poster{
+    grid-area:poster;display:flex;align-items:center;justify-content:center;
+    width:100%;max-width:460px;justify-self:center;
+  }
+  .hero-poster picture{width:100%}
+  .poster{width:100%;height:auto;border-radius:24px;box-shadow:0 28px 64px rgba(0,0,0,.5)}
+  h1{font-size:clamp(42px,4.4vw,58px);margin-top:18px}
+  .hero-sub{font-size:20px;margin-top:18px;max-width:27em}
   .pill{font-size:15px;padding:7px 18px}
+  .hero-points{display:flex;flex-direction:column;gap:10px;margin-top:26px;list-style:none}
+  .hero-points li{
+    display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:#fff;
+  }
+  .hero-points .tick{
+    flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;
+  }
   /* Price section: left price + note, right Download Pack button + trust */
   .price-card{
     grid-area:price;text-align:left;width:100%;
@@ -209,7 +226,6 @@ footer .fine{margin-top:10px;font-size:14px}
   .price-note{grid-area:note;margin-top:0;font-size:18px}
   .price-card .btn{grid-area:btn;width:100%;margin-top:0;min-height:64px;font-size:22px}
   .price-card .trust{grid-area:trust;text-align:center;margin-top:4px;font-size:14px}
-  .trust br{display:none}
   /* Neeche ke sections desktop par saans lein */
   section.block{padding:60px 0 10px}
   h2{font-size:36px}
@@ -224,9 +240,21 @@ footer .fine{margin-top:10px;font-size:14px}
   footer{margin-top:60px;padding:34px 0 40px}
 }
 @media (min-width:1200px){
-  .hero{padding:76px 0 84px}
-  .hero-grid{column-gap:72px}
-  .hero-poster{max-width:520px}
+  .hero{padding:68px 0 76px}
+  .hero-grid{column-gap:64px}
+  .hero-poster{max-width:480px}
+}
+/* Tablet 860-1100: poster aur text bilkul match — gap kam, font poster ke hisab se */
+@media (min-width:860px) and (max-width:1100px){
+  .wrap{padding-left:28px;padding-right:28px}
+  .hero{padding:48px 0 56px}
+  .hero-grid{column-gap:40px;row-gap:36px}
+  .hero-poster{max-width:420px}
+  h1{font-size:clamp(40px,4.6vw,50px)}
+  .hero-sub{font-size:19px}
+  .hero-points li{font-size:17px}
+  .price-card{padding:26px 30px;column-gap:36px}
+  .price-big{font-size:56px}
 }
 </style>
 </head>
@@ -249,11 +277,15 @@ footer .fine{margin-top:10px;font-size:14px}
         <span class="pill">Hindi + English PDF</span>
         <h1>App Idea Pack <span class="amber">50 App Ideas + Roadmap</span></h1>
         <p class="hero-sub">App banana hai par idea nahi mil raha? 50 tayyar ideas, har idea ka earning model aur Play Store tak ka poora roadmap, ek hi pack me.</p>
+        <ul class="hero-points">
+          <li><span class="tick" aria-hidden="true">✓</span> Hindi + English — 4 PDF</li>
+          <li><span class="tick" aria-hidden="true">✓</span> Payment ke turant baad download</li>
+          <li><span class="tick" aria-hidden="true">✓</span> Ek baar ka payment, lifetime access</li>
+        </ul>
       </div>
       <div class="hero-poster">
-        <!-- Poster image: mobile 4:5, desktop 1:1 bada -->
+        <!-- Poster image: har device par 4:5, column ki poori width -->
         <picture>
-          <source media="(min-width:860px)" srcset="app-idea-1x1.jpg">
           <img class="poster" src="app-idea-4x5.jpg" width="1080" height="1349"
                alt="App Idea Pack poster — 50 app ideas, earning model aur Play Store roadmap, sirf ₹199"
                fetchpriority="high">
