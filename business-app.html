@@ -24,6 +24,8 @@ main{max-width:760px;margin:0 auto;padding:20px 14px 40px}
 .steps li::before{content:counter(step);counter-increment:step;background:#16a34a;color:#fff;width:24px;height:24px;border-radius:50%;text-align:center;font-size:14px;line-height:24px;left:0;top:9px}
 .steps{counter-reset:step}
 .note{background:#fff8e1;border-color:#ffe082}
+.card a{color:#008054;font-weight:700;text-decoration:underline}
+#client-details{scroll-margin-top:16px}
 .wa{display:block;text-align:center;background:#25d366;color:#fff;font-size:20px;font-weight:800;text-decoration:none;padding:16px;border-radius:16px;margin:6px 0 20px;box-shadow:0 4px 14px rgba(37,211,102,.35)}
 .other{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .other a{background:#fff;border:2px solid #16a34a;color:#008054;text-decoration:none;text-align:center;padding:14px 8px;border-radius:16px;font-weight:700;font-size:16px}
@@ -50,6 +52,8 @@ footer{text-align:center;color:#4b5f55;font-size:14px;padding:0 16px 30px}
 <li>Customer ka paisa seedha aapke bank account me aayega</li>
 <li>₹1,499 wala Creator console plan isme included hai</li>
 <li>Console, tester aur $25 fee ki koi tension nahi</li>
+<li>Proper support included — koi issue aaye to hum help karenge</li>
+<li><a href="#client-details">Client Details (Aapko Dena Hoga)</a></li>
 </ul>
 </div>
 
@@ -71,7 +75,7 @@ footer{text-align:center;color:#4b5f55;font-size:14px;padding:0 16px 30px}
 </ul>
 </div>
 
-<div class="card">
+<div class="card" id="client-details">
 <h2>Aapko Kya-Kya Dena Hoga</h2>
 <ul class="steps">
 <li>Business ya app ka naam</li>
@@ -119,6 +123,6 @@ footer{text-align:center;color:#4b5f55;font-size:14px;padding:0 16px 30px}
 </div>
 </div>
 </main>
-<footer>CodeCrafix • codecrafix.shop<br>App banwana ho ya Play Store publish karwana ho — hum sab handle karenge.</footer>
+<footer>CodeCrafix<br>App banwana ho ya Play Store publish karwana ho — hum sab handle karenge.</footer>
 </body>
 </html>
