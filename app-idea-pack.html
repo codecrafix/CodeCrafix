@@ -10,6 +10,23 @@
 <meta property="og:image" content="https://codecrafix.shop/app-idea-4x5.jpg">
 <meta property="og:type" content="product">
 <meta property="og:url" content="https://codecrafix.shop/app-idea-pack.html">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1859305931882038');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1859305931882038&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
@@ -425,7 +442,13 @@ footer .fine{margin-top:10px;font-size:14px}
 
 <script>
 var WORKER_URL = "https://app-idea-pack-checkout.codecrafix.workers.dev";
+document.querySelectorAll('a[href="https://rzp.io/rzp/VeTE3yld"]').forEach(function(a){
+  a.addEventListener('click', function(){
+    if(window.fbq) fbq('track', 'InitiateCheckout', {value: 199, currency: 'INR', content_name: 'App Idea Pack'});
+  });
+});
 function startDownload(url){
+  if(window.fbq) fbq('track', 'Purchase', {value: 199, currency: 'INR', content_name: 'App Idea Pack'});
   var spin = document.getElementById('spin'); if(spin) spin.style.display = 'none';
   var btn = document.getElementById('dlBtn');
   btn.href = url; btn.classList.remove('hidden');
