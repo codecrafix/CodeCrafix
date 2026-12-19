@@ -368,13 +368,13 @@
   .ccp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:-64px;padding:0 14px;position:relative;z-index:2}
   .ccp-card{background:#fff;border:1px solid #E5ECF3;border-radius:20px;padding:28px 18px 22px;box-shadow:0 18px 40px rgba(11,18,32,.13);display:flex;flex-direction:column;position:relative}
   .ccp-card.pop{border:2px solid #16A34A;box-shadow:0 24px 48px rgba(22,163,74,.20)}
-  .ccp-badge{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16A34A,#22C55E);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.12em;padding:7px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 18px rgba(22,163,74,.35)}
-  .ccp-head{margin:-28px -18px 18px;padding:24px 18px 16px;border-radius:20px 20px 0 0;text-align:center}
-  .ccp-grid .ccp-card:nth-child(1) .ccp-head{background:linear-gradient(180deg,#E9F5EF,#F5FBF8)}
-  .ccp-grid .ccp-card:nth-child(2) .ccp-head{background:linear-gradient(180deg,#CFF2DC,#EAFBF1)}
-  .ccp-grid .ccp-card:nth-child(3) .ccp-head{background:linear-gradient(180deg,#E0F2F4,#F2FAFB)}
-  .ccp-grid .ccp-card:nth-child(4) .ccp-head{background:linear-gradient(180deg,#E4EAF7,#F2F5FC)}
-  .ccp-card.dark .ccp-head{background:linear-gradient(180deg,rgba(74,222,128,.16),rgba(74,222,128,.05))}
+  .ccp-badge{z-index:2;position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16A34A,#22C55E);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.12em;padding:7px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 18px rgba(22,163,74,.35)}
+  .ccp-head{margin:-28px -18px 18px;padding:26px 18px 20px;border-radius:20px 20px 0 0;text-align:center;border-bottom:2px solid #bfe3cf}
+  .ccp-grid .ccp-card:nth-child(1) .ccp-head{background:linear-gradient(180deg,#dcf2e5,#edf8f1)}
+  .ccp-grid .ccp-card:nth-child(2) .ccp-head{background:linear-gradient(180deg,#bfe9d2,#e2f5ea);border-bottom-color:#8fd3ae}
+  .ccp-grid .ccp-card:nth-child(3) .ccp-head{background:linear-gradient(180deg,#dcf2e5,#edf8f1)}
+  .ccp-grid .ccp-card:nth-child(4) .ccp-head{background:linear-gradient(180deg,#dcf2e5,#edf8f1)}
+  .ccp-card.dark .ccp-head{background:linear-gradient(180deg,#123524,#0e2a1d);border-bottom-color:#1f5c3d}
   .ccp-head .ccp-name{font-size:1.06rem}
   .ccp-note{text-align:center;color:#64748B;font-size:.9rem;margin:20px auto 0;line-height:1.55}
   .ccp-note b{color:#15803D}
@@ -430,10 +430,10 @@
       <div class="ccp-grid">
         <div class="ccp-card reveal">
           <div class="ccp-head"><div class="ccp-name">STARTER</div>
-          <div class="ccp-for">Pehla app publish karne ke liye</div></div>
+          <div class="ccp-for">Pehla app publish karne ke liye</div>
           <div class="ccp-fast"></div>
           <div class="ccp-price"><span class="ccp-amt">&#8377;999</span> <span class="ccp-per">one-time</span></div>
-          <div class="ccp-meta">Per app <b>&#8377;999</b></div>
+          <div class="ccp-meta">Per app <b>&#8377;999</b></div></div>
           <ul class="ccp-feat">
             <li><b>1 App Publish</b></li>
             <li>Listing + screenshots setup</li>
@@ -450,10 +450,10 @@
         <div class="ccp-card pop reveal">
           <span class="ccp-badge">SABSE ZYADA PASAND</span>
           <div class="ccp-head"><div class="ccp-name">CREATOR</div>
-          <div class="ccp-for">Regular publish karne walo ke liye</div></div>
+          <div class="ccp-for">Regular publish karne walo ke liye</div>
           <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
           <div class="ccp-price"><span class="ccp-amt">&#8377;1,499</span> <span class="ccp-per">one-time</span></div>
-          <div class="ccp-meta">Per app <b>&#8377;1,499</b></div>
+          <div class="ccp-meta">Per app <b>&#8377;1,499</b></div></div>
           <ul class="ccp-feat">
             <li><b>1 App Publish</b></li>
             <li><b>48 ghante me FAST publish</b> (priority queue)</li>
@@ -470,10 +470,10 @@
         </div>
         <div class="ccp-card reveal">
           <div class="ccp-head"><div class="ccp-name">GROWTH</div>
-          <div class="ccp-for">AdMob se kamai shuru karne ke liye</div></div>
+          <div class="ccp-for">AdMob se kamai shuru karne ke liye</div>
           <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
           <div class="ccp-price"><span class="ccp-amt">&#8377;1,999</span> <span class="ccp-per">one-time</span></div>
-          <div class="ccp-meta">Per app <b>&#8377;1,999</b> &middot; AdMob ke saath</div>
+          <div class="ccp-meta">Per app <b>&#8377;1,999</b> &middot; AdMob ke saath</div></div>
           <ul class="ccp-feat">
             <li><b>1 App + AdMob</b></li>
             <li>Listing + ASO setup</li>
@@ -488,10 +488,10 @@
         </div>
         <div class="ccp-card reveal">
           <div class="ccp-head"><div class="ccp-name">PRO</div>
-          <div class="ccp-for">Professionals &middot; clients ke app ke liye bhi</div></div>
+          <div class="ccp-for">Professionals &middot; clients ke app ke liye bhi</div>
           <div class="ccp-fast"><span>&#9889; FAST PUBLISH</span></div>
           <div class="ccp-price"><span class="ccp-amt">&#8377;2,499</span> <span class="ccp-per">one-time</span></div>
-          <div class="ccp-meta">Per app <b>&#8377;1,250</b> &middot; AdMob ke saath</div>
+          <div class="ccp-meta">Per app <b>&#8377;1,250</b> &middot; AdMob ke saath</div></div>
           <ul class="ccp-feat">
             <li><b>2 App + AdMob</b></li>
             <li>Listing + ASO setup</li>
@@ -506,10 +506,10 @@
         </div>
         <div class="ccp-card dark reveal">
           <div class="ccp-head"><div class="ccp-name">CUSTOM</div>
-          <div class="ccp-for">Bulk ke liye &middot; zyada apps walo ke liye</div></div>
+          <div class="ccp-for">Bulk ke liye &middot; zyada apps walo ke liye</div>
           <div class="ccp-fast"></div>
           <div class="ccp-price"><span class="ccp-amt">Custom Rate</span></div>
-          <div class="ccp-meta">Rate <b>baat karke</b> tay hoga</div>
+          <div class="ccp-meta">Rate <b>baat karke</b> tay hoga</div></div>
           <ul class="ccp-feat">
             <li><b>Bulk Publish</b> &mdash; zyada apps ke liye</li>
             <li>Sab par <b>AdMob setup</b></li>
