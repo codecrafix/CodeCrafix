@@ -298,26 +298,24 @@
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
   var PACKS = {
     starter: { name: 'Starter Pack', price: 799, pub: 1, tr: 0, admob: false, fast: false },
-    creator: { name: 'Creator Pack', price: 999, pub: 2, tr: 2, admob: false, fast: true },
-    growth: { name: 'Growth Pack', price: 1499, pub: 2, tr: 2, admob: true, fast: true },
-    pro: { name: 'Pro Pack', price: 1999, pub: 4, tr: 4, admob: true, fast: true }
+    creator: { name: 'Creator Pack', price: 999, pub: 1, tr: 0, admob: false, fast: true },
+    growth: { name: 'Growth Pack', price: 1499, pub: 1, tr: 0, admob: true, fast: true },
+    pro: { name: 'Pro Pack', price: 1999, pub: 2, tr: 1, admob: true, fast: true }
   };
-  /* Plan system versions:
-     - PACKS_20261216: 16 Dec 2026 wale rate/terms (hosting 399, Creator/Growth/Pro 1 transfer FREE, Pro 3 publish).
-       17 Dec se pehle kharide pack par yahi chalega — purane customer ke terms nahi badlenge.
-     - NEW_PACKS (17 Dec 2026 se naye buyer): hosting 499/mahina per App, sab plan me transfer 599 per App,
-       Creator/Growth me free transfer NAHI, Pro me 2 publish + sirf 1 transfer FREE (phir 599 per App).
-     - Usse purane pack par purana PACKS quota hi chalega. */
+  /* 19 Dec 2026 Vivek ka order: SAB users (purane + naye) par NEW plan terms hi chalenge —
+     hosting/renewal 499/mahina per app, transfer Starter/Growth 599, Creator 499,
+     Pro 1 FREE phir 599, validity/quota/update final plan ke hisab se.
+     Purana system (399/199/free transfer) kahin nahi dikhega. Paid amount historical rahega. */
   var PACKS_20261216 = {
-    starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 399, trPrice: 499, upd: 1 },
-    creator: { price: 1499, pub: 2, tr: 1, validity: 15, hosting: 399, trPrice: 599, upd: 2 },
-    growth: { price: 1999, pub: 2, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 3 },
-    pro: { price: 2499, pub: 3, tr: 1, validity: 30, hosting: 399, trPrice: 599, upd: 5 }
+    starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 1 },
+    creator: { price: 1499, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 499, upd: 2 },
+    growth: { price: 1999, pub: 1, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
+    pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
   };
   var PACKS_20261217 = {
     starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 599, upd: 1 },
     creator: { price: 1499, pub: 1, tr: 0, validity: 15, hosting: 499, trPrice: 499, upd: 2 },
-    growth: { price: 1999, pub: 2, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
+    growth: { price: 1999, pub: 1, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
   };
   /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
@@ -328,7 +326,7 @@
     growth: { price: 1999, pub: 1, tr: 0, validity: 30, hosting: 499, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 499, trPrice: 599, upd: 5 }
   };
-  function packTerms(p) {
+  function packTermsOld(p) {
     if (!p || !NEW_PACKS[p.plan]) { return null; }
     var d = descOf(p), t = new Date(p.created_at).getTime();
     if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKS[p.plan]; }
@@ -336,16 +334,24 @@
     if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKS_20261216[p.plan]; }
     return null;
   }
+  function packTerms(p) {
+    if (!p || !NEW_PACKS[p.plan]) { return null; }
+    var o = packTermsOld(p), t = {};
+    for (var k in NEW_PACKS[p.plan]) { t[k] = NEW_PACKS[p.plan][k]; }
+    var paidM = descOf(p).match(/\[PAIDAMT:(\d+)\]/);
+    t.price = paidM ? parseInt(paidM[1], 10) : ((o && o.price) ? o.price : PACKS[p.plan].price);
+    return t;
+  }
   function isNewPack(p) { return !!packTerms(p); }
   function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
   function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; if (vt) { return new Date(vt + 'T23:59:59'); } var n = packTerms(p); if (!n) { return null; } var ld = liveDateOf(p); var ad = (descOf(p).match(/\[ACTIVATED:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; var t = ld ? new Date(ld + 'T00:00:00').getTime() : (ad ? new Date(ad + 'T00:00:00').getTime() : new Date(p.created_at).getTime()); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
   function hostingDueOf(p) { var ld2 = liveDateOf(p); var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
-  var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
+  var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹499', transfer: 'Transfer Add-on — ₹599' };
   var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓', expired: 'Expired' };
   function descOf(b) { return String((b && b.description) || ''); }
-  function isPackBuy(b) { return !!PACKS[b.plan] && descOf(b).indexOf('RZP:') === 0; }
+  function isPackBuy(b) { return !!PACKS[b.plan] && (descOf(b).indexOf('RZP:') === 0 || descOf(b).indexOf('[MANUAL:') >= 0); }
   function isAppRow(b) { return descOf(b).indexOf('PACKAPP:') === 0; }
   function appPackId(b) { var m = descOf(b).match(/^PACKAPP:([^\n]+)/); return m ? m[1].trim() : ''; }
   function liveDateOf(b) { var m = descOf(b).match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; }
@@ -518,8 +524,8 @@
       if (a.status === 'transferred') { return '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai — <b>hosting renewal khatm</b>, ab koi charge nahi.</span></div>'; }
       var ld = liveDateOf(a);
       if (a.status !== 'published' && !ld) { return ''; }
-      var hostAmt = (p && isNewPack(p)) ? specOf(p).hosting : 199;
-      var renewBtn = hostAmt === 199 ? '<a href="' + LINKS.renewal + '">Renew ₹199</a>' : '<a href="https://wa.me/916262262913?text=' + encodeURIComponent('Hi CodeCrafix! Meri hosting renewal ₹' + hostAmt + ' karni hai') + '" target="_blank" rel="noopener">Renew ₹' + hostAmt + ' — WhatsApp karo</a>';
+      var hostAmt = 499;
+      var renewBtn = '<a href="https://wa.me/916262262913?text=' + encodeURIComponent('Hi CodeCrafix! Meri hosting renewal ₹' + hostAmt + ' karni hai') + '" target="_blank" rel="noopener">Renew ₹' + hostAmt + ' — WhatsApp karo</a>';
       if (!ld) { return '<div class="d2-renew ok"><span>🟢 App Play Store par <b>LIVE</b> hai. Hosting renewal countdown yahan jald dikhega.</span></div>'; }
       var expiry = new Date(new Date(ld + 'T00:00:00').getTime() + 30 * 86400000);
       var leftMs = expiry.getTime() - Date.now();
@@ -561,7 +567,7 @@
       var open = we.getTime() - Date.now() > 0;
       return '<div class="d8-twin ' + (open ? 'open' : 'closed') + '" data-d8-twin="' + we.toISOString() + '">' +
         '<span class="d8-win-open" style="display:' + (open ? '' : 'none') + '">🟢 <b>Free Transfer window:</b> <span class="d8-cd" data-d8-cd="' + we.toISOString() + '">' + fmtCd(we.getTime() - Date.now()) + '</span> baki — is time me transfer FREE hai (plan quota se).</span>' +
-        '<span class="d8-win-closed" style="display:' + (open ? 'none' : '') + '">🔴 <b>Free transfer ka time khatm ho gaya</b> — ab transfer ke liye pehle app ka Renewal (₹199) karana hoga.<br><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></span></div>';
+        '<span class="d8-win-closed" style="display:' + (open ? 'none' : '') + '">🔴 <b>Free transfer ka time khatm ho gaya</b> — ab transfer ke liye pehle app ka Renewal (₹499) karana hoga.<br><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></span></div>';
     }
 
   /* ===== APP PLANS (19 Dec 2026) — app plan card + included console ===== */
@@ -599,7 +605,7 @@
     function summaryBox(p, P, vLeft, vExpired, trLeft) {
       var ve = P.isNew ? validityEndOf(p) : null;
       var hd = P.isNew ? hostingDueOf(p) : null;
-      var hostAmt = parseInt((descOf(p).match(/\[HOSTAMT:(\d+)\]/) || [])[1] || (P.isNew ? P.hosting : 199), 10);
+      var hostAmt = 499;
       var upd = (typeof updInfoOf === 'function') ? updInfoOf(p) : null;
       var rows = [];
       var pubD = liveDateOf(p);
@@ -608,7 +614,7 @@
       if (P.isNew && ve) { rows.push('<div>⏳ <b>Validity:</b> ' + (vExpired ? 'khatm ho gayi' : Math.max(0, Math.ceil(vLeft / 86400000)) + ' din bachi hai') + ' (' + fmtDate(ve) + ' tak)</div>'); }
       rows.push('<div>🗓️ <b>Hosting:</b> ₹' + hostAmt + ' / mahina per app' + (hd ? ' · agli due date <b>' + fmtDate(hd) + '</b>' : ' · app LIVE hone ke baad 30 din ke cycle se') + '</div>');
       rows.push('<div>🔄 <b>Update:</b> pehla update FREE, uske baad ₹299/update</div>');
-      rows.push('<div>🔁 <b>Transfer:</b> ' + (descOf(p).indexOf('[FREETRANSFER:') >= 0 ? '1 transfer FREE bacha hai' : (P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app')) + ' · apne console par transfer ke baad hosting khatm</div>');
+      rows.push('<div>🔁 <b>Transfer:</b> ' + ((P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app')) + ' · apne console par transfer ke baad hosting khatm</div>');
       return '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.9;font-size:.9rem;color:#33463b"><b style="color:#14532d">📋 Tumhara plan ek nazar me</b>' + rows.join('') + '</div>';
     }
     function packCard(p, myApps, isActive) {
@@ -635,7 +641,7 @@
         '<div class="d2-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="d2-stats"><div class="d2-stat"><b>' + left + ' / ' + P.pub + '</b>Publish bache hain</div>' + trStat + '<div class="d2-stat"><b>' + (P.admob ? (admobDoneOf(p) ? 'Ho gaya ✓' : 'Shamil hai') : 'Nahi hai') + '</b>AdMob setup</div></div>' +
         summaryBox(p, P, vLeft, vExpired, trLeft) + newBlock + transferWindowHtml(p) +
-        (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹199 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
+        (!P.isNew && live.some(function (a) { return !!liveDateOf(a) && a.status !== 'transferred'; }) ? '<div class="d2-host"><span>🗓️ <b>Console Hosting:</b> App LIVE hone ke baad har app ka <b>30 din ka cycle</b> chalta hai · Renewal: <b>₹499 / app</b></span><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></div>' : '');
       if (live.length) { html += live.map(function (a) { return appRowHtml(a, p); }).join(''); }
       else if (used > 0) {
         var pdDates = tagDatesOf(p, 'PACKDONE'); var pdLast = pdDates.length ? pdDates[pdDates.length - 1] : doneDateOf(p);
