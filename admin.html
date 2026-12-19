@@ -250,6 +250,10 @@ body{background:#eef3f0}
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   /* Price pack ke version se: naya pack naya rate (Growth 1999), purana buyer purana rate. */
   var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { var t = new Date(b.created_at).getTime(); return (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime()) ? 599 : 499; } return PRICE[b.plan] || 0; };
+  /* Vivek ke apne/admin/test accounts — revenue aur booking count me kabhi count nahi honge */
+  var OWN_EMAILS = ['barmanvivek0786@gmail.com','codecrafix.official@gmail.com','test@codecrafix.shop','mrvivekbarmansom@gmail.com','mispinki0786@gmail.com'];
+  var isOwnEmail = function (em) { return OWN_EMAILS.indexOf(String(em || '').toLowerCase().trim()) >= 0; };
+  var isOwnBk = function (b, profs) { var u = (profs && profs[b.user_id]) || {}; return isOwnEmail(u.email); };
   var tagDates = function (b, tag) { var out = [], re = new RegExp('\\[' + tag + ':(\\d{4}-\\d{2}-\\d{2})\\]', 'g'), m; var d = (b && b.description) || ''; while ((m = re.exec(d))) { out.push(m[1]); } return out; };
   var liveOf = function (b) { var m = ((b && b.description) || '').match(/\[LIVE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
   /* Updates: [UPD:date] har update par, [UPDCOUNT:n] admin ka set kiya total (override). */
@@ -295,17 +299,18 @@ body{background:#eef3f0}
     out.sort(function (x, y) { return x.r.due - y.r.due; });
     return out;
   };
-  var renewalPanelHtml = function (all, profs) {
-    var es = renewalEntries(all, profs);
+  var renewalPanelHtml = function (all, profs, includeOwn) {
+    var es = renewalEntries(all, profs).filter(function (e) { return includeOwn || !isOwnEmail(e.user && e.user.email); });
     var dueSoon = es.filter(function (e) { return e.r.daysLeft <= 7; }).length;
+    var dueNow = es.filter(function (e) { return e.r.daysLeft <= 0; }).length;
     var rows = es.map(function (e) {
       var dl = e.r.daysLeft;
-      var badge = dl < 0 ? '<span class="pill2 bad">🔴 Renewal DUE — ' + (-dl) + ' din late</span>' : (dl <= 7 ? '<span class="pill2 warn">⏳ Renewal me ' + dl + ' din bache</span>' : '<span class="pill2">🟢 Renewal me ' + dl + ' din bache</span>');
-      return '<p class="kv" style="border-top:1px dashed #e2e8f0;padding-top:8px">' + badge + ' <b>' + esc(e.name) + '</b> — ' + esc(e.user.full_name || '') + ' &lt;' + esc(e.user.email || '') + '&gt;' + (e.user.phone ? ' · ' + esc(e.user.phone) : '') +
+      var badge = dl < 0 ? '<span class="pill2 bad">🔴 Renewal DUE — ' + (-dl) + ' din late</span>' : (dl === 0 ? '<span class="pill2 bad">🔴 Renewal AAJ due hai</span>' : (dl <= 7 ? '<span class="pill2 warn">⏳ Renewal me ' + dl + ' din bache</span>' : '<span class="pill2">🟢 Renewal me ' + dl + ' din bache</span>'));
+      return '<p class="kv" style="border-top:1px dashed #e2e8f0;padding-top:8px;' + (dl <= 0 ? 'background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px' : dl <= 7 ? 'background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px' : '') + '">' + badge + ' <b>' + esc(e.name) + '</b> — ' + esc(e.user.full_name || '') + ' &lt;' + esc(e.user.email || '') + '&gt;' + (e.user.phone ? ' · ' + esc(e.user.phone) : '') +
         '<br>Plan: ' + esc(e.pack ? e.pack.plan : '-') + (e.c ? ' · Publish DONE ' + e.c.pubDone + '/' + e.c.pubTotal : '') + ' · LIVE: ' + e.r.live + ' · <b>Renewal due: ' + new Date(e.r.due).toLocaleDateString('en-GB') + '</b> (' + money(e.r.host) + '/30 din)' +
-        '<br>🔄 Updates: <b>' + e.upd.count + ' ho gaye</b>' + (e.upd.last ? ' · last update: ' + e.upd.last : ' · abhi koi update nahi') + (e.upd.dates.length ? ' · dates: ' + e.upd.dates.join(', ') : '') + '</p>';
+        '<br>🔄 Updates: <b>' + e.upd.count + ' ho gaye</b>' + (e.upd.last ? ' · last update: ' + e.upd.last : ' · abhi koi update nahi') + (e.upd.dates.length ? ' · dates: ' + e.upd.dates.join(', ') : '') + ' · ' + (e.upd.count === 0 ? '<b>pehla update FREE hai</b>' : 'agla update <b>' + money(299) + '</b>') + '</p>';
     }).join('');
-    return '<div class="card" style="margin-bottom:16px;border-color:' + (dueSoon ? '#fca5a5' : '#bbf7d0') + '"><h3 style="margin:0 0 4px">🔔 Renewal &amp; Update Notifications' + (dueSoon ? ' — <span style="color:#b91c1c">' + dueSoon + ' renewal due/jaldi due hai!</span>' : '') + '</h3>' +
+    return '<div class="card" style="margin-bottom:16px;border-color:' + (dueSoon ? '#fca5a5' : '#bbf7d0') + '"><h3 style="margin:0 0 4px">🔔 Renewal &amp; Update Notifications' + (dueNow ? ' — <span style="color:#b91c1c">' + dueNow + ' renewal DUE hai, paisa lena hai!</span>' : (dueSoon ? ' — <span style="color:#b91c1c">' + dueSoon + ' renewal jaldi due hai!</span>' : '')) + '</h3>' +
       (es.length ? rows : '<p class="kv">Abhi koi live app nahi hai — publish mark karte hi yahan renewal date aur update detail khud dikhne lagegi.</p>') + '</div>';
   };
 
@@ -650,14 +655,16 @@ body{background:#eef3f0}
       var paid = r[1].filter(function (o) { return o.status === 'paid'; }), rev = paid.reduce(function (a, o) { return a + Number(o.amount_inr); }, 0);
       var live = r[0].filter(function (p) { return p.is_published; }).length;
       var inbox = r[2].length + r[3].length + r[4].length;
-      var bkPend = r[9].filter(function (b) { return b.payment_status !== 'paid'; }).length;
       var profsD = {}; r[10].forEach(function (p) { profsD[p.id] = p; });
-      var renewDue = renewalEntries(r[9], profsD).filter(function (e) { return e.r.daysLeft <= 7; }).length;
+      var realBk = r[9].filter(function (b) { return !isOwnBk(b, profsD); });
+      var bkPend = realBk.filter(function (b) { return b.payment_status !== 'paid'; }).length;
+      var renewDue = renewalEntries(realBk, profsD).filter(function (e) { return e.r.daysLeft <= 7; }).length;
+      var realUsers = r[10].filter(function (p) { return !isOwnEmail(p.email); }).length;
       var card = function (n, label, t, alert) { return '<div class="card' + (alert && n > 0 ? ' alert' : '') + '" data-go="' + t + '"><b>' + n + '</b>' + label + '</div>'; };
       $('#view').innerHTML = '<h2 class="mb-1">Needs your attention</h2><div class="stat">' +
         card(r[5].length, 'reviews waiting for approval', 'reviews', true) + card(inbox, 'new messages / requests', 'inbox', true) + card(bkPend, 'bookings waiting for payment', 'bookings', true) + card(renewDue, '🔔 hosting renewal due / 7 din me due', 'bookings', true) + '</div>' +
         '<h2 class="mb-1">Overview</h2><div class="stat">' +
-        card(r[9].length, 'service bookings', 'bookings') + card(r[10].length, 'registered users', 'users') +
+        card(realBk.length, 'real bookings (admin/test chhodkar)', 'bookings') + card(realUsers, 'real registered users', 'users') +
         card(r[7].length, 'tutorials', 'tutorials') + card(r[8].length, 'blog posts', 'blog') + card(r[6].length, 'subscribers', 'subscribers') + '</div>';
       $('#view').onclick = function (e) { var c = e.target.closest('[data-go]'); if (c) { go(c.getAttribute('data-go')); } };
     });
@@ -739,9 +746,9 @@ body{background:#eef3f0}
   /* ---------- orders ---------- */
   function vOrders() {
     return api('/rest/v1/orders?select=*,products(title)&order=created_at.desc&limit=200').then(function (l) {
-      var paid = l.filter(function (o) { return o.status === 'paid'; }), rev = paid.reduce(function (a, o) { return a + Number(o.amount_inr); }, 0);
+      var paid = l.filter(function (o) { return o.status === 'paid' && !isOwnEmail(o.buyer_email); }), rev = paid.reduce(function (a, o) { return a + Number(o.amount_inr); }, 0);
       var STs = ['created', 'paid', 'failed', 'refunded'];
-      $('#view').innerHTML = '<div class="stat"><div class="card"><b>' + paid.length + '</b>paid orders</div><div class="card"><b>' + money(rev) + '</b>revenue</div><div class="card"><b>' + l.length + '</b>all attempts</div></div>' +
+      $('#view').innerHTML = '<div class="stat"><div class="card"><b>' + paid.length + '</b>real paid orders</div><div class="card"><b>' + money(rev) + '</b>real revenue</div><div class="card"><b>' + l.length + '</b>all attempts</div></div>' +
         (l.map(function (o) {
           return '<div class="card item"><div class="grow"><h3>' + esc((o.products && o.products.title) || 'Product') + ' &middot; ' + money(o.amount_inr) + '</h3><div class="mt-1"><span class="pill2 ' + (o.status === 'paid' ? '' : o.status === 'created' ? 'warn' : 'bad') + '">' + o.status + '</span></div>' +
             '<p class="kv"><b>Buyer:</b> ' + esc(o.buyer_name || '') + ' &lt;' + esc(o.buyer_email) + '&gt;</p><p class="kv"><b>Razorpay:</b> ' + esc(o.razorpay_payment_id || o.razorpay_order_id || '-') + ' &middot; ' + new Date(o.created_at).toLocaleString() + '</p>' +
@@ -783,6 +790,7 @@ body{background:#eef3f0}
         '<p class="kv"><b>Email:</b> ' + esc(u.email || g.uid) + '</p>' +
         (u.phone ? '<p class="kv"><b>Phone:</b> ' + esc(u.phone) + '</p>' : '') +
         '<p class="kv"><b>Bookings:</b> ' + g.bookings.length + ' &middot; <b>Plan:</b> ' + esc(plans.join(', ')) + '</p>' +
+        (isOwnEmail(u.email) ? '<div class="mt-1"><span class="pill2 warn">Admin / Test account — revenue me count nahi hota</span></div>' : '') +
         '<div class="mt-1">' + statuses.map(function (st) { return '<span class="pill2' + (st === 'published' || st === 'completed' ? '' : ' warn') + '">' + esc(st) + '</span>'; }).join('') +
         (pend ? '<span class="pill2 warn">payment pending: ' + pend + '</span>' : '<span class="pill2">payment paid</span>') + '</div>' +
         '<div class="acts"><button class="btn btn-primary btn-sm" ' + attr + '="' + esc(g.uid) + '" type="button">Is user ki bookings dekho →</button></div>' +
@@ -806,18 +814,20 @@ body{background:#eef3f0}
     ]).then(function (res) {
       var l = res[0].filter(function (b) { return !isAppPlanBk(b); }), profs = {};
       res[1].forEach(function (p) { profs[p.id] = p; });
-      var paid = l.filter(function (b) { return b.payment_status === 'paid'; });
+      var realL = l.filter(function (b) { return !isOwnBk(b, profs); });
+      var paid = realL.filter(function (b) { return b.payment_status === 'paid'; });
       var rev = paid.reduce(function (a, b) { return a + priceOfBk(b); }, 0);
-      var pend = l.filter(function (b) { return b.payment_status !== 'paid'; }).length;
+      var pend = realL.filter(function (b) { return b.payment_status !== 'paid'; }).length;
       var groups = groupUsers(l, profs);
       var sel = consoleUid ? groups.filter(function (g) { return String(g.uid) === String(consoleUid); })[0] : null;
       if (consoleUid && !sel) { consoleUid = null; }
       if (sel) {
         $('#view').innerHTML = userDetailHead(sel, 'data-cback', 'Console Bookings') +
-          renewalPanelHtml(sel.bookings, profs) +
+          renewalPanelHtml(sel.bookings, profs, true) +
           sel.bookings.map(function (b) { return bookingCard(b, profs, l, { hideUser: true }); }).join('');
       } else {
-        $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>paid bookings</div><div class="card"><b>' + money(rev) + '</b>booking revenue</div><div class="card"><b>' + pend + '</b>payment pending</div><div class="card"><b>' + l.length + '</b>total bookings</div></div>' +
+        $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>real paid bookings</div><div class="card"><b>' + money(rev) + '</b>real revenue (asal client se aaya paisa)</div><div class="card"><b>' + pend + '</b>real payment pending</div><div class="card"><b>' + realL.length + '</b>real total bookings</div></div>' +
+          '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki booking neeche list me dikhegi, par upar ke number aur revenue me count nahi hoti.</p>' +
           renewalPanelHtml(l, profs) +
           '<h2 class="mb-1">User chuno — usi ki bookings khulengi</h2>' + userListCards(groups, 'data-cuser');
       }
@@ -835,8 +845,9 @@ body{background:#eef3f0}
       var all = res[0], profs = {};
       res[1].forEach(function (p) { profs[p.id] = p; });
       var apps = all.filter(isAppPlanBk);
+      var realApps = apps.filter(function (b) { return !isOwnBk(b, profs); });
       var totalAdv = 0, totalBal = 0, liveN = 0;
-      apps.forEach(function (b) { totalAdv += appPay(b, 'ADV').amt; totalBal += appPay(b, 'BAL').amt; if (appStageOf(b) === 'live' || appStageOf(b) === 'handover') { liveN++; } });
+      realApps.forEach(function (b) { totalAdv += appPay(b, 'ADV').amt; totalBal += appPay(b, 'BAL').amt; if (appStageOf(b) === 'live' || appStageOf(b) === 'handover') { liveN++; } });
       var userOpts = res[1].map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.full_name || '(no name)') + ' — ' + (p.email || '') + (p.phone ? ' — ' + p.phone : '')) + '</option>'; }).join('');
       var planOpts = Object.keys(APPPLANS).map(function (k) { var P = APPPLANS[k]; return '<option value="' + k + '">' + esc(P.name + ' — ' + money(P.price) + ' (included console: ' + P.consoleName + ')') + '</option>'; }).join('');
       var form = '<div class="card" style="padding:16px;margin-bottom:16px"><h3 style="margin:0 0 10px">➕ Nayi App Booking</h3>' +
@@ -892,8 +903,8 @@ body{background:#eef3f0}
           myCards.map(function (b) { return cardsById[b.id] || ''; }).join('');
       } else {
         $('#view').innerHTML = '<h2 class="mb-1">App Bookings</h2><div class="stat">' +
-          '<div class="card"><b>' + apps.length + '</b>app bookings</div><div class="card"><b>' + money(totalAdv) + '</b>advance aaya</div>' +
-          '<div class="card"><b>' + money(totalBal) + '</b>baki payment aaya</div><div class="card"><b>' + liveN + '</b>publish complete</div></div>' +
+          '<div class="card"><b>' + realApps.length + '</b>real app bookings</div><div class="card"><b>' + money(totalAdv) + '</b>real advance aaya</div>' +
+          '<div class="card"><b>' + money(totalBal) + '</b>real baki payment aaya</div><div class="card"><b>' + liveN + '</b>real publish complete</div></div>' + '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki app booking upar ke number aur paise me count nahi hoti.</p>' +
           form + (apps.length ? '<h2 class="mb-1">User chuno — usi ki app bookings khulengi</h2>' + userListCards(agroups, 'data-auser') : '<div class="empty-state">Abhi koi app booking nahi hai. Upar se pehli booking banao.</div>');
       }
       document.querySelectorAll('[data-auser]').forEach(function (btn) { btn.onclick = function () { appUid = btn.getAttribute('data-auser'); show(); }; });
