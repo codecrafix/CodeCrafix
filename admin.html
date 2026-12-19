@@ -227,21 +227,23 @@ body{background:#eef3f0}
   var SETS = [['announcement', 'Announcement banner text (leave empty to hide)'], ['contact_email', 'Contact email'], ['whatsapp', 'WhatsApp link or number'], ['youtube', 'YouTube channel link'], ['instagram', 'Instagram link']];
   var S = null; try { S = JSON.parse(sessionStorage.getItem('cf_sess') || 'null'); } catch (e) {}
   var tab = 'dash';
-  var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 199, transfer: 499 };
-  var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 2, tr: 2, admob: false }, growth: { pub: 2, tr: 2, admob: true }, pro: { pub: 4, tr: 4, admob: true } };
-  /* Plan versions: 17 Dec 2026 se naye buyer par NEW_PACKQ (hosting 499, transfer 599 per App,
-     Creator/Growth free transfer nahi, Pro 2 publish + 1 transfer FREE). 17 Dec se pehle ke
-     new-system pack par PACKQ_20261216 (hosting 399, 1 transfer FREE, Pro 3 publish) hi chalega —
-     purane customer ke terms nahi badlenge. Usse purane pack par PACKQ. */
-  var PACKQ_20261216 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 399, trPrice: 499, upd: 1 }, creator: { price: 1499, pub: 2, tr: 1, admob: false, validity: 15, hosting: 399, trPrice: 599, upd: 2 }, growth: { price: 1999, pub: 2, tr: 1, admob: true, validity: 30, hosting: 399, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 3, tr: 1, admob: true, validity: 30, hosting: 399, trPrice: 599, upd: 5 } };
-  var PACKQ_20261217 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 2, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 499, transfer: 599 };
+  var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 1, tr: 0, admob: false }, growth: { pub: 1, tr: 0, admob: true }, pro: { pub: 2, tr: 1, admob: true } };
+  /* 19 Dec 2026 Vivek ka order: SAB users (purane + naye) par NEW plan terms hi chalenge —
+     hosting/renewal 499/mahina per app, transfer Starter/Growth 599, Creator 499,
+     Pro 1 FREE phir 599, validity/quota/update final plan ke hisab se.
+     Purana system (399 hosting / 199 renewal / free transfer) kahin nahi dikhega.
+     Sirf asal paid amount revenue me waisa hi rahega (price historical). */
+  var PACKQ_20261216 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  var PACKQ_20261217 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
   /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
      Usse pehle kharide Growth pack par 2 publish hi rahega. */
   var NEW_PACKQ = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
-  var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
+  var packTermsOldBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
+  var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var o = packTermsOldBk(b); var t = {}; for (var k in NEW_PACKQ[b.plan]) { t[k] = NEW_PACKQ[b.plan][k]; } t.price = (o && o.price) ? o.price : (PRICE[b.plan] || t.price); return t; };
   var isNewPackBk = function (b) { return !!packTermsBk(b); };
   var specBk = function (b) { return packTermsBk(b) || PACKQ[b.plan]; };
-  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var actD = activatedOf(b); var vt0 = ld ? t : (actD ? new Date(actD + 'T00:00:00').getTime() : t); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(vt0 + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(parseInt(manualTagOf(b, 'HOSTAMT') || n.hosting, 10)) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
+  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var actD = activatedOf(b); var vt0 = ld ? t : (actD ? new Date(actD + 'T00:00:00').getTime() : t); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(vt0 + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: pehla FREE, phir ' + money(299) + '/update'; };
   var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
   var todayIso = function () { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
@@ -249,7 +251,7 @@ body{background:#eef3f0}
   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && ((b.description || '').indexOf('RZP:') === 0 || (b.description || '').indexOf('[MANUAL:') >= 0); };
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   /* Price pack ke version se: naya pack naya rate (Growth 1999), purana buyer purana rate. */
-  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { var t = new Date(b.created_at).getTime(); return (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime()) ? 599 : 499; } if (b.plan === 'renewal') { var rt = new Date(b.created_at).getTime(); return (!isNaN(rt) && rt >= new Date('2026-12-19T00:00:00+05:30').getTime()) ? 499 : 199; } return PRICE[b.plan] || 0; };
+  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { return 599; } if (b.plan === 'renewal') { return 499; } return PRICE[b.plan] || 0; };
   /* Vivek ke apne/admin/test accounts — revenue aur booking count me kabhi count nahi honge */
   var OWN_EMAILS = ['barmanvivek0786@gmail.com','codecrafix.official@gmail.com','test@codecrafix.shop','mrvivekbarmansom@gmail.com','mispinki0786@gmail.com'];
   var isOwnEmail = function (em) { return OWN_EMAILS.indexOf(String(em || '').toLowerCase().trim()) >= 0; };
@@ -286,7 +288,7 @@ body{background:#eef3f0}
   var renewalOf = function (b, pack) {
     var ld = liveOf(b); if (!ld || b.status === 'transferred' || b.status === 'cancelled' || b.status === 'expired') { return null; }
     var due = new Date(ld + 'T00:00:00').getTime() + 30 * 86400000;
-    var host = parseInt(manualTagOf(b, 'HOSTAMT') || (pack && manualTagOf(pack, 'HOSTAMT')) || (pack && isNewPackBk(pack) ? specBk(pack).hosting : 199), 10);
+    var host = 499;
     return { live: ld, due: due, daysLeft: Math.ceil((due - Date.now()) / 86400000), host: host };
   };
   /* Renewal + update notification panel data: har live app/pack ek entry. */
@@ -451,7 +453,7 @@ body{background:#eef3f0}
         var g = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
         var mEmail = g('mb-email').toLowerCase(), mName = g('mb-name'), mPhone = g('mb-phone'), mPlan = g('mb-plan');
         var mAmt = parseInt(g('mb-amt') || '0', 10), mApp = g('mb-app'), mPkg = g('mb-pkg'), mPub = g('mb-pub'), mHost = g('mb-host'), mValid = g('mb-valid');
-        var mFree = document.getElementById('mb-free') && document.getElementById('mb-free').checked;
+        var mFree = mPlan === 'pro' && document.getElementById('mb-free') && document.getElementById('mb-free').checked; mHost = '499';
         if (!mEmail || mEmail.indexOf('@') < 0) { alert('Client ka sahi email likho — login par usi email se dashboard me plan dikhega.'); return; }
         if (!mAmt || mAmt <= 0) { alert('Kitna paisa aaya hai wo likho.'); return; }
         if (!(await cfConfirm(mName + ' (' + mEmail + ') ki ' + mPlan + ' booking ' + money(mAmt) + ' paid add karna hai? Revenue me count hogi.'))) { return; }
@@ -464,7 +466,7 @@ body{background:#eef3f0}
           var exist = rr[1].filter(function (b) { return manualEmailOf(b) === mEmail && b.plan === mPlan; })[0];
           var desc = '[MANUAL:1][MANUALEMAIL:' + mEmail + '][MANUALNAME:' + mName + '][MANUALPHONE:' + mPhone + '][PAIDAMT:' + mAmt + ']' +
             (mHost ? '[HOSTAMT:' + mHost + ']' : '') + (mValid ? '[VALIDTILL:' + mValid + ']' : '') + (mFree ? '[FREETRANSFER:1]' : '') +
-            ' [NEWPLAN:2026-12-16]' + (mPub ? ' [LIVE:' + mPub + '] [PACKDONE:' + mPub + ']' : '') +
+            ' [NEWPLAN:2026-12-18]' + (mPub ? ' [LIVE:' + mPub + '] [PACKDONE:' + mPub + ']' : '') +
             '\nManual booking — paisa website ke bahar aaya (UPI/QR). App: ' + mApp + (mPkg ? ' (' + mPkg + ')' : '');
           if (exist) { /* dobara add = wahi booking update, revenue double nahi; purane update tags bache rahenge */
             var keep = ((exist.description || '').match(/\[(UPD|UPDCOUNT|ADMOBDONE):[^\]]*\]/g) || []).join(' ');
@@ -913,9 +915,9 @@ body{background:#eef3f0}
           '<label>App naam<input class="input" id="mb-app" value="SAMEDAYDONE"></label>' +
           '<label>Package naam<input class="input" id="mb-pkg" value="com.samedaydone.app"></label>' +
           '<label>App publish date<input class="input" id="mb-pub" type="date" value="2026-12-16"></label>' +
-          '<label>Hosting ₹/mahina<input class="input" id="mb-host" type="number" min="0" value="399"></label>' +
+          '<label>Hosting ₹/mahina<input class="input" id="mb-host" type="number" min="0" value="499"></label>' +
           '<label>Validity kab tak<input class="input" id="mb-valid" type="date" value="2026-12-31"></label>' +
-          '<label style="align-self:end"><input type="checkbox" id="mb-free" checked> 1 transfer FREE</label>' +
+          '<label style="align-self:end"><input type="checkbox" id="mb-free"> 1 transfer FREE (sirf Pro plan me)</label>' +
           '</div><div class="acts"><button class="btn btn-primary" data-mbadd="1" type="button">Manual Booking Add Karo</button></div></div>' +
           renewalPanelHtml(l, profs) +
           '<h2 class="mb-1">User chuno — usi ki bookings khulengi</h2>' + userListCards(groups, 'data-cuser');
