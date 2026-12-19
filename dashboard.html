@@ -338,9 +338,9 @@
   }
   function isNewPack(p) { return !!packTerms(p); }
   function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
-  function validityEndOf(p) { var n = packTerms(p); if (!n) { return null; } var t = new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
+  function validityEndOf(p) { var n = packTerms(p); if (!n) { return null; } var ld = descOf(p).indexOf('[APPPLANLINK:') >= 0 ? liveDateOf(p) : null; var t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
-  function hostingDueOf(p) { var t = new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
+  function hostingDueOf(p) { var ld2 = descOf(p).indexOf('[APPPLANLINK:') >= 0 ? liveDateOf(p) : null; var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
   var LEGACY_LABEL = { standard: 'Play Publishing Standard — ₹799/mo', admob: 'Publishing + AdMob — ₹1,499/mo', renewal: 'Console Renewal — ₹199', transfer: 'Transfer Add-on — ₹499' };
   var STATUS_LABEL = { booked: 'Details mil gayi', 'in-progress': 'Kaam chal raha hai', published: 'LIVE ✓', completed: 'Complete', cancelled: 'Cancelled', transferred: 'Transferred ✓', expired: 'Expired' };
@@ -562,6 +562,39 @@
         '<span class="d8-win-open" style="display:' + (open ? '' : 'none') + '">🟢 <b>Free Transfer window:</b> <span class="d8-cd" data-d8-cd="' + we.toISOString() + '">' + fmtCd(we.getTime() - Date.now()) + '</span> baki — is time me transfer FREE hai (plan quota se).</span>' +
         '<span class="d8-win-closed" style="display:' + (open ? 'none' : '') + '">🔴 <b>Free transfer ka time khatm ho gaya</b> — ab transfer ke liye pehle app ka Renewal (₹199) karana hoga.<br><a href="' + LINKS.renewal + '" target="_blank" rel="noopener">Renewal Buy Karo →</a></span></div>';
     }
+
+  /* ===== APP PLANS (19 Dec 2026) — app plan card + included console ===== */
+  var APPPLANS = {
+    'app-simple': { name: 'Simple App', price: 5000, consoleName: 'Starter Pack ₹999' },
+    'app-business': { name: 'Business App', price: 10000, consoleName: 'Creator Pack ₹1,499' },
+    'app-growth': { name: 'Growth App', price: 15000, consoleName: 'Growth Pack ₹1,999' }
+  };
+  var APP_STAGE_LBL = { 'advance-pending': 'Advance pending', working: 'Kaam chal raha hai', ready: 'App ready', review: 'Review me hai', live: 'Publish Complete / Live ✓', handover: 'Handover ho gaya ✓' };
+  function isAppPlan(b) { return !!APPPLANS[b && b.plan]; }
+  function appTagOf(b, tag) { var m = descOf(b).match(new RegExp('\\[' + tag + ':([^\\]]+)\\]')); return m ? m[1] : null; }
+  function appPayOf(b, tag) { var v = appTagOf(b, tag); if (!v) { return { amt: 0, date: '' }; } var x = v.split(':'); return { amt: Number(x[0]) || 0, date: x[1] || '' }; }
+  function appPlanCard(b) {
+    var P = APPPLANS[b.plan];
+    var adv = appPayOf(b, 'ADV'), bal = appPayOf(b, 'BAL');
+    var paidAmt = adv.amt + bal.amt, baki = Math.max(0, P.price - paidAmt);
+    var stage = appTagOf(b, 'APPSTAGE') || 'advance-pending';
+    var stages = ['advance-pending', 'working', 'ready', 'review', 'live', 'handover'];
+    var idx = stages.indexOf(stage); if (idx < 0) { idx = 0; }
+    var pub = appTagOf(b, 'PUBLISHED'), delivery = appTagOf(b, 'DELIVERY');
+    var steps = stages.map(function (st, i) {
+      var cls = i < idx ? 'done' : (i === idx ? 'now' : '');
+      return '<div class="step ' + cls + '"><span class="dot">' + (i < idx ? '✓' : (i + 1)) + '</span><span class="lbl">' + esc(APP_STAGE_LBL[st]) + '</span></div>';
+    }).join('');
+    return '<div class="bk" style="border:2px solid #16a34a">' +
+      '<div class="row"><b>📱 ' + esc(b.app_name || P.name) + '</b><span class="pill ' + (stage === 'live' || stage === 'handover' ? 'green' : 'amber') + '">' + esc(APP_STAGE_LBL[stage] || stage) + '</span></div>' +
+      '<div class="meta"><b>' + esc(P.name) + ' — ' + inr(P.price) + '</b> · Included console plan: <b>' + esc(P.consoleName) + '</b>' +
+      (pub ? '<br>✅ <b>Publish Complete:</b> ' + fmtDate(pub + 'T00:00:00') + ' — console plan ACTIVE hai, neeche uska card dekho (validity + hosting countdown wahi hai).' : '<br>Console plan app publish hote hi active hoga.') +
+      (delivery && !pub ? '<br>🗓️ Delivery date: <b>' + fmtDate(delivery + 'T00:00:00') + '</b>' : '') +
+      '<br>💰 Advance diya: <b>' + inr(adv.amt) + '</b>' + (adv.date ? ' (' + fmtDate(adv.date + 'T00:00:00') + ')' : '') +
+      ' · Baki payment diya: <b>' + inr(bal.amt) + '</b>' + (bal.date ? ' (' + fmtDate(bal.date + 'T00:00:00') + ')' : '') +
+      ' · <b>Bacha hua: ' + inr(baki) + '</b>' + (baki > 0 ? ' (app ready par dena hai, uske baad code/database handover)' : ' — pura payment ho gaya ✓') +
+      '</div><div class="trk"><h4>📍 App Progress</h4><div class="steps">' + steps + '</div></div></div>';
+  }
     function packCard(p, myApps, isActive) {
       var P = specOf(p);
       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
@@ -569,7 +602,7 @@
       var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
       var trLeft = Math.max(0, P.tr - transferred);
       var pct = Math.min(100, Math.round(used / P.pub * 100));
-      var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
+      var badges = (isActive ? '<span class="d2-badge" style="background:#16a34a;color:#fff">● ACTIVE</span>' : '') + (descOf(p).indexOf('[APPPLANLINK:') >= 0 ? '<span class="d2-badge blue">App plan ke saath included</span>' : '') + (P.fast ? '<span class="d2-badge">⚡ FAST</span>' : '') + (P.admob ? '<span class="d2-badge blue">AdMob</span>' : '');
       var trStat = P.tr > 0 ? '<div class="d2-stat"><b>' + trLeft + ' / ' + P.tr + '</b>Free transfer bache</div>' : '<div class="d2-stat"><b>₹' + (P.trPrice || 499) + '</b>Transfer charge</div>';
       var vLeft = validityLeftMs(p), vExpired = P.isNew && vLeft !== null && vLeft <= 0;
       if (vExpired) { left = 0; }
@@ -647,8 +680,10 @@
       if (!ROWS.length) { box.innerHTML = '<div class="empty">Abhi tak koi order nahi hai.<br>Niche se apna pehla pack lo — app publish karwana ab bahut asaan hai.</div>'; renderAppForm(); return; }
       var packs = ROWS.filter(isPackBuy);
       var apps = ROWS.filter(isAppRow);
-      var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b); });
+      var appPlans = ROWS.filter(isAppPlan);
+      var others = ROWS.filter(function (b) { return !isPackBuy(b) && !isAppRow(b) && !isAppPlan(b); });
       var html = '';
+      if (appPlans.length) { html += '<h3 style="margin:4px 0 10px;font-size:1.05rem;color:#33463b">📱 Mera App Plan</h3>' + appPlans.map(appPlanCard).join('') + '<h3 style="margin:22px 0 10px;font-size:1.05rem;color:#33463b">🖥️ Console Plan</h3>'; }
       var actIdx = -1;
       packs.forEach(function (p, i) { if (actIdx < 0 && p.status !== 'expired') { actIdx = i; } });
       var histShown = false;
