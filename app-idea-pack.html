@@ -19,7 +19,7 @@ h1{text-align:center;font-size:clamp(28px,7.5vw,40px);font-weight:800;line-heigh
 h1 .hl{color:#4ade80}
 .sub{text-align:center;color:#a9c4b4;font-size:16px;margin-top:10px}
 .hero{position:relative;margin-top:18px;border-radius:18px;overflow:hidden}
-.hero img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center}
+.hero img{width:100%;height:auto;object-fit:contain}
 .tag{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px}
 .tag i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;box-shadow:0 0 8px #22c55e}
 .lang{position:absolute;top:12px;right:12px;background:#16a34a;color:#fff;font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px}
@@ -45,8 +45,8 @@ h2{font-size:20px;font-weight:800;margin-bottom:12px}
 .check li{padding:7px 0;font-size:16px;color:#e6f2ea}
 .check li:before{content:"✓ ";color:#4ade80;font-weight:800}
 .check li b{color:#fff}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gallery img{border-radius:16px;width:100%;height:100%;object-fit:cover}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.gallery img{border-radius:16px;width:100%;height:auto;object-fit:contain}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .step{background:#0a1810;border:1px solid #1e3a2a;border-radius:16px;padding:14px 8px;text-align:center}
 .step .ic{font-size:22px}
@@ -82,7 +82,7 @@ footer{text-align:center;color:#5f7a6a;font-size:12.5px;padding:4px 0 0}
 <h1>App Idea Pack<br><span class="hl">50 App Ideas + Roadmap</span></h1>
 <p class="sub">App banana hai par idea nahi mil raha? 50 tayyar app ideas, har idea ka earning model aur Play Store tak ka poora roadmap — ek hi pack me.</p>
 <div class="hero">
-<img src="app-idea-4x5.jpg" alt="App Idea Pack" fetchpriority="high">
+<picture><source media="(min-width:900px)" srcset="app-idea-1x1.jpg"><img src="app-idea-4x5.jpg" alt="App Idea Pack" fetchpriority="high"></picture>
 <span class="tag"><i></i>Turant Download</span>
 <span class="lang">हिंदी + English</span>
 </div>
