@@ -103,8 +103,13 @@ body{background:#eef3f0}
 .card{border-radius:16px}
 .item{border-radius:16px;padding:16px}
 .btn{min-height:40px}
+.menu-btn{display:none}
 @media(max-width:820px){
  .shell{display:block}
+ .menu-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:10px;min-height:44px}
+ #tabs{display:none}
+ #tabs.open{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible;padding:12px 2px 6px}
+ #tabs.open .filter-btn{width:100%;white-space:normal;padding:13px 14px;font-size:1rem}
  .side{position:sticky;top:0;height:auto;z-index:50;padding:14px 12px 10px;box-shadow:0 8px 20px rgba(13,31,22,.25)}
  .brand{font-size:1.1rem;margin:0 4px}
  .brand-sub{display:none}
@@ -143,6 +148,7 @@ body{background:#eef3f0}
     <aside class="side">
       <div class="brand">CodeCrafix</div>
       <p class="brand-sub">Admin Panel</p>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="tabs">&#9776; Menu</button>
       <nav class="tabs" id="tabs">
         <button class="filter-btn active" data-t="dash" type="button">&#128202; Dashboard</button>
         <button class="filter-btn" data-t="bookings" type="button">&#129534; Bookings</button>
@@ -588,7 +594,9 @@ body{background:#eef3f0}
     Array.prototype.forEach.call(document.querySelectorAll('#tabs .filter-btn'), function (x) { x.classList.toggle('active', x.getAttribute('data-t') === t); });
     show();
   }
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { go(b.getAttribute('data-t')); } });
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { var tb = $('#tabs'); tb.classList.remove('open'); var mb = $('#menu-btn'); if (mb) { mb.setAttribute('aria-expanded', 'false'); } go(b.getAttribute('data-t')); } });
+  var menuBtn = $('#menu-btn');
+  if (menuBtn) { menuBtn.onclick = function () { var tb = $('#tabs'); var open = tb.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }; }
   function show() {
     var v = $('#view'); v.onclick = null; v.innerHTML = '<div class="empty-state">Loading…</div>';
     ({ dash: vDash, bookings: vBookings, users: vUsers, inbox: vInbox, reviews: vReviews, tutorials: vTutorials, blog: vBlog, subscribers: function () { box = 'newsletter_subscribers'; return vInbox(); }, settings: vSettings })[tab]().catch(function (er) { v.innerHTML = '<div class="form-msg err">' + esc(er.message) + '</div>'; });
@@ -731,6 +739,32 @@ body{background:#eef3f0}
   }
 
   /* ---------- users (registered profiles) ---------- */
+  var ADMIN_EMAIL = 'barmanvivek0786@gmail.com';
+  function isSelfUser(p) {
+    if (!p) { return false; }
+    if (p.email && String(p.email).toLowerCase() === ADMIN_EMAIL) { return true; }
+    if (S && S.user && S.user.id && p.id === S.user.id) { return true; }
+    return false;
+  }
+  function deleteUserComplete(p) {
+    var em = p.email ? encodeURIComponent(p.email) : null;
+    var best = function (path) { return api(path, { method: 'DELETE' }).catch(function () { return null; }); };
+    var steps = [];
+    if (em) {
+      steps.push(best('/rest/v1/contact_messages?email=eq.' + em));
+      steps.push(best('/rest/v1/custom_orders?email=eq.' + em));
+      steps.push(best('/rest/v1/app_submissions?email=eq.' + em));
+      steps.push(best('/rest/v1/reviews?email=eq.' + em));
+      steps.push(best('/rest/v1/newsletter_subscribers?email=eq.' + em));
+    }
+    return Promise.all(steps)
+      .then(function () { return api('/rest/v1/bookings?user_id=eq.' + p.id, { method: 'DELETE' }); })
+      .then(function () { return api('/rest/v1/profiles?id=eq.' + p.id, { method: 'DELETE', prefer: 'return=representation' }); })
+      .then(function (rows) {
+        if (!rows || !rows.length) { throw new Error('User delete nahi hua — Supabase policy admin ko profiles delete allow nahi kar rahi. SQL policy lagani hogi.'); }
+        return rows;
+      });
+  }
   var usersMode = 'list', profileUid = null;
   function vUsers() {
     return Promise.all([
@@ -750,11 +784,25 @@ body{background:#eef3f0}
             (p.phone ? '<p class="kv"><b>Phone:</b> ' + esc(p.phone) + '</p>' : '') +
             (p.address ? '<p class="kv"><b>Address:</b> ' + esc(p.address) + '</p>' : '') +
             '<p class="kv"><b>Bookings:</b> ' + (counts[p.id] || 0) + ' &middot; <b>Joined:</b> ' + new Date(p.created_at).toLocaleString() + '</p>' +
-            '<div class="acts"><button class="btn btn-primary btn-sm" data-uprof="' + p.id + '" type="button">Profile dekho →</button>' + (p.email ? '<a class="btn btn-outline btn-sm" href="mailto:' + esc(p.email) + '">Email user</a>' : '') + '</div>' +
+            '<div class="acts"><button class="btn btn-primary btn-sm" data-uprof="' + p.id + '" type="button">Profile dekho →</button>' + (p.email ? '<a class="btn btn-outline btn-sm" href="mailto:' + esc(p.email) + '">Email user</a>' : '') + (isSelfUser(p) ? '<span class="pill2">Admin (aap)</span>' : '<button class="btn btn-danger btn-sm" data-udel="' + p.id + '" type="button">Delete user</button>') + '</div>' +
             '</div></div>';
         }).join('') || '<div class="empty-state">No users yet.</div>');
       $('#view').onchange = null;
-      $('#view').onclick = function (e) { var b = e.target.closest('[data-uprof]'); if (b) { usersMode = 'profile'; profileUid = b.getAttribute('data-uprof'); show(); } };
+      $('#view').onclick = async function (e) {
+        var del = e.target.closest('[data-udel]');
+        if (del) {
+          var p = profs[del.getAttribute('data-udel')];
+          if (!p) { return; }
+          if (isSelfUser(p)) { alert('Admin apne aap ko delete nahi kar sakta.'); return; }
+          var ok = await cfConfirm('Pakka delete karna hai?\n\nUser: ' + (p.full_name || '(no name)') + '\nEmail: ' + (p.email || '-') + '\nBookings: ' + (counts[p.id] || 0) + '\n\nIs user ka record, uski bookings aur messages sab delete ho jayenge. Wapas nahi aayega.');
+          if (!ok) { return; }
+          del.disabled = true; del.textContent = 'Delete ho raha hai…';
+          deleteUserComplete(p).then(function () { alert('User delete ho gaya: ' + (p.email || p.full_name || '')); show(); })
+            .catch(function (er) { alert(er.message); show(); });
+          return;
+        }
+        var b = e.target.closest('[data-uprof]'); if (b) { usersMode = 'profile'; profileUid = b.getAttribute('data-uprof'); show(); }
+      };
     });
   }
   function renderUserProfile(p, all, profs) {
