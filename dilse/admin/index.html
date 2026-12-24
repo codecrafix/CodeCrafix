@@ -195,6 +195,8 @@
       <button class="navbtn" data-nav="coins" type="button"><span class="n">4</span>Coins</button>
       <button class="navbtn" data-nav="chats" type="button"><span class="n">5</span>Chats</button>
       <button class="navbtn" data-nav="creators" type="button"><span class="n">6</span>Creators<span class="cnt" id="navCreatorsCnt"></span></button>
+      <button class="navbtn" data-nav="homegirls" type="button"><span class="n">★</span>Home Girls</button>
+      <button class="navbtn" data-nav="review" type="button"><span class="n">✓</span>Review<span class="cnt" id="navReviewCnt"></span></button>
       <button class="navbtn" data-nav="calls" type="button"><span class="n">7</span>Calls</button>
       <button class="navbtn" data-nav="reports" type="button"><span class="n">8</span>Reports<span class="cnt" id="navReportsCnt"></span></button>
       <button class="navbtn" data-nav="agora" type="button"><span class="n">9</span>Agora Usage</button>
@@ -382,6 +384,30 @@
         </div>
       </section>
 
+
+      <!-- ============ HOME GIRLS (20 Dec redesign) ============ -->
+      <section id="section-homegirls" data-section="homegirls" class="hidden">
+        <div class="card">
+          <h2>🏠 Home Girls — home par kaun dikhegi, tum decide karo</h2>
+          <p class="hint">Nayi female signup yahan dikhegi. <strong>Home me Add</strong> dabane par hi uski profile app ke home par 2-2 cards me dikhegi, aur tabhi use Story / Bio (Creator ko Post bhi) ki facility milegi. Display photo yahan se laga sakte ho — wahi photo jo girl ki razamandi wali ho; girl baad me apni original photo app se laga sakti hai.</p>
+          <input type="search" id="homeGirlsSearch" placeholder="Search — naam ya email…">
+          <div id="homeGirlsError" class="error hidden"></div>
+          <div id="homeGirlsMsg" class="small" style="margin:8px 0"></div>
+          <div id="homeGirlsList"></div>
+        </div>
+      </section>
+
+      <!-- ============ REVIEW (24 Dec final) ============ -->
+      <section id="section-review" data-section="review" class="hidden">
+        <div class="card">
+          <h2>✓ Review — Story / Post / Photo / Home Request</h2>
+          <p class="hint">User jo bhi dalega pehle yahan aayega. <strong>Approve</strong> karne par hi home/profile me dikhega. Photo me proper face ho, other kuch nahi — tabhi approve karo.</p>
+          <div id="reviewError" class="error hidden"></div>
+          <div id="reviewMsg" class="small" style="margin:8px 0"></div>
+          <div id="reviewList"></div>
+        </div>
+      </section>
+
       <!-- ============ 7. CALLS ============ -->
       <section id="section-calls" data-section="calls" class="hidden">
         <div class="stats">
@@ -514,7 +540,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, doc, getDoc, getDocs, updateDoc, setDoc, deleteDoc, query, where, limit, getCountFromServer, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, doc, getDoc, getDocs, updateDoc, setDoc, deleteDoc, addDoc, query, where, limit, getCountFromServer, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase web config — v2 se verbatim (public web config).
 const firebaseConfig = {
@@ -707,6 +733,7 @@ let chatsCache = [];
 let withdrawDocsCache = [];
 let partnerDocsCache = [];
 let reportDocsCache = [];
+let homeCache = new Map();
 let unsubs = [];
 function stopListeners(){ unsubs.forEach(u=>{ try{u()}catch(e){} }); unsubs = []; }
 function isOnline(uid){
@@ -721,7 +748,7 @@ function isCreatorUser(uid){
 }
 
 // ---------- navigation ----------
-const SECTION_TITLES = { overview:"Overview", users:"Users", plans:"Plans", coins:"Coins", chats:"Chats", creators:"Creators", calls:"Calls", reports:"Reports", agora:"Agora Usage", settings:"Settings" };
+const SECTION_TITLES = { overview:"Overview", users:"Users", plans:"Plans", coins:"Coins", chats:"Chats", creators:"Creators", homegirls:"Home Girls", review:"Review", calls:"Calls", reports:"Reports", agora:"Agora Usage", settings:"Settings" };
 let plansLoaded = false, settingsLoaded = false;
 function showSection(name){
   document.querySelectorAll("[data-section]").forEach(s=> s.classList.toggle("hidden", s.getAttribute("data-section") !== name));
@@ -1563,6 +1590,131 @@ $("forceSave").addEventListener("click", async ()=>{
 });
 
 // ---------- DATA LISTENERS ----------
+
+// ---------- HOME GIRLS (20 Dec redesign) ----------
+function renderHomeGirls(){
+  const wrap = $("homeGirlsList"); if(!wrap) return;
+  const q = ($("homeGirlsSearch").value || "").trim().toLowerCase();
+  const rows = [];
+  usersCache.forEach((d, uid)=>{
+    if(String(d.gender||"").toLowerCase() !== "female") return;
+    if(q && !((d.name||"").toLowerCase().includes(q) || (d.email||"").toLowerCase().includes(q))) return;
+    rows.push([uid, d]);
+  });
+  rows.sort((a,b)=> (toDate(b[1].createdAt)?.getTime()||0) - (toDate(a[1].createdAt)?.getTime()||0));
+  if(!rows.length){ wrap.innerHTML = '<div class="empty">Koi female user nahi mili.</div>'; return; }
+  wrap.innerHTML = rows.map(([uid,d])=>{
+    const home = homeCache.get(uid) || {};
+    const onHome = home.showOnHome === true;
+    const creator = isCreatorUser(uid);
+    const photo = photoImg(home.displayPhotoData || d.photoData, home.displayPhotoUrl || d.photoUrl, "thumb", d.name);
+    return `<div class="attn-item" style="align-items:center">
+      ${photo}
+      <div class="grow"><b>${esc(d.name||"(no name)")}</b> ${creator ? '<span class="badge badge-creator">Creator ✓</span>' : ''}
+      ${onHome ? '<span class="badge badge-approved">🏠 Home par hai</span>' : '<span class="badge badge-other">Home par nahi</span>'}
+      <div class="small">${esc(d.email||"")} · ${esc(d.age ?? "")} saal · ${esc(d.city||"")} · Signup: ${esc(fmtDate(d.createdAt))}</div>
+      ${home.bio ? `<div class="small">Bio: ${esc(home.bio)}</div>` : ''}</div>
+      ${onHome
+        ? `<label class="btn btn-ghost btn-small" style="cursor:pointer">Display Photo<input type="file" accept="image/*" data-home-photo="${esc(uid)}" style="display:none"></label>
+           <button class="btn btn-red btn-small" type="button" data-home-remove="${esc(uid)}">Home se Hatao</button>`
+        : `<button class="btn btn-primary btn-small" type="button" data-home-add="${esc(uid)}">🏠 Home me Add karo</button>`}
+    </div>`;
+  }).join("");
+  wrap.querySelectorAll("[data-home-add]").forEach(b=> b.addEventListener("click", ()=> homeAdd(b.getAttribute("data-home-add"))));
+  wrap.querySelectorAll("[data-home-remove]").forEach(b=> b.addEventListener("click", ()=> homeRemove(b.getAttribute("data-home-remove"))));
+  wrap.querySelectorAll("[data-home-photo]").forEach(inp=> inp.addEventListener("change", ()=> homePhoto(inp.getAttribute("data-home-photo"), inp.files[0])));
+}
+async function homeAdd(uid){
+  const d = usersCache.get(uid) || {};
+  try{
+    await setDoc(doc(db,"homeProfiles",uid), {
+      showOnHome: true,
+      name: d.name || "DilSe User",
+      age: typeof d.age === "number" ? d.age : 0,
+      city: d.city || "",
+      photoData: d.photoData || "",
+      photoUrl: d.photoUrl || "",
+      gender: "female",
+      isCreator: isCreatorUser(uid),
+      bio: d.bio || "",
+      addedAt: Date.now(),
+    }, { merge:true });
+    $("homeGirlsMsg").textContent = "✅ " + (d.name||"Girl") + " home par add ho gayi — ab use Story/Bio facility milegi.";
+  }catch(e){ showError($("homeGirlsError"), e); }
+}
+async function homeRemove(uid){
+  try{
+    await setDoc(doc(db,"homeProfiles",uid), { showOnHome:false }, { merge:true });
+    $("homeGirlsMsg").textContent = "Home se hata diya — profile ab home par nahi dikhegi.";
+  }catch(e){ showError($("homeGirlsError"), e); }
+}
+function homePhoto(uid, file){
+  if(!file) return;
+  const img = new Image();
+  img.onload = async ()=>{
+    try{
+      const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      await setDoc(doc(db,"homeProfiles",uid), { displayPhotoData: dataUrl.split(",")[1] }, { merge:true });
+      $("homeGirlsMsg").textContent = "✅ Display photo lag gayi — home par yahi dikhegi. Girl chahe to app se apni original laga sakti hai.";
+    }catch(e){ showError($("homeGirlsError"), e); }
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+$("homeGirlsSearch").addEventListener("input", renderHomeGirls);
+
+// ---------- REVIEW (24 Dec final) ----------
+let reviewCache = [];
+const REVIEW_LABEL = { story:"📸 Story", post:"🖼️ Post", photo:"👤 Profile Photo", homeShow:"🏠 Home Show Request" };
+function renderReview(){
+  const wrap = $("reviewList"); if(!wrap) return;
+  const pend = reviewCache.filter(r=> String(r.data.status||"pending") === "pending");
+  const cnt = $("navReviewCnt"); if(cnt){ cnt.textContent = pend.length; cnt.classList.toggle("on", pend.length>0); }
+  if(!pend.length){ wrap.innerHTML = '<div class="empty">Koi pending review nahi hai. 🎉</div>'; return; }
+  wrap.innerHTML = pend.map(r=>{
+    const d = r.data;
+    const img = d.imageData ? `<img class="thumb" style="width:84px;height:84px;object-fit:cover;border-radius:12px" src="data:image/jpeg;base64,${d.imageData}">` : '';
+    return `<div class="attn-item" style="align-items:center">${img}
+      <div class="grow"><b>${esc(REVIEW_LABEL[d.type]||d.type)}</b> — ${esc(d.name||"")} ${d.isCreator?'<span class="badge badge-creator">Creator</span>':''}
+      <div class="small">${esc(d.gender||"")} · ${esc(fmtDate(d.createdAt))}${d.caption?` · ${esc(d.caption)}`:''}</div></div>
+      <button class="btn btn-primary btn-small" type="button" data-review-approve="${esc(r.id)}">✓ Approve</button>
+      <button class="btn btn-red btn-small" type="button" data-review-reject="${esc(r.id)}">Reject</button>
+    </div>`;
+  }).join("");
+  wrap.querySelectorAll("[data-review-approve]").forEach(b=> b.addEventListener("click", ()=> reviewDecide(b.getAttribute("data-review-approve"), true)));
+  wrap.querySelectorAll("[data-review-reject]").forEach(b=> b.addEventListener("click", ()=> reviewDecide(b.getAttribute("data-review-reject"), false)));
+}
+async function reviewDecide(id, approve){
+  const r = reviewCache.find(x=> x.id === id); if(!r) return;
+  const d = r.data;
+  try{
+    if(approve){
+      const now = Date.now();
+      if(d.type === "story"){
+        await addDoc(collection(db,"stories"), { uid:d.uid, name:d.name||"", photoData:d.photoData||"", photoUrl:d.photoUrl||"", imageData:d.imageData||"", isCreator:!!d.isCreator, status:"approved", createdAt:now, expiresAt:now + 12*60*60*1000 });
+      } else if(d.type === "post"){
+        await addDoc(collection(db,"posts"), { uid:d.uid, name:d.name||"", imageData:d.imageData||"", caption:d.caption||"", status:"approved", createdAt:now });
+      } else if(d.type === "photo"){
+        await setDoc(doc(db,"homeProfiles",d.uid), { displayPhotoData:d.imageData||"", photoData:d.imageData||"" }, { merge:true });
+      } else if(d.type === "homeShow"){
+        const u = usersCache.get(d.uid) || {};
+        await setDoc(doc(db,"homeProfiles",d.uid), {
+          showOnHome:true, name:u.name||d.name||"DilSe User",
+          age: typeof u.age==="number"?u.age:0, city:u.city||"",
+          gender:String(u.gender||d.gender||"female").toLowerCase(),
+          isCreator:isCreatorUser(d.uid), bio:u.bio||"", addedAt:now,
+        }, { merge:true });
+      }
+    }
+    await updateDoc(doc(db,"reviewRequests",id), { status: approve ? "approved" : "rejected", decidedAt: Date.now() });
+    $("reviewMsg").textContent = approve ? "✅ Approve ho gaya — ab home/profile me dikhega." : "Reject kar diya.";
+  }catch(e){ showError($("reviewError"), e); }
+}
+
 function startDataListeners(){
   stopListeners();
   loadOverviewCounts();
@@ -1579,7 +1731,7 @@ function startDataListeners(){
       $("ovCoinsNote").textContent = snap.size >= USERS_LIMIT
         ? `⚠️ Sirf pehle ${USERS_LIMIT} users load hue — yog capped hai`
         : "sab users ke coinBalance ka yog";
-      renderUsers(); renderAttention();
+      renderUsers(); renderAttention(); renderHomeGirls();
     },
     err => { $("usersLoading").classList.add("hidden"); showError($("usersError"), err); }));
   $("creatorsLoading").classList.remove("hidden");
@@ -1603,6 +1755,12 @@ function startDataListeners(){
   unsubs.push(onSnapshot(query(collection(db,"calls"), limit(CALLS_LIMIT)),
     snap => { hideError($("agoraError")); hideError($("callsError")); callsCache = snap.docs.map(s=> ({ id:s.id, data:s.data()||{} })); renderAgora(); renderCoins(); },
     err => { $("agoraLoading").classList.add("hidden"); $("callsLoading").classList.add("hidden"); showError($("agoraError"), err); }));
+  unsubs.push(onSnapshot(collection(db,"reviewRequests"),
+    snap => { reviewCache = snap.docs.map(s=> ({ id:s.id, data:s.data()||{} })); hideError($("reviewError")); renderReview(); },
+    err => { showError($("reviewError"), err); }));
+  unsubs.push(onSnapshot(collection(db,"homeProfiles"),
+    snap => { homeCache = new Map(snap.docs.map(s=> [s.id, s.data()||{}])); hideError($("homeGirlsError")); renderHomeGirls(); },
+    err => { showError($("homeGirlsError"), err); }));
   $("chatsLoading").classList.remove("hidden");
   unsubs.push(onSnapshot(query(collection(db,"chats"), limit(CHATS_LIMIT)),
     snap => { hideError($("chatsError")); chatsCache = snap.docs.map(s=> ({ id:s.id, data:s.data()||{} })); renderChats(); },
