@@ -227,7 +227,7 @@
                 <h4>Starter Pack</h4>
                 <div class="price">₹999 <span>one-time</span></div>
                 <div style="display:inline-block;margin:8px 0 2px;padding:7px 14px;border-radius:999px;background:#FEF2F2;border:2px solid #FCA5A5;color:#B91C1C;font-size:.95rem;font-weight:900;line-height:1.25">❌ No Payment Integration</div>
-                <p>1 App/Game publish · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
+                <p>1 App/Game publish · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Har update ₹299/update</p>
                 <p style="color:#64748B;font-size:.85rem;margin-top:8px"><b>Note:</b> Kabhi kabhi Google review me 5&ndash;7 din bhi lag sakte hain &mdash; ye Google ke haath me hota hai.</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-starter">BUY NOW</a>
               </div>
@@ -236,7 +236,7 @@
                 <h4>Creator Pack</h4>
                 <div class="price">₹1,499 <span>one-time</span></div>
                 <div style="display:inline-block;margin:8px 0 2px;padding:7px 14px;border-radius:999px;background:#ECFDF5;border:2px solid #34D399;color:#047857;font-size:.95rem;font-weight:900;line-height:1.25">✓ With Payment Integration</div>
-                <p>1 App/Game publish · ⚡ 48 ghante FAST publish · ASO keywords · Privacy policy + Data safety ready · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹499 per App · Pehla update FREE, phir ₹299/update</p>
+                <p>1 App/Game publish · ⚡ 48 ghante FAST publish · ASO keywords · Privacy policy + Data safety ready · Validity 15 din · Hosting ₹499/mahina (per App) · Transfer ₹499 per App · Har update ₹299/update</p>
                 <p style="color:#64748B;font-size:.85rem;margin-top:8px"><b>Note:</b> Kabhi kabhi Google review me 5&ndash;7 din bhi lag sakte hain &mdash; ye Google ke haath me hota hai.</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-creator">BUY NOW</a>
               </div>
@@ -244,7 +244,7 @@
                 <h4>Growth Pack</h4>
                 <div class="price">₹1,999 <span>one-time</span></div>
                 <div style="display:inline-block;margin:8px 0 2px;padding:7px 14px;border-radius:999px;background:#EFF6FF;border:2px solid #60A5FA;color:#1D4ED8;font-size:.95rem;font-weight:900;line-height:1.25">✓ Payment + AdMob</div>
-                <p>1 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Pehla update FREE, phir ₹299/update</p>
+                <p>1 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · Transfer ₹599 per App · Har update ₹299/update</p>
                 <p style="color:#64748B;font-size:.85rem;margin-top:8px"><b>Note:</b> Kabhi kabhi Google review me 5&ndash;7 din bhi lag sakte hain &mdash; ye Google ke haath me hota hai.</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-growth">BUY NOW</a>
               </div>
@@ -252,7 +252,7 @@
                 <h4>Pro Pack</h4>
                 <div class="price">₹2,499 <span>one-time</span></div>
                 <div style="display:inline-block;margin:8px 0 2px;padding:7px 14px;border-radius:999px;background:#EFF6FF;border:2px solid #60A5FA;color:#1D4ED8;font-size:.95rem;font-weight:900;line-height:1.25">✓ Payment + AdMob</div>
-                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · 1 Transfer FREE, phir ₹599 per App · Pehla update FREE, phir ₹299/update</p>
+                <p>2 App/Game publish · ⚡ FAST publish · AdMob setup shamil · Validity 30 din · Hosting ₹499/mahina (per App) · 1 Transfer FREE, phir ₹599 per App · Har update ₹299/update</p>
                 <p style="color:#64748B;font-size:.85rem;margin-top:8px"><b>Note:</b> Kabhi kabhi Google review me 5&ndash;7 din bhi lag sakte hain &mdash; ye Google ke haath me hota hai.</p>
                 <a class="btn btn-primary" href="https://rzp.io/rzp/codecrafix-pro">BUY NOW</a>
               </div>
@@ -549,7 +549,7 @@
       var ui = updInfoOf(a);
       if (!ui.count && !ui.dates.length) { return ''; }
       var lim = '';
-      return '<div class="d2-host"><span>🔄 <b>Updates: ' + ui.count + ' ho gaye</b>' + (ui.last ? ' · last update: <b>' + fmtDate(ui.last + 'T00:00:00') + '</b>' : '') + (ui.dates.length > 1 ? ' · saari dates: ' + ui.dates.join(', ') : '') + lim + ' · pehla FREE, phir ₹299/update</span></div>';
+      return '<div class="d2-host"><span>🔄 <b>Updates: ' + ui.count + ' ho gaye</b>' + (ui.last ? ' · last update: <b>' + fmtDate(ui.last + 'T00:00:00') + '</b>' : '') + (ui.dates.length > 1 ? ' · saari dates: ' + ui.dates.join(', ') : '') + lim + ' · har update ₹299/update</span></div>';
     }
     function transferNote(a, p) {
       if (!p || !PACKS[p.plan] || specOf(p).tr <= 0) { return ''; }
@@ -634,7 +634,7 @@
       rows.push('<div>📌 <b>Plan status:</b> ' + (vExpired ? 'Validity khatm' : 'ACTIVE') + ' — ' + esc(P.name) + '</div>');
       if (P.isNew && ve) { rows.push('<div>⏳ <b>Validity:</b> ' + (vExpired ? 'khatm ho gayi' : Math.max(0, Math.ceil(vLeft / 86400000)) + ' din bachi hai') + ' (' + fmtDate(ve) + ' tak)</div>'); }
       rows.push('<div>🗓️ <b>Hosting:</b> ₹' + hostAmt + ' / mahina per app' + (hd ? ' · agli due date <b>' + fmtDate(hd) + '</b>' : ' · app LIVE hone ke baad 30 din ke cycle se') + '</div>');
-      rows.push('<div>🔄 <b>Update:</b> pehla update FREE, uske baad ₹299/update</div>');
+      rows.push('<div>🔄 <b>Update:</b> har update ₹299/update</div>');
       rows.push('<div>🔁 <b>Transfer:</b> ' + ((P.tr > 0 && trLeft > 0 ? trLeft + ' transfer FREE bacha hai' : '₹' + (P.trPrice || 499) + ' per app')) + ' · apne console par transfer ke baad hosting khatm</div>');
       return '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.9;font-size:.9rem;color:#33463b"><b style="color:#14532d">📋 Tumhara plan ek nazar me</b>' + rows.join('') + '</div>';
     }
@@ -654,7 +654,7 @@
         '<span class="d8-win-open" style="display:' + (vExpired ? 'none' : '') + '">🟢 <b>Plan ACTIVE hai</b> — validity me <span class="d8-cd" data-d8-cd="' + ve.toISOString() + '">' + fmtCd(vLeft) + '</span> bache hain (' + P.validity + ' din ki validity, ' + fmtDate(ve) + ' tak). Isi time me publish hoga' + (P.tr > 0 ? ' + ' + P.tr + ' transfer FREE' : ', transfer ₹' + P.trPrice + ' per App') + '.</span>' +
         '<span class="d8-win-closed" style="display:' + (vExpired ? '' : 'none') + '">🔴 <b>Validity khatm ho gayi</b> — is pack ka publish quota band ho gaya hai. Aage ke liye naya pack lo.</span></div>' +
         '<div class="d2-host"><span>🗓️ <b>Hosting (per App):</b> ₹' + P.hosting + ' / mahina · Agli due date: <b>' + fmtDate(hd) + '</b>' + (trLeft <= 0 ? ' · Transfer charge: <b>₹' + P.trPrice + '</b>' : '') + '</span></div>' +
-        '<div class="d2-host"><span>🔄 <b>Update:</b> Pehla update FREE, phir <b>₹299/update</b> (jab tak hamare console me hai)</span></div>'; }
+        '<div class="d2-host"><span>🔄 <b>Update:</b> Har update <b>₹299/update</b> (jab tak hamare console me hai)</span></div>'; }
       var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
         '<div class="d2-pack-body">' +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:#42534a;margin-bottom:12px"><span>🛒 Kharida: ' + fmtDate(p.created_at) + '</span><span>Payment: <span class="pill ' + ((p.payment_status || 'pending') === 'paid' ? 'green' : 'amber') + '">' + esc(p.payment_status || 'pending') + '</span></span></div>' +
@@ -891,7 +891,7 @@
     function getJson(url) { return fetch(url, { headers: CF_AUTH.headers() }).then(function (r) { return r.json(); }); }
     function bannerFor(plan) {
       var t = document.getElementById('pay-banner-text');
-      if (PACKS[plan]) { var P = PACKS[plan]; var N = NEW_PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> turant ACTIVE ho gaya hai — ' + N.pub + ' App/Game publish, validity ' + N.validity + ' din (aaj se shuru)' + (N.tr ? ', ' + N.tr + ' transfer FREE (phir ₹' + N.trPrice + ' per App)' : ', transfer ₹' + N.trPrice + ' per App') + ', hosting ₹' + N.hosting + '/mahina (per App), pehla update FREE, phir ₹299/update' + (P.admob ? ', AdMob setup shamil' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
+      if (PACKS[plan]) { var P = PACKS[plan]; var N = NEW_PACKS[plan]; t.innerHTML = 'Tumhara <b>' + esc(P.name) + '</b> turant ACTIVE ho gaya hai — ' + N.pub + ' App/Game publish, validity ' + N.validity + ' din (aaj se shuru)' + (N.tr ? ', ' + N.tr + ' transfer FREE (phir ₹' + N.trPrice + ' per App)' : ', transfer ₹' + N.trPrice + ' per App') + ', hosting ₹' + N.hosting + '/mahina (per App), har update ₹299/update' + (P.admob ? ', AdMob setup shamil' : '') + '. Neeche wale form se apne app ki details bhej do, hamari team 24 ghante ke andar kaam shuru karegi.'; }
       else if (plan === 'renewal') { t.innerHTML = 'Tumhara <b>console renewal</b> ho gaya hai — live app ka hosting time 30 din badha diya gaya hai. Countdown niche app ke saath dikh raha hai.'; }
       else if (plan === 'transfer') { t.innerHTML = 'Tumhara <b>Transfer Add-on</b> activate ho gaya hai. Hamari team 24 ghante ke andar tumse sampark karke transfer process shuru karegi.'; }
       else { t.innerHTML = 'Tumhari booking niche <b>My Packs &amp; Orders</b> me sari details ke saath dikh rahi hai. Hamari team 24 ghante ke andar tumse sampark karke kaam shuru karegi.'; }
