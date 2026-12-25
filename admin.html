@@ -227,18 +227,18 @@ body{background:#eef3f0}
   var SETS = [['announcement', 'Announcement banner text (leave empty to hide)'], ['contact_email', 'Contact email'], ['whatsapp', 'WhatsApp link or number'], ['youtube', 'YouTube channel link'], ['instagram', 'Instagram link']];
   var S = null; try { S = JSON.parse(sessionStorage.getItem('cf_sess') || 'null'); } catch (e) {}
   var tab = 'dash';
-  var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 499, transfer: 599 };
+  var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 599, transfer: 599 };
   var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 1, tr: 0, admob: false }, growth: { pub: 1, tr: 0, admob: true }, pro: { pub: 2, tr: 1, admob: true } };
   /* 19 Dec 2026 Vivek ka order: SAB users (purane + naye) par NEW plan terms hi chalenge —
-     hosting/renewal 499/mahina per app, transfer Starter/Growth 599, Creator 499,
+     hosting/renewal 599/mahina per app, transfer sab plans me 599,
      Pro 1 FREE phir 599, validity/quota/update final plan ke hisab se.
      Purana system (399 hosting / 199 renewal / free transfer) kahin nahi dikhega.
      Sirf asal paid amount revenue me waisa hi rahega (price historical). */
-  var PACKQ_20261216 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
-  var PACKQ_20261217 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  var PACKQ_20261216 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 5 } };
+  var PACKQ_20261217 = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 5 } };
   /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
      Usse pehle kharide Growth pack par 2 publish hi rahega. */
-  var NEW_PACKQ = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 499, trPrice: 499, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 499, trPrice: 599, upd: 5 } };
+  var NEW_PACKQ = { starter: { price: 999, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 1 }, creator: { price: 1499, pub: 1, tr: 0, admob: false, validity: 15, hosting: 599, trPrice: 599, upd: 2 }, growth: { price: 1999, pub: 1, tr: 0, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 3 }, pro: { price: 2499, pub: 2, tr: 1, admob: true, validity: 30, hosting: 599, trPrice: 599, upd: 5 } };
   var packTermsOldBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var d = b.description || '', t = new Date(b.created_at).getTime(); if (d.indexOf('[NEWPLAN:2026-12-18]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-18T11:45:00+05:30').getTime())) { return NEW_PACKQ[b.plan]; } if (d.indexOf('[NEWPLAN:2026-12-17]') >= 0 || (!isNaN(t) && t >= new Date('2026-12-17T00:00:00+05:30').getTime())) { return PACKQ_20261217[b.plan]; } if (d.indexOf('[NEWPLAN') >= 0 || (!isNaN(t) && t >= new Date('2026-12-13T00:00:00+05:30').getTime())) { return PACKQ_20261216[b.plan]; } return null; };
   var packTermsBk = function (b) { if (!b || !NEW_PACKQ[b.plan]) { return null; } var o = packTermsOldBk(b); var t = {}; for (var k in NEW_PACKQ[b.plan]) { t[k] = NEW_PACKQ[b.plan][k]; } t.price = (o && o.price) ? o.price : (PRICE[b.plan] || t.price); if (!o && b.plan === 'creator') { t.pub = 2; } return t; };
   var isNewPackBk = function (b) { return !!packTermsBk(b); };
@@ -251,7 +251,7 @@ body{background:#eef3f0}
   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && ((b.description || '').indexOf('RZP:') === 0 || (b.description || '').indexOf('[MANUAL:') >= 0); };
   var packAppsOf = function (all, packId) { return all.filter(function (x) { return (x.description || '').indexOf('PACKAPP:' + packId) === 0; }); };
   /* Price pack ke version se: naya pack naya rate (Growth 1999), purana buyer purana rate. */
-  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { return 599; } if (b.plan === 'renewal') { return 499; } return PRICE[b.plan] || 0; };
+  var priceOfBk = function (b) { var n = packTermsBk(b); if (n && n.price) { return n.price; } if (b.plan === 'transfer') { return 599; } if (b.plan === 'renewal') { return 599; } return PRICE[b.plan] || 0; };
   /* Vivek ke apne/admin/test accounts — revenue aur booking count me kabhi count nahi honge */
   var OWN_EMAILS = ['barmanvivek0786@gmail.com','codecrafix.official@gmail.com','test@codecrafix.shop','mrvivekbarmansom@gmail.com','mispinki0786@gmail.com'];
   var isOwnEmail = function (em) { return OWN_EMAILS.indexOf(String(em || '').toLowerCase().trim()) >= 0; };
@@ -288,7 +288,7 @@ body{background:#eef3f0}
   var renewalOf = function (b, pack) {
     var ld = liveOf(b); if (!ld || b.status === 'transferred' || b.status === 'cancelled' || b.status === 'expired') { return null; }
     var due = new Date(ld + 'T00:00:00').getTime() + 30 * 86400000;
-    var host = 499;
+    var host = 599;
     return { live: ld, due: due, daysLeft: Math.ceil((due - Date.now()) / 86400000), host: host };
   };
   /* Renewal + update notification panel data: har live app/pack ek entry. */
@@ -455,7 +455,7 @@ body{background:#eef3f0}
         var mEmail = g('email').toLowerCase(), mName = g('name'), mPhone = g('phone'), mPlan = g('plan');
         var mAmt = parseInt(g('amt') || '0', 10), mApp = g('app'), mPkg = g('pkg'), mPub = g('pub'), mHost = g('host'), mValid = g('valid');
         var mFreeEl = document.getElementById(mp + '-free');
-        var mFree = mPlan === 'pro' && mFreeEl && mFreeEl.checked; mHost = '499';
+        var mFree = mPlan === 'pro' && mFreeEl && mFreeEl.checked; mHost = '599';
         if (!mEmail || mEmail.indexOf('@') < 0) { alert('Client ka sahi email likho — login par usi email se dashboard me plan dikhega.'); return; }
         if (!mAmt || mAmt <= 0) { alert('Kitna paisa aaya hai wo likho.'); return; }
         if (!(await cfConfirm(mName + ' (' + mEmail + ') ki ' + mPlan + ' booking ' + money(mAmt) + ' paid add karna hai? Revenue me count hogi.'))) { return; }
@@ -917,7 +917,7 @@ body{background:#eef3f0}
           '<label>App naam<input class="input" id="mb-app" value="SAMEDAYDONE"></label>' +
           '<label>Package naam<input class="input" id="mb-pkg" value="com.samedaydone.app"></label>' +
           '<label>App publish date<input class="input" id="mb-pub" type="date" value="2026-12-16"></label>' +
-          '<label>Hosting ₹/mahina<input class="input" id="mb-host" type="number" min="0" value="499"></label>' +
+          '<label>Hosting ₹/mahina<input class="input" id="mb-host" type="number" min="0" value="599"></label>' +
           '<label>Validity kab tak<input class="input" id="mb-valid" type="date" value="2026-12-31"></label>' +
           '<label style="align-self:end"><input type="checkbox" id="mb-free"> 1 transfer FREE (sirf Pro plan me)</label>' +
           '</div><div class="acts"><button class="btn btn-primary" data-mbadd="mb" type="button">Pawan ki Booking Add Karo</button></div></div>' +
@@ -984,7 +984,7 @@ body{background:#eef3f0}
           '<div class="acts"><button class="btn btn-outline" data-ab-save type="button">Save karo</button>' +
           '<button class="btn btn-primary" data-ab-publish type="button">✅ Publish Complete — Console Active Karo</button>' +
           '<button class="btn btn-danger" data-ab-del type="button">Delete booking</button></div>' +
-          '<p class="hint">Publish Complete dabate hi included console plan usi publish date se active: validity + hosting ₹499/mahina countdown shuru, dashboard me client ko Publish Complete + Console ACTIVE dikhega. Handover sirf pura payment aane ke baad.</p>' +
+          '<p class="hint">Publish Complete dabate hi included console plan usi publish date se active: validity + hosting ₹599/mahina countdown shuru, dashboard me client ko Publish Complete + Console ACTIVE dikhega. Handover sirf pura payment aane ke baad.</p>' +
           '</div></div>';
       });
       var agroups = groupUsers(apps, profs);
@@ -1048,7 +1048,7 @@ body{background:#eef3f0}
         q('[data-ab-publish]').onclick = async function () {
           var P = APPPLANS[b.plan];
           var pubDate = q('[data-ab-pubdate]').value || todayIso();
-          var ok = await cfConfirm('Publish Complete mark karna hai?\n\nApp: ' + (b.app_name || P.name) + '\nPublish date: ' + pubDate + '\nIncluded console plan ' + P.consoleName + ' usi din se ACTIVE ho jayega — validity aur hosting ₹499/mahina countdown shuru.');
+          var ok = await cfConfirm('Publish Complete mark karna hai?\n\nApp: ' + (b.app_name || P.name) + '\nPublish date: ' + pubDate + '\nIncluded console plan ' + P.consoleName + ' usi din se ACTIVE ho jayega — validity aur hosting ₹599/mahina countdown shuru.');
           if (!ok) { return; }
           try {
             var existing = all.filter(function (x) { return (x.description || '').indexOf('[APPPLANLINK:' + b.id + ']') >= 0; })[0];
@@ -1166,7 +1166,7 @@ body{background:#eef3f0}
         return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(priceOfBk(b)) + '</b> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
       }).join('') : '<p class="kv">Abhi is user ka koi plan/purchase nahi hai.</p>') +
       '<div class="acts" style="margin-top:10px"><select class="select" id="pm-plan" style="max-width:240px">' +
-      [['starter', 'Starter Pack &middot; &#8377;999'], ['creator', 'Creator Pack &middot; &#8377;1,499'], ['growth', 'Growth Pack &middot; &#8377;1,999'], ['pro', 'Pro Pack &middot; &#8377;2,499'], ['renewal', 'Hosting Renewal &middot; &#8377;499'], ['transfer', 'Transfer Add-on &middot; plan ke hisab se']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
+      [['starter', 'Starter Pack &middot; &#8377;999'], ['creator', 'Creator Pack &middot; &#8377;1,499'], ['growth', 'Growth Pack &middot; &#8377;1,999'], ['pro', 'Pro Pack &middot; &#8377;2,499'], ['renewal', 'Hosting Renewal &middot; &#8377;599'], ['transfer', 'Transfer Add-on &middot; plan ke hisab se']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
       '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
       '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga) aur NAYE system (validity/hosting/transfer/update-limit rules) se chalega. Purane pack purane system par hi rahenge. Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
@@ -1193,7 +1193,7 @@ body{background:#eef3f0}
     if (pmGo) {
       pmGo.onclick = async function () {
         var plan = $('#pm-plan').value;
-        var appName = plan === 'renewal' ? 'Hosting Renewal — ₹499' : (plan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
+        var appName = plan === 'renewal' ? 'Hosting Renewal — ₹599' : (plan === 'transfer' ? 'Transfer Add-on — ₹599' : 'App details pending');
         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
         var dupPlan = mine.filter(function (x) { return x.plan === plan && x.payment_status === 'paid' && x.status !== 'expired' && x.status !== 'cancelled' && (x.description || '').indexOf('[APPPLANLINK:') < 0; })[0];
         if (dupPlan && NEW_PACKQ[plan]) { alert('Is user ka ye plan pehle se ACTIVE/paid hai — dobara active karne se revenue double ho jayega, isliye roka gaya. Naya plan dena hai to pehle purana expired karo.'); return; }
