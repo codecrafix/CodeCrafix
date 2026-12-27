@@ -1,0 +1,336 @@
+diff --git a/admin.html b/admin.html
+index 4448c35..2289199 100644
+--- a/admin.html
++++ b/admin.html
+@@ -245,3 +245,3 @@ body{background:#eef3f0}
+   var specBk = function (b) { return packTermsBk(b) || PACKQ[b.plan]; };
+-  var newInfoBk = function (b) { if (!isNewPackBk(b)) { return ''; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var actD = activatedOf(b); var vt0 = ld ? t : (actD ? new Date(actD + 'T00:00:00').getTime() : t); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(vt0 + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: har update ' + money(299) + '/update'; };
++  var newInfoBk = function (b, all) { if (!isNewPackBk(b)) { return ''; } if (packStoppedBk(all, b)) { return STOP_TXT; } var n = packTermsBk(b), ld = liveOf(b), t = ld ? new Date(ld + 'T00:00:00').getTime() : new Date(b.created_at).getTime(); if (isNaN(t)) { return ''; } var vt = manualTagOf(b, 'VALIDTILL'); var actD = activatedOf(b); var vt0 = ld ? t : (actD ? new Date(actD + 'T00:00:00').getTime() : t); var ve = vt ? new Date(vt + 'T23:59:59') : new Date(vt0 + n.validity * 86400000), daysLeft = Math.ceil((ve.getTime() - Date.now()) / 86400000); var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return ' &middot; <b>NAYA SYSTEM</b> &middot; Validity ' + n.validity + ' din (' + (daysLeft > 0 ? daysLeft + ' din bache, ' + ve.toLocaleDateString('en-GB') + ' tak' : '<b>KHATM — quota band</b>') + ') &middot; Hosting ' + money(n.hosting) + '/mahina per App (due ' + new Date(due).toLocaleDateString('en-GB') + ') &middot; Transfer charge ' + money(n.trPrice) + ' &middot; Update: har update ' + money(299) + '/update'; };
+   var BK_STS = ['booked', 'in-progress', 'published', 'transferred', 'completed', 'cancelled', 'expired'];
+@@ -249,3 +249,3 @@ body{background:#eef3f0}
+   var doneOf = function (b) { var m = (b.description || '').match(/\[DONE:(\d{4}-\d{2}-\d{2})\]/); return m ? m[1] : null; };
+-  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|PACKDONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[NEWPLAN[^\]]*\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED)[^\]]*\]/g, '').trim(); };
++  var dispDesc = function (d) { if (!d || d.indexOf('RZP:') === 0) { return ''; } return d.replace(/^PACKAPP:[^\n]*(\n|$)/, '').replace(/\[(LIVE|UPD|DONE|PACKDONE|ADMOBDONE):\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[NEWPLAN[^\]]*\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED|ENTRY|TRANSFERRED)[^\]]*\]/g, '').trim(); };
+   var isPackBuyBk = function (b) { return !!PACKQ[b.plan] && ((b.description || '').indexOf('RZP:') === 0 || (b.description || '').indexOf('[MANUAL:') >= 0); };
+@@ -267,3 +267,18 @@ body{background:#eef3f0}
+      (email+plan+amount) ki duplicate paid row dobara nahi ginegi. */
+-  var payKeyOf = function (b) { var d = (b && b.description) || ''; var rz = d.match(/^RZP:([^\s\[]+)/); if (rz && rz[1].indexOf('manual-admin-activation') !== 0) { return 'rzp:' + rz[1]; } var me = manualEmailOf(b); if (me) { return 'manual:' + me + ':' + b.plan + ':' + revAmtOf(b); } return 'row:' + b.id; };
++  var payKeyOf = function (b) { var d = (b && b.description) || ''; if (d.indexOf('[ENTRY:') >= 0) { return 'row:' + b.id; } var rz = d.match(/^RZP:([^\s\[]+)/); if (rz && rz[1].indexOf('manual-admin-activation') !== 0) { return 'rzp:' + rz[1]; } var me = manualEmailOf(b); if (me) { return 'manual:' + me + ':' + b.plan + ':' + revAmtOf(b); } return 'row:' + b.id; };
++  /* 27 Dec 2026 (Vivek ka order): same user + same plan + alag app = alag entry.
++     [ENTRY:id] wali har row apne aap me ek payment hai. Purani rows ka hisaab waisa hi rahega. */
++  var newEntryId = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
++  var appKey = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ''); };
++  var emailOfBk = function (b, profs) { return (manualEmailOf(b) || String(((profs && profs[b.user_id]) || {}).email || '')).toLowerCase().trim(); };
++  var sameAppBk = function (b, app, pkg) { if (pkg && b.package_name) { return String(b.package_name).toLowerCase().trim() === String(pkg).toLowerCase().trim(); } return !!appKey(app) && appKey(b.app_name) === appKey(app); };
++  /* Transfer ho chuki entry: plan band, validity/hosting/renewal ka koi charge nahi. */
++  var packStoppedBk = function (all, pk) {
++    if (!pk) { return false; }
++    if (pk.status === 'transferred') { return true; }
++    var apps = packAppsOf(all || [], pk.id).filter(function (x) { return x.status !== 'cancelled'; });
++    var n = specBk(pk);
++    return apps.length > 0 && apps.length >= ((n && n.pub) || 1) && apps.every(function (x) { return x.status === 'transferred'; });
++  };
++  var STOP_TXT = ' &middot; <b>TRANSFERRED — plan band</b> &middot; Validity: band &middot; Hosting/renewal: band, koi charge nahi';
+   var dedupePaid = function (rows) { var seen = {}, out = []; rows.forEach(function (b) { var k = payKeyOf(b); if (seen[k]) { return; } seen[k] = 1; out.push(b); }); return out; };
+@@ -284,3 +299,3 @@ body{background:#eef3f0}
+     var pubDone = Math.min(PQ.pub, Math.max(appDone, legacyPackDone) + packDone);
+-    return { pubDone: pubDone, pubTotal: PQ.pub, trDone: apps.filter(function (x) { return x.status === 'transferred'; }).length, trTotal: PQ.tr, admob: PQ.admob, admobDone: /\[ADMOBDONE:/.test(pack.description || '') };
++    return { pubDone: pubDone, pubTotal: PQ.pub, trDone: Math.max(apps.filter(function (x) { return x.status === 'transferred'; }).length, pack.status === 'transferred' ? 1 : 0), trTotal: PQ.tr, admob: PQ.admob, admobDone: /\[ADMOBDONE:/.test(pack.description || '') };
+   };
+@@ -297,2 +312,3 @@ body{background:#eef3f0}
+     packs.forEach(function (pk) {
++      if (packStoppedBk(all, pk)) { return; }
+       var apps = packAppsOf(all, pk.id).filter(function (a) { return a.status !== 'cancelled'; });
+@@ -364,9 +380,10 @@ body{background:#eef3f0}
+     var PQ = specBk(b), partsLine = '', admobBtn = '';
+-    if (PQ && b.description && b.description.indexOf('RZP:') === 0) {
++    var stopped = isPackBuyBk(b) && packStoppedBk(all, b);
++    if (PQ && isPackBuyBk(b)) {
+       var c = packCounters(all, b);
+-      if (!opts.noParts) { partsLine = '<div class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;line-height:1.7"><b>Publish quota:</b> DONE ' + c.pubDone + '/' + c.pubTotal + '<br><b>Transfer:</b> ' + c.trDone + '/' + c.trTotal + (PQ.admob ? '<br><b>AdMob:</b> ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + newInfoBk(b).replace(/ &middot; /g, '<br>') + '</div>'; }
++      if (!opts.noParts) { partsLine = '<div class="kv" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;line-height:1.7"><b>Publish quota:</b> DONE ' + c.pubDone + '/' + c.pubTotal + '<br><b>Transfer:</b> ' + c.trDone + '/' + c.trTotal + (PQ.admob ? '<br><b>AdMob:</b> ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : '') + newInfoBk(b, all).replace(/ &middot; /g, '<br>') + '</div>'; }
+       if (PQ.admob && !c.admobDone) { admobBtn = '<div class="acts"><button class="btn btn-sm" data-badmob="' + b.id + '" type="button">AdMob DONE mark karo</button></div>'; }
+-      if (c.pubDone < c.pubTotal) { admobBtn += '<div class="acts"><button class="btn btn-primary btn-sm" data-bpackdone="' + b.id + '" type="button">✓ Publish ho gaya — mark karo (quota DONE hoga)</button></div>'; }
++      if (!stopped && c.pubDone < c.pubTotal) { admobBtn += '<div class="acts"><button class="btn btn-primary btn-sm" data-bpackdone="' + b.id + '" type="button">✓ Publish ho gaya — mark karo (quota DONE hoga)</button></div>'; }
+     }
+-    var isAppOrPack = (b.description || '').indexOf('PACKAPP:') === 0 || (PQ && (b.description || '').indexOf('RZP:') === 0);
++    var isAppOrPack = (b.description || '').indexOf('PACKAPP:') === 0 || (PQ && isPackBuyBk(b));
+     var updLine = '';
+@@ -416,3 +433,3 @@ body{background:#eef3f0}
+       var st = e.target.closest('[data-bs]'); if (!st) { return; }
+-      if (!(await cfConfirm('Change booking status to \u201C' + st.value + '\u201D?'))) { show(); return; }
++      if (!(await cfConfirm(st.value === 'transferred' ? 'Ye app client ke console par TRANSFER ho gaya hai?\n\nSirf isi entry ka plan band hoga: user dashboard me plan ruk jayega, aur validity, hosting aur renewal charge band ho jayenge. User ki baaki entries par koi asar nahi hoga.' : 'Change booking status to \u201C' + st.value + '\u201D?'))) { show(); return; }
+       var bid = st.getAttribute('data-bs');
+@@ -420,5 +437,13 @@ body{background:#eef3f0}
+       var go = function () { api('/rest/v1/bookings?id=eq.' + bid, { method: 'PATCH', body: patch }).then(show).catch(function (er) { alert(er.message); show(); }); };
+-      if (st.value === 'published') {
++      if (st.value !== 'published') {
+         api('/rest/v1/bookings?id=eq.' + bid + '&select=description').then(function (rows) {
+-          var d = (rows && rows[0] && rows[0].description) || '';
++          var d9 = (rows && rows[0] && rows[0].description) || '';
++          var n9 = d9.replace(/\s*\[TRANSFERRED:[^\]]*\]/g, '');
++          if (st.value === 'transferred') { n9 = (n9 ? n9 + '\n' : '') + '[TRANSFERRED:' + todayIso() + ']'; }
++          if (n9 !== d9) { patch.description = n9; }
++          go();
++        }).catch(function (er) { alert(er.message); show(); });
++      } else if (st.value === 'published') {
++        api('/rest/v1/bookings?id=eq.' + bid + '&select=description').then(function (rows) {
++          var d = ((rows && rows[0] && rows[0].description) || '').replace(/\s*\[TRANSFERRED:[^\]]*\]/g, '');
+           var iso = todayIso();
+@@ -426,3 +451,3 @@ body{background:#eef3f0}
+           if (d.indexOf('PACKAPP:') === 0) { if (!/\[DONE:/.test(nd2)) { nd2 = nd2 + '\n[DONE:' + iso + ']'; } }
+-          else if (d.indexOf('RZP:') === 0) { if (!/\[(DONE|PACKDONE):/.test(nd2)) { nd2 = nd2 + '\n[PACKDONE:' + iso + ']'; } }
++          else if (d.indexOf('RZP:') === 0 || d.indexOf('[MANUAL:') >= 0) { if (!/\[(DONE|PACKDONE):/.test(nd2)) { nd2 = nd2 + '\n[PACKDONE:' + iso + ']'; } }
+           else if (!/\[DONE:/.test(nd2)) { nd2 = nd2 + '\n[DONE:' + iso + ']'; }
+@@ -430,4 +455,4 @@ body{background:#eef3f0}
+           go();
+-        }).catch(go);
+-      } else { go(); }
++        }).catch(function (er) { alert(er.message); show(); });
++      }
+     };
+@@ -446,3 +471,3 @@ body{background:#eef3f0}
+           else if (!/\[(DONE|PACKDONE):/.test(nd)) { nd = nd + '\n[PACKDONE:' + pdate + ']'; }
+-          return api('/rest/v1/bookings?id=eq.' + slid, { method: 'PATCH', body: { description: nd, status: 'published' } });
++          return api('/rest/v1/bookings?id=eq.' + slid, { method: 'PATCH', body: { description: nd, status: rows && rows[0] && rows[0].status === 'transferred' ? 'transferred' : 'published' } });
+         }).then(show).catch(function (er) { alert(er.message); show(); });
+@@ -459,26 +484,37 @@ body{background:#eef3f0}
+         if (!mEmail || mEmail.indexOf('@') < 0) { alert('Client ka sahi email likho — login par usi email se dashboard me plan dikhega.'); return; }
++        if (!mApp) { alert('App ka naam likho — har app ki alag entry banti hai.'); return; }
++        var mPay = g('paid');
+         if (!mAmt || mAmt <= 0) { alert('Kitna paisa aaya hai wo likho.'); return; }
+-        if (!(await cfConfirm(mName + ' (' + mEmail + ') ki ' + mPlan + ' booking ' + money(mAmt) + ' paid add karna hai? Revenue me count hogi.'))) { return; }
+         mba.disabled = true;
+-        Promise.all([
+-          api('/rest/v1/profiles?select=id,email,full_name,phone&limit=300').catch(function () { return []; }),
+-          api('/rest/v1/bookings?select=id,user_id,plan,description&limit=500').catch(function () { return []; })
+-        ]).then(function (rr) {
+-          var prof = rr[0].filter(function (p) { return String(p.email || '').toLowerCase() === mEmail; })[0];
+-          var exist = rr[1].filter(function (b) { return manualEmailOf(b) === mEmail && b.plan === mPlan; })[0];
+-          var desc = '[MANUAL:1][MANUALEMAIL:' + mEmail + '][MANUALNAME:' + mName + '][MANUALPHONE:' + mPhone + '][PAIDAMT:' + mAmt + ']' +
+-            (mHost ? '[HOSTAMT:' + mHost + ']' : '') + (mValid ? '[VALIDTILL:' + mValid + ']' : '') + (mFree ? '[FREETRANSFER:1]' : '') +
+-            ' [NEWPLAN:2026-12-18]' + (mPub ? ' [LIVE:' + mPub + '] [PACKDONE:' + mPub + ']' : '') +
+-            '\nManual booking — paisa website ke bahar aaya (UPI/QR). App: ' + mApp + (mPkg ? ' (' + mPkg + ')' : '');
+-          if (exist) { /* dobara add = wahi booking update, revenue double nahi; purane update tags bache rahenge */
+-            var keep = ((exist.description || '').match(/\[(UPD|UPDCOUNT|ADMOBDONE):[^\]]*\]/g) || []).join(' ');
+-            if (keep) { desc += ' ' + keep; }
++        /* 27 Dec 2026: pehle email+plan match hone par purani entry OVERWRITE hoti thi.
++           Ab har app ki nayi alag row banti hai. Purani row me kuch nahi likha jata;
++           sirf wahi app dobara bharne par, poochkar, use client ke account se joda jata hai. */
++        try {
++          var rr = await Promise.all([
++            api('/rest/v1/profiles?select=id,email,full_name,phone&email=ilike.' + encodeURIComponent(mEmail.replace(/([\\%_*])/g, '\\$1'))),
++            api('/rest/v1/bookings?select=id,user_id,plan,app_name,package_name,status,description&plan=eq.' + encodeURIComponent(mPlan) + '&order=created_at.desc&limit=1000')
++          ]);
++          var prof = rr[0].filter(function (p) { return String(p.email || '').toLowerCase().trim() === mEmail; })[0];
++          var mine = rr[1].filter(function (b) { return isPackBuyBk(b) && b.status !== 'cancelled' && (manualEmailOf(b) === mEmail || (prof && b.user_id === prof.id)); });
++          var same = mine.filter(function (b) { return sameAppBk(b, mApp, mPkg); })[0];
++          if (same && prof && same.user_id !== prof.id) {
++            if (await cfConfirm(mApp + ' ki ' + mPlan + ' entry pehle se hai, par client ke account se judi nahi hai.\n\nUsi entry ko ' + mEmail + ' ke account se jod dein? Entry ki aur koi detail nahi badlegi.')) {
++              await api('/rest/v1/bookings?id=eq.' + same.id, { method: 'PATCH', body: { user_id: prof.id } });
++              alert('Entry client ke account se jud gayi. Baaki details waisi hi hain.'); show(); return;
++            }
++            mba.disabled = false; return;
+           }
+-          var body = { plan: mPlan, app_name: mApp || 'App details pending', package_name: mPkg || null, description: desc, status: mPub ? 'published' : 'booked', payment_status: 'paid' };
+-          if (exist) { body.user_id = prof ? prof.id : exist.user_id; return api('/rest/v1/bookings?id=eq.' + exist.id, { method: 'PATCH', body: body }); }
+-          body.user_id = prof ? prof.id : (S && S.user ? S.user.id : null);
+-          if (!body.user_id) { throw new Error('Admin login nahi mila'); }
+-          return api('/rest/v1/bookings', { method: 'POST', body: body });
+-        }).then(function () { alert('Manual booking add ho gayi — revenue me count hogi. Client ko bolo isi email se website par login/register kare, phir yahi form dobara bharne se booking uske account se jud jayegi aur dashboard me dikhegi.'); show(); })
+-          .catch(function (er) { mba.disabled = false; alert('Add nahi hua: ' + er.message); });
++          var warn = same ? 'DHYAN DO: isi app (' + mApp + ') ki ' + mPlan + ' entry pehle se hai. Naya payment aaya ho tabhi aage badho.\n\n' :
++            (mine.length ? 'Is client ke paas ' + mPlan + ' plan ki ' + mine.length + ' entry pehle se hai. Ye alag nayi entry banegi, purani waisi hi rahegi.\n\n' : '');
++          if (!(await cfConfirm(warn + 'NAYI entry: ' + mApp + '\nClient: ' + mName + ' (' + mEmail + ')\nPlan: ' + mPlan + ' · ' + money(mAmt) + ' paid\n\nRevenue me alag count hogi. Add karna hai?'))) { mba.disabled = false; return; }
++          var desc = '[MANUAL:1][ENTRY:' + newEntryId() + '][MANUALEMAIL:' + mEmail + '][MANUALNAME:' + mName + '][MANUALPHONE:' + mPhone + '][PAIDAMT:' + mAmt + ']' +
++            (mHost ? '[HOSTAMT:' + mHost + ']' : '') + (mValid ? '[VALIDTILL:' + mValid + ']' : '') + (mFree ? '[FREETRANSFER:1]' : '') +
++            ' [NEWPLAN:2026-12-18] [ACTIVATED:' + (/^\d{4}-\d{2}-\d{2}$/.test(mPay) ? mPay : todayIso()) + ']' + (mPub ? ' [LIVE:' + mPub + '] [PACKDONE:' + mPub + ']' : '') +
++            '\nManual booking — paisa website ke bahar aaya (UPI/QR). App: ' + mApp + (mPkg ? ' (' + mPkg + ')' : '') + (g('note') ? '. ' + g('note').replace(/[\[\]]/g, '') : '');
++          var uidNew = prof ? prof.id : (S && S.user ? S.user.id : null);
++          if (!uidNew) { throw new Error('Admin login nahi mila'); }
++          await api('/rest/v1/bookings', { method: 'POST', body: { user_id: uidNew, plan: mPlan, app_name: mApp, package_name: mPkg || null, description: desc, status: mPub ? 'published' : 'booked', payment_status: 'paid' } });
++          alert('Nayi entry add ho gayi: ' + mApp + '. ' + (prof ? 'Client ke dashboard me dikhegi.' : 'Is email ka account abhi nahi mila. Client register kare, phir yahi app dobara bharne par entry uske account se jud jayegi.'));
++          show();
++        } catch (er) { mba.disabled = false; alert('Add nahi hua: ' + er.message); }
+         return;
+@@ -845,6 +881,8 @@ body{background:#eef3f0}
+   function groupUsers(list, profs) {
+-    var groups = {}, order = [];
++    var groups = {}, order = [], byEmail = {};
++    Object.keys(profs || {}).forEach(function (k) { var e9 = String(profs[k].email || '').toLowerCase().trim(); if (e9) { byEmail[e9] = k; } });
+     list.forEach(function (b) {
+       var me = manualEmailOf(b);
+-      var uid = me ? 'manual:' + me : (b.user_id || 'unknown');
++      if (me && byEmail[me]) { me = null; var linked = byEmail[manualEmailOf(b)]; } else { linked = null; }
++      var uid = linked ? linked : me ? 'manual:' + me : (b.user_id || 'unknown');
+       if (!groups[uid]) { groups[uid] = { uid: uid, user: me ? { full_name: manualTagOf(b, 'MANUALNAME') || me, email: me, phone: manualTagOf(b, 'MANUALPHONE') || '' } : (profs[uid] || {}), bookings: [] }; order.push(groups[uid]); }
+@@ -907,18 +945,20 @@ body{background:#eef3f0}
+         $('#view').innerHTML = '<h2 class="mb-1">Console Bookings</h2><div class="stat"><div class="card"><b>' + paid.length + '</b>real bookings (paid)</div><div class="card"><b>' + money(rev) + '</b>real revenue (asal client se aaya paisa)</div><div class="card"><b>' + pend + '</b>payment pending</div></div>' +
+-          '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki booking neeche list me dikhegi, par upar ke number aur revenue me count nahi hoti. Ek client ki ek booking = ek payment. Dusra quota publish alag booking nahi ginta, isliye paid bookings aur kul bookings ek hi number hai.</p>' +
++          '<p class="hint" style="margin:-6px 0 14px">Admin/test accounts ki booking neeche list me dikhegi, par upar ke number aur revenue me count nahi hoti. Ek payment = ek entry. Same client ka dusra app alag entry aur alag payment ginta hai. Dusra quota publish alag booking nahi ginta, isliye paid bookings aur kul bookings ek hi number hai.</p>' +
+           '<div class="card" style="padding:16px;margin-bottom:16px"><h3 style="margin:0 0 6px">➕ Manual Booking Add Karo (paisa website ke bahar aaya ho)</h3>' +
+-          '<p class="hint">Pawan Meena ke liye details bhari hui hain — bas button dabao. Client ko bolo isi email se login/register kare; uske baad yahi form dobara bharne se booking uske account se jud jayegi.</p>' +
++          '<p class="hint">Har app ki alag nayi entry banti hai. Same client, same plan, dusra app ho to bhi purani entry nahi badlegi. Validity khaali chhodo to plan ke hisab se khud lagegi.</p>' +
+           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">' +
+-          '<label>Client naam<input class="input" id="mb-name" value="Pawan Kumar Meena"></label>' +
+-          '<label>Client email<input class="input" id="mb-email" value="silksketchswm@gmail.com"></label>' +
+-          '<label>WhatsApp number<input class="input" id="mb-phone" value="+91 97724 15620"></label>' +
++          '<label>Client naam<input class="input" id="mb-name" placeholder="Client ka naam"></label>' +
++          '<label>Client email<input class="input" id="mb-email" placeholder="client@example.com"></label>' +
++          '<label>WhatsApp number<input class="input" id="mb-phone" placeholder="+91"></label>' +
+           '<label>Plan<select class="select" id="mb-plan"><option value="starter">Starter</option><option value="creator" selected>Creator</option><option value="growth">Growth</option><option value="pro">Pro</option></select></label>' +
+-          '<label>Paisa aaya (₹)<input class="input" id="mb-amt" type="number" min="0" value="1499"></label>' +
+-          '<label>App naam<input class="input" id="mb-app" value="SAMEDAYDONE"></label>' +
+-          '<label>Package naam<input class="input" id="mb-pkg" value="com.samedaydone.app"></label>' +
+-          '<label>App publish date<input class="input" id="mb-pub" type="date" value="2026-12-16"></label>' +
++          '<label>Paisa aaya (₹)<input class="input" id="mb-amt" type="number" min="0" placeholder="Asal payment"></label>' +
++          '<label>App naam<input class="input" id="mb-app" placeholder="Jaise: My App"></label>' +
++          '<label>Package naam<input class="input" id="mb-pkg" placeholder="com.example.app (optional)"></label>' +
++          '<label>Payment date<input class="input" id="mb-paid" type="date"></label>' +
++          '<label>App publish date<input class="input" id="mb-pub" type="date"></label>' +
+           '<label>Hosting ₹/mahina<input class="input" id="mb-host" type="number" min="0" value="599"></label>' +
+-          '<label>Validity kab tak<input class="input" id="mb-valid" type="date" value="2026-12-31"></label>' +
++          '<label>Validity kab tak<input class="input" id="mb-valid" type="date"></label>' +
++          '<label>Note (optional)<input class="input" id="mb-note" maxlength="200" placeholder="Jaise: ads haan, in-app payment nahi"></label>' +
+           '<label style="align-self:end"><input type="checkbox" id="mb-free"> 1 transfer FREE (sirf Pro plan me)</label>' +
+-          '</div><div class="acts"><button class="btn btn-primary" data-mbadd="mb" type="button">Pawan ki Booking Add Karo</button></div></div>' +
++          '</div><div class="acts"><button class="btn btn-primary" data-mbadd="mb" type="button">Nayi Entry Add Karo</button></div></div>' +
+           renewalPanelHtml(l, profs) +
+@@ -1161,3 +1201,3 @@ body{background:#eef3f0}
+       '<p class="kv"><b>Joined:</b> ' + new Date(p.created_at).toLocaleString() + ' &middot; <b>Total bookings:</b> ' + mine.length + '</p></div></div></div>';
+-    var purchases = mine.filter(function (b) { return (b.description || '').indexOf('RZP:') === 0; }).sort(function (x, y) { return x.created_at < y.created_at ? 1 : -1; });
++    var purchases = mine.filter(function (b) { return (b.description || '').indexOf('RZP:') === 0 || isPackBuyBk(b); }).sort(function (x, y) { return x.created_at < y.created_at ? 1 : -1; });
+     var PLN = { starter: 'Starter Pack', creator: 'Creator Pack', growth: 'Growth Pack', pro: 'Pro Pack', renewal: 'Console Renewal', transfer: 'Transfer Add-on', standard: 'Standard Publishing', admob: 'Publishing + AdMob' };
+@@ -1165,3 +1205,3 @@ body{background:#eef3f0}
+       (purchases.length ? purchases.map(function (b) {
+-        return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(priceOfBk(b)) + '</b> <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
++        return '<p class="kv"><b>' + (PLN[b.plan] || b.plan) + ' &middot; ' + money(priceOfBk(b)) + '</b> &middot; ' + esc(b.app_name || '') + ' <span class="pill2 ' + (b.payment_status === 'paid' ? '' : 'warn') + '">' + esc(b.payment_status || 'pending') + '</span> <span class="pill2">' + esc(b.status || 'booked') + '</span> &middot; Kharida: ' + new Date(b.created_at).toLocaleString() + '</p>';
+       }).join('') : '<p class="kv">Abhi is user ka koi plan/purchase nahi hai.</p>') +
+@@ -1169,6 +1209,13 @@ body{background:#eef3f0}
+       [['starter', 'Starter Pack &middot; &#8377;999'], ['creator', 'Creator Pack &middot; &#8377;1,499'], ['growth', 'Growth Pack &middot; &#8377;1,999'], ['pro', 'Pro Pack &middot; &#8377;2,499'], ['renewal', 'Hosting Renewal &middot; &#8377;599'], ['transfer', 'Transfer Add-on &middot; &#8377;599 (Pro 1 FREE)']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') +
+-      '</select><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
++      '</select><input class="input" id="pm-app" maxlength="120" placeholder="App ka naam (har app ki alag entry)" style="max-width:260px"><button class="btn btn-primary btn-sm" id="pm-go" type="button">Plan Active Karo</button></div>' +
+       '<p class="tiny muted" style="margin-top:6px">Plan active karne par user ke dashboard me ye plan turant ACTIVE dikhega (payment: paid mark hoga) aur NAYE system (validity/hosting/transfer/update-limit rules) se chalega. Hosting/transfer sab users (purane + naye) par &#8377;599 hi chalega, Pro me 1 transfer FREE phir &#8377;599. Kisi bhi plan/app ka status (booked / published / completed / transferred / expired / cancelled) aur payment neeche uske card ke dropdown se badal sakte ho.</p></div>';
+     if (!packs.length) { html += '<div class="empty-state">Is user ka koi pack nahi hai.</div>'; }
+-    var actPk = null; for (var _ai = 0; _ai < packs.length; _ai++) { if (packs[_ai].status !== 'expired') { actPk = packs[_ai]; break; } }
++    /* Har entry ka apna status: same plan ki do entries ek saath ACTIVE reh sakti hain. */
++    var packLabel = function (pk) {
++      if (packStoppedBk(all, pk)) { return ' <span class="pill2 warn">Transferred — plan band</span>'; }
++      if (pk.status === 'expired') { return ' <span class="pill2 warn">Expired</span>'; }
++      if (pk.status === 'cancelled') { return ' <span class="pill2 warn">Cancelled</span>'; }
++      if (pk.payment_status !== 'paid') { return ' <span class="pill2 warn">Payment pending</span>'; }
++      return ' <span class="pill2">● ACTIVE</span>';
++    };
+     packs.forEach(function (pk, i) {
+@@ -1176,6 +1223,6 @@ body{background:#eef3f0}
+       var pkApps2 = packAppsOf(all, pk.id).filter(function (a) { return !!liveOf(a) && a.status !== 'transferred'; });
+-      var pkRen = pkApps2.length ? renewalOf(pkApps2[0], pk) : renewalOf(pk, pk);
++      var pkRen = packStoppedBk(all, pk) ? null : pkApps2.length ? renewalOf(pkApps2[0], pk) : renewalOf(pk, pk);
+       var pkUpd = updInfo(pkApps2.length ? pkApps2[0] : pk);
+-      html += '<div class="card" style="margin-bottom:6px"><div class="a5-packhead"><h3 style="margin:0">' + (PN[pk.plan] || pk.plan) + ' &middot; ' + money(priceOfBk(pk)) + (pk === actPk ? ' <span class="pill2">● ACTIVE</span>' : (pk.status === 'expired' ? ' <span class="pill2 warn">Expired</span>' : ' <span class="pill2 warn">History</span>')) + '</h3><span class="tiny muted">Kharida: ' + new Date(pk.created_at).toLocaleString() + '</span></div>' +
+-        '<div class="a5-parts"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (c.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : ' &middot; AdMob: nahi hai') + newInfoBk(pk) +
++      html += '<div class="card" style="margin-bottom:6px"><div class="a5-packhead"><h3 style="margin:0">' + (PN[pk.plan] || pk.plan) + ' &middot; ' + money(priceOfBk(pk)) + ' &middot; ' + esc(pk.app_name || 'App details pending') + packLabel(pk) + '</h3><span class="tiny muted">Kharida: ' + new Date(pk.created_at).toLocaleString() + '</span></div>' +
++        '<div class="a5-parts"><b>Service parts:</b> Publish DONE ' + c.pubDone + '/' + c.pubTotal + ' &middot; Transfer ' + c.trDone + '/' + c.trTotal + (c.admob ? ' &middot; AdMob: ' + (c.admobDone ? '<b>DONE ✓</b>' : 'baki hai') : ' &middot; AdMob: nahi hai') + newInfoBk(pk, all) +
+         (pkRen ? '<br>🔔 <b>Hosting renewal due: ' + new Date(pkRen.due).toLocaleDateString('en-GB') + '</b> (' + (pkRen.daysLeft < 0 ? (-pkRen.daysLeft) + ' din LATE' : pkRen.daysLeft + ' din bache') + ', ' + money(pkRen.host) + '/30 din)' : '') +
+@@ -1197,7 +1244,14 @@ body{background:#eef3f0}
+         var dn = new Date(), ymd = '' + dn.getFullYear() + String(dn.getMonth() + 1).padStart(2, '0') + String(dn.getDate()).padStart(2, '0');
+-        var dupPlan = mine.filter(function (x) { return x.plan === plan && x.payment_status === 'paid' && x.status !== 'expired' && x.status !== 'cancelled' && (x.description || '').indexOf('[APPPLANLINK:') < 0; })[0];
+-        if (dupPlan && NEW_PACKQ[plan]) { alert('Is user ka ye plan pehle se ACTIVE/paid hai — dobara active karne se revenue double ho jayega, isliye roka gaya. Naya plan dena hai to pehle purana expired karo.'); return; }
+-        if (!(await cfConfirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Payment PAID mark hoga aur plan uske dashboard me turant dikhega.'))) { return; }
++        /* 27 Dec 2026: pehle yahan same plan dusri baar poora block hota tha. Ab block sirf
++           wahi app + wahi plan dobara hone par hai; alag app = alag nayi entry. */
++        if (NEW_PACKQ[plan]) {
++          var pmApp = $('#pm-app').value.trim();
++          var livePlan = mine.filter(function (x) { return isPackBuyBk(x) && x.plan === plan && x.payment_status === 'paid' && x.status !== 'expired' && x.status !== 'cancelled' && !packStoppedBk(all, x); });
++          if (livePlan.length && !pmApp) { alert('Is user ke paas ye plan pehle se hai. Dusre app ke liye App ka naam likho, taaki alag entry bane.'); return; }
++          if (pmApp && livePlan.some(function (x) { return sameAppBk(x, pmApp, ''); })) { alert(pmApp + ' par ye plan pehle se ACTIVE hai, isliye dobara nahi lagaya. Dusre app ke liye uska naam likho.'); return; }
++          if (pmApp) { appName = pmApp; }
++        }
++        if (!(await cfConfirm('Is user ke liye ' + plan + ' plan ACTIVE karna hai? Entry: ' + appName + '. Purani entries nahi badlengi. Payment PAID mark hoga aur plan uske dashboard me turant dikhega.'))) { return; }
+         pmGo.disabled = true;
+-        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-18]' : '') + ' [ACTIVATED:' + todayIso() + ']', status: 'booked', payment_status: 'paid' } })
++        api('/rest/v1/bookings', { method: 'POST', prefer: 'return=minimal', body: { user_id: p.id, plan: plan, app_name: appName, description: 'RZP:manual-admin-activation-' + ymd + '-' + plan + (NEW_PACKQ[plan] ? ' [NEWPLAN:2026-12-18]' : '') + ' [ACTIVATED:' + todayIso() + '] [ENTRY:' + newEntryId() + ']', status: 'booked', payment_status: 'paid' } })
+           .then(function () { show(); })
+diff --git a/dashboard.html b/dashboard.html
+index 3eee9a6..7151c0e 100644
+--- a/dashboard.html
++++ b/dashboard.html
+@@ -380,2 +380,9 @@
+   }
++  /* 27 Dec 2026: transfer ho chuki entry ka plan band — validity, hosting, renewal kuch nahi. */
++  function packStopped(p, myApps) {
++    if (p.status === 'transferred') { return true; }
++    var live = (myApps || []).filter(function (a) { return a.status !== 'cancelled'; });
++    return live.length > 0 && live.length >= specOf(p).pub && live.every(function (a) { return a.status === 'transferred'; });
++  }
++  function transferDateOf(p, myApps) { var m = null; [p].concat(myApps || []).forEach(function (b) { var x = descOf(b).match(/\[TRANSFERRED:(\d{4}-\d{2}-\d{2})\]/); if (x) { m = x[1]; } }); return m; }
+   function admobDoneOf(b) { return /\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/.test(descOf(b)); }
+@@ -396,3 +403,3 @@
+   setInterval(d8Tick, 1000);
+-  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED)[^\]]*\]/g, '').trim(); return d; }
++  function cleanDesc(b) { var d = descOf(b); if (d.indexOf('RZP:') === 0) { return ''; } d = d.replace(/^PACKAPP:[^\n]*(\n|$)/, ''); d = d.replace(/\[NEWPLAN[^\]]*\]/g, ''); d = d.replace(/\[LIVE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPD:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[DONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[PACKDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[UPDCOUNT:\d+\]/g, '').replace(/\[ADMOBDONE:\d{4}-\d{2}-\d{2}\]/g, '').replace(/\[(MANUAL|MANUALEMAIL|MANUALNAME|MANUALPHONE|PAIDAMT|HOSTAMT|VALIDTILL|FREETRANSFER|ACTIVATED|ENTRY|TRANSFERRED)[^\]]*\]/g, '').trim(); return d; }
+   function detailLines(b) {
+@@ -642,5 +649,11 @@
+       var P = specOf(p);
++      if (packStopped(p, myApps)) {
++        var trD = transferDateOf(p, myApps), stopApps = myApps.filter(function (a) { return a.status !== 'cancelled'; });
++        return '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + (p.app_name && p.app_name !== 'App details pending' ? ' · ' + esc(p.app_name) : '') + '<span class="d2-badge blue">TRANSFERRED — plan band</span></span><span class="pr">' + inr(P.price) + '</span></div><div class="d2-pack-body">' +
++          '<div class="d2-renew ok"><span>✅ Ye app tumhare apne console par transfer ho gaya hai' + (trD ? ' (' + fmtDate(trD + 'T00:00:00') + ')' : '') + '. <b>Ye plan ab band hai</b>: validity, hosting aur renewal khatm, koi charge nahi.</span></div>' +
++          stopApps.map(function (a) { return appRowHtml(a, p); }).join('') + trkHtml(p) + '</div></div>';
++      }
+       var live = myApps.filter(function (a) { return a.status !== 'cancelled'; });
+       var used = packUsedOf(p, myApps), left = Math.max(0, P.pub - used);
+-      var transferred = myApps.filter(function (a) { return a.status === 'transferred'; }).length;
++      var transferred = Math.max(myApps.filter(function (a) { return a.status === 'transferred'; }).length, p.status === 'transferred' ? 1 : 0);
+       var trLeft = Math.max(0, P.tr - transferred);
+@@ -657,3 +670,3 @@
+         '<div class="d2-host"><span>🔄 <b>Update:</b> Har update <b>₹299/update</b> (jab tak hamare console me hai)</span></div>'; }
+-      var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
++      var html = '<div class="d2-pack"><div class="d2-pack-head"><span class="nm">' + esc(P.name) + (p.app_name && p.app_name !== 'App details pending' ? ' · ' + esc(p.app_name) : '') + badges + '</span><span class="pr">' + inr(P.price) + ' <span style="font-size:.78rem;color:#a7c9b4;font-weight:600">one-time</span></span></div>' +
+         '<div class="d2-pack-body">' +
+@@ -729,4 +742,14 @@
+       if (appPlans.length) { html += '<h3 style="margin:4px 0 10px;font-size:1.05rem;color:#33463b">📱 Mera App Plan</h3>' + appPlans.map(appPlanCard).join('') + (packs.length ? '<h3 style="margin:22px 0 10px;font-size:1.05rem;color:#33463b">🖥️ Console Plan (App plan ke saath included)</h3>' : '<div class="empty" style="margin-top:16px">🖥️ Console plan app publish complete hote hi yahi ACTIVE dikhega — validity, hosting, transfer, update sab ke saath.</div>'); }
++      /* Har entry alag: same plan do apps ke liye ho to dono ACTIVE dikhte hain. */
++      var appsOfPack = function (p) { return apps.filter(function (a) { return appPackId(a) === String(p.id); }); };
++      var actives = packs.filter(function (p) {
++        if (p.status === 'expired' || p.status === 'cancelled' || p.status === 'transferred' || packStopped(p, appsOfPack(p))) { return false; }
++        if ((p.payment_status || 'pending') !== 'paid') { return false; }
++        return !(isNewPack(p) && validityLeftMs(p) <= 0) || packUsedOf(p, appsOfPack(p)) > 0;
++      });
+       var actIdx = -1;
+-      packs.forEach(function (p, i) { if (actIdx < 0 && p.status !== 'expired') { actIdx = i; } });
++      packs.forEach(function (p, i) { if (actIdx < 0 && actives.indexOf(p) >= 0) { actIdx = i; } });
++      if (actIdx < 0) { packs.forEach(function (p, i) { if (actIdx < 0 && p.status !== 'expired' && p.status !== 'cancelled' && !packStopped(p, appsOfPack(p))) { actIdx = i; } }); }
++      packs = actives.concat(packs.filter(function (p) { return actives.indexOf(p) < 0; }));
++      if (actives.length) { actIdx = 0; } else if (actIdx > 0) { packs.unshift(packs.splice(actIdx, 1)[0]); actIdx = 0; }
+       var histShown = false;
+@@ -734,6 +757,7 @@
+         var myA = apps.filter(function (a) { return appPackId(a) === String(p.id); });
+-        if (i === actIdx) { html += packCard(p, myA, true); return; }
++        if (actives.indexOf(p) >= 0) { html += packCard(p, myA, true); return; }
++        if (i === actIdx) { html += packCard(p, myA, false); return; }
+         if (!histShown) { histShown = true; html += '<h3 style="margin:22px 0 4px;font-size:1.05rem;color:#33463b">📜 Plan History <span style="font-weight:500;font-size:.82rem;color:#61766a">(Purane plans — pura dekhne ke liye kisi plan par click karo)</span></h3>'; }
+         var P2 = specOf(p); var dn = packUsedOf(p, myA);
+-        html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b> · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done' + (p.status === 'expired' ? ' · <span class="pill red">Expired</span>' : '') + '</span><span class="tag">PURA DEKHO ▾</span></button>' +
++        html += '<button type="button" class="d2-hist-row" data-hist="' + p.id + '"><span><b>' + esc(P2.name) + '</b>' + (p.app_name && p.app_name !== 'App details pending' ? ' · ' + esc(p.app_name) : '') + ' · ' + inr(P2.price) + ' · Kharida: ' + fmtDate(p.created_at) + ' · Publish ' + dn + '/' + P2.pub + ' done' + (packStopped(p, myA) ? ' · <span class="pill green">Transferred — plan band</span>' : p.status === 'expired' ? ' · <span class="pill red">Expired</span>' : '') + '</span><span class="tag">PURA DEKHO ▾</span></button>' +
+           '<div id="hist-' + p.id + '" style="display:none">' + packCard(p, myA, false) + '</div>';
+@@ -790,2 +814,3 @@
+     function packLeft(p) {
++      if (p.status === 'cancelled' || packStopped(p, ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id); }))) { return 0; }
+       var used = packUsedOf(p, ROWS.filter(function (a) { return isAppRow(a) && appPackId(a) === String(p.id); }));
+@@ -811,3 +836,3 @@
+       var cur = sel.value;
+-      sel.innerHTML = packs.map(function (p) { return '<option value="' + p.id + '">' + esc(PACKS[p.plan].name) + ' — ' + packLeft(p) + ' publish bacha</option>'; }).join('');
++      sel.innerHTML = packs.map(function (p) { return '<option value="' + p.id + '">' + esc(PACKS[p.plan].name) + (p.app_name && p.app_name !== 'App details pending' ? ' (' + esc(p.app_name) + ')' : '') + ' — ' + packLeft(p) + ' publish bacha</option>'; }).join('');
+       if (cur && packs.some(function (p) { return String(p.id) === cur; })) { sel.value = cur; }
+@@ -953,5 +978,8 @@
+       } else {
+-        getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 2 * 3600000).toISOString()) + '&select=id')
++        getJson(CF_AUTH.base + '/rest/v1/bookings?user_id=eq.' + u.id + '&plan=eq.' + paidPlan + '&payment_status=eq.paid&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 2 * 3600000).toISOString()) + '&select=id,description')
+           .then(function (found) {
+-            if (found && found.length) { return null; }
++            /* 2 ghante me same plan do baar kharida ho to dusra payment bhi alag entry hai:
++               sirf wahi payment id (ya bina id wali row) mile tabhi skip. */
++            var seen = (found || []).filter(function (x) { var pid = (descOf(x).match(/pay_[A-Za-z0-9]+/) || [])[0]; if (pid) { return !payId || pid === payId; } return !/^PACKAPP:|\[(ENTRY|MANUAL|APPPLANLINK):|manual-admin-activation/.test(descOf(x)); });
++            if (seen.length) { return null; }
+             return createFallbackOrder();
