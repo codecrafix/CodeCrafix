@@ -212,3 +212,4 @@ header.top a.cc-in{max-width:124px;overflow:hidden;text-overflow:ellipsis;displa
 .lite .zcd pre{clip-path:none!important;opacity:0;transition:opacity .3s!important}
 .lite .ba.s1 pre:nth-of-type(1){opacity:1}.lite .ba.s2 pre:nth-of-type(2){opacity:1}.lite .ba.s3 pre:nth-of-type(3){opacity:1}.lite .ba.s4 pre:nth-of-type(4){opacity:1}.lite .ba.s5 pre:nth-of-type(5){opacity:1}.lite .ba.s6 pre:nth-of-type(6){opacity:1}.lite .ba.s7 pre:nth-of-type(7){opacity:1}.lite .ba.s8 pre:nth-of-type(8){opacity:1}
 .lite .scene svg path,.lite .scene svg *,.lite .cp p,.lite .tyd,.lite .tyd i{animation:none!important}.lite .tyd{display:none!important}
+.tnt{text-align:center;margin:26px auto 0;font-size:16px;line-height:1.5;color:#3c5a4c;max-width:38em}
