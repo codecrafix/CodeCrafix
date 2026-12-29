@@ -205,7 +205,7 @@ header.top a.cc-in{max-width:124px;overflow:hidden;text-overflow:ellipsis;displa
 /* phone: mehenge animation halke, dikhne me wahi */
 .lite .scene [class^=l-] path{animation-timing-function:steps(6)!important}.lite .hb strong,.lite .zpc{transition-timing-function:steps(16)!important}.lite .hr.r2{display:none}
 /* PHONE (lite): sirf seedhi-saadi cheezein. Lagataar chalne wale animation band; kahani wale animation ek baar chalte hain. */
-.lite *,.lite *::before,.lite *::after{text-wrap:wrap!important;will-change:auto!important}
+.lite *,.lite *::before,.lite *::after{text-wrap-style:auto!important;will-change:auto!important}
 .lite .hero,.lite section{contain:none!important;isolation:auto}
 .lite .fl,.lite .hph,.lite .hg,.lite .hr,.lite .hd1 i,.lite .scene [class^=l-] path,.lite .cor,.lite .dpi img,.lite .an .zge,.lite .btn.g::after{animation:none!important}
 .lite .btn.g::after,.lite .hw,.lite .hd1{display:none!important}
