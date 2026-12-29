@@ -78,6 +78,7 @@
       CFG.contact.whatsapp = wa;
       var link = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(CFG.contact.whatsappText || 'Hi CodeCrafix!');
       qa('[data-wa]').forEach(function (a) { a.href = link; a.style.display = ''; });
+      qa('a[href*="wa.me/916262262913"]').forEach(function (a) { a.href = a.getAttribute('href').replace('916262262913', wa); });
     }
     if (s.youtube) { qa('a[href*="youtube.com/@codecrafix"]').forEach(function (a) { a.href = s.youtube; }); }
     if (s.instagram) { qa('a[href*="instagram.com/codecrafix"]').forEach(function (a) { a.href = s.instagram; }); }

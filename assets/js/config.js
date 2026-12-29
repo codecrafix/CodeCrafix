@@ -2,7 +2,8 @@
    Switch every public page to a real device-width viewport and load the shared responsive rules. */
 (function () {
   if (/admin/.test(location.pathname)) return;
-  try {
+  var V5 = document.documentElement.hasAttribute('data-v5'); /* new design pages carry their own responsive CSS */
+  if (!V5) try {
     var VP = 'width=device-width, initial-scale=1, minimum-scale=1';
     var olds = document.querySelectorAll('meta[name="viewport"]');
     for (var i = 0; i < olds.length; i++) { olds[i].parentNode.removeChild(olds[i]); }
@@ -14,6 +15,7 @@
 
   /* Safety net (phones only, <=640px): a text-heavy multi-column grid whose columns are too narrow becomes one column. Desktop is never touched. */
   function cfGrid() {
+    if (V5) return;
     try {
       var narrow = window.innerWidth <= 640;
       var els = document.querySelectorAll('main div, main ul, main ol, main form, main section');
@@ -103,6 +105,7 @@ window.CODECRAFIX_CONFIG = {
     try { document.write('<script src="/assets/js/admin-extra.js?v=20261005a"><\/script><script src="/assets/js/admin-guard.js?v=20261016a"><\/script>'); } catch (e) {}
     return;
   }
+  if (document.documentElement.hasAttribute('data-v5')) { document.write('<script src="/assets/js/site-extras.js?v=20261229a"><\/script>'); return; }
   try {
     document.write('<script src="/assets/js/menu.js?v=20261205e"><\/script><script src="/assets/js/shop.js?v=20261219b"><\/script><script src="/assets/js/tutorials.js?v=20261005a"><\/script><script src="/assets/js/site-extras.js?v=20261005a"><\/script>');
   } catch (e) {
