@@ -45,8 +45,7 @@
     if (!p || !NEW_PACKS[p.plan]) { return null; }
     var o = packTermsOld(p), t = {};
     for (var k in NEW_PACKS[p.plan]) { t[k] = NEW_PACKS[p.plan][k]; }
-    /* 29 Dec 2026 (Vivek): sab packs 30 din. Isse pehle kharide Starter/Creator ki validity 15 din hi rahegi. */
-    if ((p.plan === 'starter' || p.plan === 'creator') && new Date(p.created_at).getTime() < new Date('2026-12-29T13:15:00+05:30').getTime()) { t.validity = 15; }
+    /* 29 Dec 2026 (Vivek): sab plans ki validity 30 din, purani bookings par bhi. */
     var paidM = descOf(p).match(/\[PAIDAMT:(\d+)\]/);
     t.price = paidM ? parseInt(paidM[1], 10) : ((o && o.price) ? o.price : PACKS[p.plan].price);
     /* Purane Creator buyers (13 Dec 2026 se pehle, Sayan/Anil) ko 2 publish quota mila tha —
@@ -56,7 +55,10 @@
   }
   function isNewPack(p) { return !!packTerms(p); }
   function specOf(p) { var base = PACKS[p.plan]; var n = packTerms(p); if (!n) { return base; } return { name: base.name, price: (n.price || base.price), pub: n.pub, tr: n.tr, admob: base.admob, fast: base.fast, validity: n.validity, hosting: n.hosting, trPrice: n.trPrice, upd: n.upd, isNew: true }; }
-  function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; if (vt) { return new Date(vt + 'T23:59:59'); } var n = packTerms(p); if (!n) { return null; } var ld = liveDateOf(p); var ad = (descOf(p).match(/\[ACTIVATED:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; var t = ld ? new Date(ld + 'T00:00:00').getTime() : (ad ? new Date(ad + 'T00:00:00').getTime() : new Date(p.created_at).getTime()); return isNaN(t) ? null : new Date(t + n.validity * 86400000); }
+  function validityEndOf(p) { var vt = (descOf(p).match(/\[VALIDTILL:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; var n = packTerms(p); if (!n) { return vt ? new Date(vt + 'T23:59:59') : null; } var ld = liveDateOf(p); var ad = (descOf(p).match(/\[ACTIVATED:(\d{4}-\d{2}-\d{2})\]/) || [])[1]; var t = ld ? new Date(ld + 'T00:00:00').getTime() : (ad ? new Date(ad + 'T00:00:00').getTime() : new Date(p.created_at).getTime()); var end = t + n.validity * 86400000;
+    /* 15 din ke purane hisab se likhi VALIDTILL date (29 Dec 2026 se pehle ki booking) 30 din se kam ho to nahi chalegi. */
+    if (vt) { var vtE = new Date(vt + 'T23:59:59'); if (isNaN(end) || new Date(p.created_at).getTime() >= new Date('2026-12-29T13:15:00+05:30').getTime() || vtE.getTime() >= end) { return vtE; } }
+    return isNaN(t) ? null : new Date(end); }
   function validityLeftMs(p) { var e = validityEndOf(p); return e ? e.getTime() - Date.now() : null; }
   function hostingDueOf(p) { var ld2 = liveDateOf(p); var t = ld2 ? new Date(ld2 + 'T00:00:00').getTime() : new Date(p.created_at).getTime(); if (isNaN(t)) { return null; } var due = t + 30 * 86400000; while (due <= Date.now()) { due += 30 * 86400000; } return new Date(due); }
   var LINKS = { starter: 'https://rzp.io/rzp/codecrafix-starter', creator: 'https://rzp.io/rzp/codecrafix-creator', growth: 'https://rzp.io/rzp/codecrafix-growth', pro: 'https://rzp.io/rzp/codecrafix-pro', renewal: 'https://rzp.io/rzp/codecrafix-renewal', transfer: 'https://rzp.io/rzp/codecrafix-transfer' };
