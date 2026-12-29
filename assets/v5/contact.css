@@ -1,12 +1,4 @@
 /* CONTACT page */
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ch0 h1{font-size:clamp(38px,4.6vw,64px)}
 .cs{position:relative;aspect-ratio:1.112;border-radius:36px;overflow:hidden;border:6px solid #fff;box-shadow:0 44px 80px -40px #053c24b3,0 0 0 1px #0a7a4b1f;container-type:inline-size;background:#cfeeda}.cs>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cp{--u:calc(100cqw/60);position:absolute;left:47.4%;top:5.2%;width:35.8%;height:83.8%;padding:calc(var(--u)*4.2) calc(var(--u)*1.2) 0;border-radius:calc(var(--u)*3);overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*1.05);background:linear-gradient(#e9f7ee,#d9f1e2)}
@@ -28,3 +20,5 @@
 .cwa{grid-template-columns:minmax(0,1fr);gap:0;margin-top:110px;padding:0 22px 24px;border-radius:30px}.cwa>img{order:-1;width:190px;height:190px;margin:-92px auto 6px}.cwn{font-size:26px}.cwa p{font-size:18px}.cwq .btn{width:100%}.cwg{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}.cw{grid-template-columns:72px minmax(0,1fr);gap:18px 16px;padding:20px}.cw>img{width:72px;height:72px}.cw h3{font-size:20px}
 .cfw{grid-template-columns:minmax(0,1fr);gap:28px}.cfl{position:static}.cfl li{padding-bottom:20px}#cf{padding:22px 18px;border-radius:28px}#cf .r2{grid-template-columns:minmax(0,1fr);gap:18px}
 .cbz{grid-template-columns:minmax(0,1fr);gap:26px;padding:32px 14px 24px;border-radius:32px}.cbz>div+div{padding:0 8px}.cbp{width:210px;margin:0 auto}.cbz .btn{width:100%}.cbz dd{font-size:17px}}
+
+.hpw{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
