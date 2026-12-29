@@ -14,3 +14,12 @@
 @media(max-width:860px){.ph0 h1{font-size:clamp(26px,calc(7.9*var(--vw)),48px)}.pp4{grid-template-columns:minmax(0,1fr);gap:40px}.pp header{padding:30px 20px 18px}.pp header .ppd{min-height:0;font-size:17px}.pp strong{font-size:52px}.pp .ck li{font-size:17px}.pcu{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:150px;padding:0 20px 20px;border-radius:30px;scroll-margin-top:145px}.pcu>img{order:-1;width:min(290px,84%);margin:-112px auto 0}.pcu strong{font-size:clamp(29px,calc(9.2*var(--vw)),44px)}.pcl>p{font-size:18px}.pcb{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px 16px}.pcu .ck,.pco,.p2c{grid-template-columns:minmax(0,1fr)}.pcu .btn{width:100%}.pco div{padding:24px 22px}.pco div+div{border-left:0;border-top:1px solid var(--ln)}.p2c{gap:16px;margin-top:32px}.p2c>div{padding:28px 22px;border-radius:28px}}
 @media(max-width:860px){.pp .yn li{font-size:17px;min-height:50px}.pp .yn b{font-size:16px}#plans .cmp th,#plans .cmp td{font-size:13.5px}}
 
+
+/* paise wala box: pack ke alawa kya lagega */
+.mny{margin-top:8px;padding:14px 14px 12px;border-radius:18px;background:#fff4cc;border:2px solid #f1cf62;color:#07180f}
+.mny h4{margin:0 0 4px;font-size:16.5px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:#5c4100}
+.mny dl{margin:0}.mny dl div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #ecd58a}.mny dl div:first-child{border-top:0}
+.mny dt{font-size:17.5px;font-weight:700;line-height:1.25}.mny dd{margin:0;text-align:right;font-size:27px;font-weight:800;line-height:1.1;letter-spacing:-.03em;color:#075c37;white-space:nowrap}
+.mny small{display:block;margin-top:2px;font-size:14.5px;line-height:1.3;font-weight:600;letter-spacing:0;color:#4d4326}
+.mny .fr dd{color:#0a7a4b}.mny p{margin:0;padding-top:9px;border-top:1px solid #ecd58a;font-size:14.5px;line-height:1.35;font-weight:600;color:#4d4326}
+@media(max-width:860px){.mny{padding:16px 18px 14px}.mny h4{font-size:18px}.mny dt{font-size:19px}.mny dd{font-size:30px}.mny small,.mny p{font-size:15.5px}}
