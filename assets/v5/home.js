@@ -49,7 +49,7 @@ vm.onclick=()=>{if(open<D.length){const f=open;open+=STEP;more();if(!still)D.sli
 rv.onclick=x=>{if(!x.target.closest('.rm'))return;const n=x.target.closest('figure').cloneNode(true);n.querySelector('.rm').remove();dv.querySelector('.card').replaceChildren(...n.childNodes);dv.showModal()};
 dv.onclick=x=>{if(x.target===dv||x.target.closest('[data-x]'))dv.close()};
 /* panel ki height sabse lambe review jitni (had tak), taaki page na uchhle */
-const meas=()=>{const W=sp.querySelector('.sb').clientWidth;if(!W||W===cw||!D.length)return;cw=W;const g=mk('p');g.style.cssText='position:absolute;visibility:hidden;left:0;top:0;height:auto;min-height:0;max-height:none;margin:0;padding:0;width:'+W+'px';sp.querySelector('.sq').append(g);let m=0;D.forEach(d=>{g.className='ty '+d.z;g.textContent=d.c.join('');d.h=g.offsetHeight;m=Math.max(m,d.h)});g.remove();mx=Math.min(m,innerWidth>860?300:450);ty.style.setProperty('--th',mx+4+'px');pad()};
+const meas=()=>{const W=sp.querySelector('.sb').clientWidth;if(!W||W===cw||!D.length)return;cw=W;const g=mk('p');g.style.cssText='position:absolute;visibility:hidden;left:0;top:0;height:auto;min-height:0;max-height:none;margin:0;padding:0;width:'+W+'px';sp.querySelector('.sq').append(g);let m=0;D.forEach(d=>{g.className='ty '+d.z;g.textContent=d.c.join('');d.h=g.offsetHeight;m=Math.max(m,d.h)});g.remove();mx=Math.min(m,ccW()>860?300:450);ty.style.setProperty('--th',mx+4+'px');pad()};
 const pad=()=>{ty.style.paddingTop=Math.max(0,mx-(D[k].h||mx))*.32+'px'};
 const put=n=>{if(n===shown)return;shown=n;const c=D[k].c;A.textContent=c.slice(0,n).join('');B.textContent=c.slice(n).join('');if(D[k].h>mx+4){const y=sp.querySelector('.cu').offsetTop-ty.offsetTop-mx+44;ty.scrollTop=y>0?y:0}};
 const bar=()=>{const d=D[k],q=Math.min(1,e/(d.tw+d.hd)).toFixed(3);(sd.children[k]&&!sd.classList.contains('one')?sd.children[k]:sd.children[0]).style.setProperty('--q',q)};
@@ -74,7 +74,7 @@ nap.add(sp,.25,()=>{vis=true;go()},()=>{vis=false});
 }
 /* profile photo: tap karte hi wahi photo badi hokar khulti hai */
 {const pv=$('#pv'),im=pv.querySelector('img'),bx=pv.querySelector('.pvi');let src=null,busy=false;
-const rect=()=>{const a=src.getBoundingClientRect(),b=bx.getBoundingClientRect();return`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`};
+const rect=()=>{const a=src.getBoundingClientRect(),b=bx.getBoundingClientRect(),z=b.width/bx.offsetWidth||1;return`translate(${(a.left+a.width/2-b.left-b.width/2)/z}px,${(a.top+a.height/2-b.top-b.height/2)/z}px) scale(${a.width/b.width})`};
 const op=el=>{if(pv.open||busy)return;src=el;im.src=el.currentSrc||el.src;im.alt=el.alt;pv.querySelector('b').textContent=el.dataset.n;pv.querySelector('p span').textContent=el.dataset.r;pv.showModal();
 if(!still)bx.animate([{transform:rect()},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
 const big=new Image();big.src=el.dataset.l;big.decode().then(()=>{if(src===el&&pv.open)im.src=big.src}).catch(()=>{})};
