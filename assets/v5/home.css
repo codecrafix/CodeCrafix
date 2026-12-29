@@ -1,3 +1,6 @@
+@font-face{font-family:Onest;font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/fonts/onest.woff2) format("woff2")}
+@font-face{font-family:Onest;font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/fonts/onest-rupee.woff2) format("woff2");unicode-range:U+20A8,U+20B9}
+@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-logo.woff2) format("woff2")}
 /* Sirf do design: mobile (860px tak) aur poora desktop. 861-1279px par (browser ka "Desktop site", tablet, chhota laptop) wahi 1280px wala desktop chhota hokar aata hai. */
 :root{--vw:1vw;--vh:1vh}
 @supports(zoom:1){
@@ -60,7 +63,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.032em;color:var(--ink);text-wrap:balan
 .sv{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:36px;overflow:hidden;text-decoration:none;min-height:540px}.sv+.sv{margin-top:32px}.sv.r .im{order:2}.sv .tx{padding:48px clamp(24px,calc(4.4*var(--vw)),64px);align-self:center}.sv h3{font-size:clamp(30px,calc(2.9*var(--vw)),42px);line-height:1.1;letter-spacing:-.03em}.sv p{font-size:19px;margin-top:14px}
 .pr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:24px;padding-top:24px;border-top:1px solid #cfe5d8}.pr b{font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--gn)}.pr small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--tx);margin-left:8px}
 .im img{transition:transform .7s cubic-bezier(.2,.8,.2,1)}@media(hover:hover){.sv:hover .im img,.stp:hover .im img{transform:scale(1.045)}}
-@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.sv .im img,.own .im img,.fin .im img{animation:pl linear both;animation-timeline:view()}@keyframes pl{from{scale:1.16;translate:0 4%}to{scale:1.02;translate:0 -2%}}.g4>*,.aps>*{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 60%}@keyframes up{from{opacity:.3;transform:translateY(50px)}}}}
+
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.stp{overflow:hidden}.stp .im{aspect-ratio:1.4}.bx{padding:24px 24px 28px}.bx i{font-style:normal;color:#0f9a4c;margin-right:9px}.bx p{font-size:17px;margin-top:8px}
 .own{display:grid;grid-template-columns:1fr 1fr;background:#07281b;border-radius:36px;overflow:hidden;min-height:560px}.own .tx{padding:48px clamp(24px,calc(4.4*var(--vw)),64px);align-self:center}.own h2{color:#fff}.own p,.own li{color:#d3e8dc}.own p{margin-top:16px}.own .gr{background-image:linear-gradient(92deg,#a6ee5f,#4ade80)}.own .ck li::before{background:var(--lime)}.own .ck li::after{border-color:#052c1b}
 /* chats: live site jaise card */
@@ -162,7 +165,7 @@ dialog:focus,dialog:focus-visible,dialog .card:focus-visible{outline:0}
 @media(max-width:860px){.dpi{margin-inline:-18px}}
 
 /* HALKA: jo hissa screen se door hai use browser banata hi nahi */
-section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 1000px}.hero{isolation:isolate;contain:paint}.hero.off .scene{visibility:hidden}.slp *,.slp *::before,.slp *::after{animation-play-state:paused!important}
+section:not(.hero){}.hero{isolation:isolate;contain:paint}.hero.off .scene{visibility:hidden}.slp *,.slp *::before,.slp *::after{animation-play-state:paused!important}
 .lite .g4>*,.lite .aps>*,.lite .im img,.lite .bs,.lite .hw,.lite .hsc s,.lite .cor{animation:none!important}.lite .hr.r3,.lite .hd1 i:nth-child(n+5),.lite .hsc s{display:none}.lite .fl{will-change:auto}
 /* profile photo viewer */
 .zm{cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.zm:focus-visible{outline:4px solid #ffb800;outline-offset:3px}
@@ -201,3 +204,11 @@ header.top a.cc-in{max-width:124px;overflow:hidden;text-overflow:ellipsis;displa
 .safe *,.safe *::before,.safe *::after{animation:none!important;transition:none!important}
 /* phone: mehenge animation halke, dikhne me wahi */
 .lite .scene [class^=l-] path{animation-timing-function:steps(6)!important}.lite .hb strong,.lite .zpc{transition-timing-function:steps(16)!important}.lite .hr.r2{display:none}
+/* PHONE (lite): sirf seedhi-saadi cheezein. Lagataar chalne wale animation band; kahani wale animation ek baar chalte hain. */
+.lite *,.lite *::before,.lite *::after{text-wrap:wrap!important;will-change:auto!important}
+.lite .hero,.lite section{contain:none!important;isolation:auto}
+.lite .fl,.lite .hph,.lite .hg,.lite .hr,.lite .hd1 i,.lite .scene [class^=l-] path,.lite .cor,.lite .dpi img,.lite .an .zge,.lite .btn.g::after{animation:none!important}
+.lite .btn.g::after,.lite .hw,.lite .hd1{display:none!important}
+.lite .zcd pre{clip-path:none!important;opacity:0;transition:opacity .3s!important}
+.lite .ba.s1 pre:nth-of-type(1){opacity:1}.lite .ba.s2 pre:nth-of-type(2){opacity:1}.lite .ba.s3 pre:nth-of-type(3){opacity:1}.lite .ba.s4 pre:nth-of-type(4){opacity:1}.lite .ba.s5 pre:nth-of-type(5){opacity:1}.lite .ba.s6 pre:nth-of-type(6){opacity:1}.lite .ba.s7 pre:nth-of-type(7){opacity:1}.lite .ba.s8 pre:nth-of-type(8){opacity:1}
+.lite .scene svg path,.lite .scene svg *,.lite .cp p,.lite .tyd,.lite .tyd i{animation:none!important}.lite .tyd{display:none!important}

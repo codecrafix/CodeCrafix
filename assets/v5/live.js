@@ -44,4 +44,4 @@ addEventListener('pageshow',function(){var b=document.getElementById('pgb');if(b
 /* agla page pehle se mangwa lo: ungli rakhte hi, aur menu wale page khaali samay me */
 var done={},c=navigator.connection||{};function pre(a){if(!a||a.origin!==location.origin||a.pathname===location.pathname||done[a.pathname]||/dashboard|admin/.test(a.pathname))return;done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.append(l)}
 document.addEventListener('touchstart',function(e){pre(e.target.closest&&e.target.closest('a[href]'))},{passive:true});document.addEventListener('mouseover',function(e){pre(e.target.closest&&e.target.closest('a[href]'))},{passive:true});
-if(!c.saveData)addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#nav a').forEach(pre)},2500)})})();
+if(!c.saveData&&!ph)addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#nav a').forEach(pre)},2500)})})();

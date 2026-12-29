@@ -6,13 +6,13 @@ mb.onclick=()=>menu(!nav.classList.contains('on'));nav.onclick=()=>menu(false);
 /* AARAM: tab chhupa ho ya 45 second tak kisi ne chhua na ho to saari animation ruk jati hai. Chhute hi phir chalti hai. */
 const nap={up:true,f:[],add(el,th,start,stop){const o={seen:false,on:false,sync(){const v=o.seen&&nap.up;if(v===o.on)return;o.on=v;v?start():stop()}};nap.f.push(o);new IntersectionObserver(x=>{o.seen=x[x.length-1].isIntersecting;o.sync()},{threshold:th}).observe(el)},set(v){if(v===nap.up)return;nap.up=v;document.documentElement.classList.toggle('slp',!v);nap.f.forEach(o=>o.sync())}};
 {let q;const wake=()=>{clearTimeout(q);if(document.hidden)return;nap.set(true);q=setTimeout(()=>nap.set(false),45000)};let lt=0;const w=()=>{const n=Date.now();if(n-lt>400||!nap.up){lt=n;wake()}};['pointerdown','touchstart','scroll','wheel','pointermove','keydown'].forEach(e=>addEventListener(e,w,{passive:true}));document.addEventListener('visibilitychange',()=>document.hidden?nap.set(false):wake());wake()}
-if(Math.min(screen.width,screen.height)<=600)document.documentElement.classList.add('lite');
+const LITE=Math.min(screen.width,screen.height)<=600;if(LITE)document.documentElement.classList.add('lite');else try{CSS.registerProperty({name:'--p',syntax:'<integer>',inherits:true,initialValue:'0'})}catch(e){}
 const hero=$('#hero'),scn=$('#scene');
 {const k=()=>scn.style.setProperty('--k',scn.clientWidth/2160);k();addEventListener('resize',k);
 /* hero ki kahani: app banta hai, publish, live, phir orders */
 const T=[250,900,1450,2100,3300,5200,7000,7300,8700],END=12200,C=T.map((_,i)=>'h'+(i+1));let t=[];
-const run=()=>{t.forEach(clearTimeout);scn.classList.add('hn');scn.classList.remove('hx',...C);scn.offsetWidth;scn.classList.remove('hn');t=T.map((m,i)=>setTimeout(()=>scn.classList.add(C[i]),m));t.push(setTimeout(()=>scn.classList.add('hx'),END),setTimeout(run,END+350))};
-if(still)scn.classList.add(...C);else $$('.fl').forEach((f,i)=>f.animate([{opacity:0,scale:0},{opacity:1,scale:1.18,offset:.7},{opacity:1,scale:1}],{duration:750,delay:350+i*110,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}));
+const run=()=>{t.forEach(clearTimeout);scn.classList.add('hn');scn.classList.remove('hx',...C);scn.offsetWidth;scn.classList.remove('hn');t=T.map((m,i)=>setTimeout(()=>scn.classList.add(C[i]),m));t.push(setTimeout(()=>LITE||scn.classList.add('hx'),END),setTimeout(()=>LITE?(scn.classList.remove('hx')):run(),END+350))};
+if(still)scn.classList.add(...C);else if(!LITE)$$('.fl').forEach((f,i)=>f.animate([{opacity:0,scale:0},{opacity:1,scale:1.18,offset:.7},{opacity:1,scale:1}],{duration:750,delay:350+i*110,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}));
 new IntersectionObserver(x=>hero.classList.toggle('off',!x[x.length-1].isIntersecting)).observe(hero);if(!still)nap.add(hero,.05,run,()=>{t.forEach(clearTimeout);t=[];scn.classList.remove('hx');scn.classList.add(...C)})}
 /* mouse ke saath icons halka khiskte hain */
 if(!still&&matchMedia('(hover:hover)').matches){const F=$$('.fl'),D=[16,-14,-18,20,28,-24];let q=0;hero.addEventListener('pointermove',e=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;F.forEach((f,i)=>f.style.translate=`${(x*D[i]).toFixed(1)}px ${(y*Math.abs(D[i])).toFixed(1)}px`)})})}
@@ -22,7 +22,7 @@ if(!still){const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return
 const TL={pa:[150,1050,1950,3450,3950,4750,5750,7250,7550,8750,9250,9550,9950],ba:[150,650,1150,1650,2150,2650,3100,3600,4150,4700,4900,6200,7300,7600,8000]},END={pa:12800,ba:11000};
 $$('.an').forEach(el=>{const k=el.classList.contains('pa')?'pa':'ba',L=TL[k];let t=[];
 const clr=()=>{t.forEach(clearTimeout);t=[]},reset=()=>{el.classList.add('rs');L.forEach((_,i)=>el.classList.remove('s'+(i+1)));el.offsetWidth;el.classList.remove('rs')};
-const run=()=>{clr();reset();el.classList.remove('out');el.classList.add('pl');L.forEach((m,i)=>t.push(setTimeout(()=>el.classList.add('s'+(i+1)),m)));t.push(setTimeout(()=>el.classList.add('out'),END[k]));t.push(setTimeout(run,END[k]+240))};
+const run=()=>{clr();reset();el.classList.remove('out');el.classList.add('pl');L.forEach((m,i)=>t.push(setTimeout(()=>el.classList.add('s'+(i+1)),m)));if(!LITE){t.push(setTimeout(()=>el.classList.add('out'),END[k]));t.push(setTimeout(run,END[k]+240))}};
 new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){el.classList.add('ld');o.disconnect()}},{rootMargin:'600px'}).observe(el);
 if(still){el.classList.add('rs',...L.map((_,i)=>'s'+(i+1)));return}
 nap.add(el,.35,run,()=>{clr();el.classList.remove('pl','out');L.forEach((_,i)=>el.classList.add('s'+(i+1)))})});

@@ -1,5 +1,4 @@
-@property --p{syntax:'<integer>';inherits:true;initial-value:0}
-.im.an{display:block;padding:0;font-weight:400;letter-spacing:normal;container-type:inline-size;-webkit-text-size-adjust:100%;text-size-adjust:100%}.zsg{--u:calc(100cqw / 60);position:absolute;left:0;top:50%;width:calc(var(--u)*60);height:calc(var(--u)*54);margin-top:calc(var(--u)*-27);line-height:1.2;color:#07180f}
+.im.an{display:block;padding:0;font-weight:400;letter-spacing:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.zsg{--u:var(--cu,5.4px);position:absolute;left:0;top:50%;width:calc(var(--u)*60);height:calc(var(--u)*54);margin-top:calc(var(--u)*-27);line-height:1.2;color:#07180f}
 @media(max-width:860px){.sv .im.an{aspect-ratio:1.112}}
 :is(.sv,.bhv) .im.an img{all:unset;position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;margin:0!important;animation:none!important;transform:none!important;object-fit:fill}.zly{position:absolute;inset:0;transition:opacity .2s}.an.out .zly{opacity:0}.an.rs *,.an.rs *:before,.an.rs *:after{transition:none!important}
 .zly span,.zly i,.zly b,.zly u,.zly s,.zly em,.zly small,.zly strong,.zly q{font-style:normal;text-decoration:none;margin:0}.zly q:before,.zly q:after{content:none}
