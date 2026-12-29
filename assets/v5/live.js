@@ -29,3 +29,19 @@ var vl=$('#v5-vid');if(vl)get('/tutorials?select=title,description,youtube_url,v
 var MON=['Jan','Feb','Mar','Apr','May','June','July','Aug','Sept','Oct','Nov','Dec'];
 var bl=$('#v5-blog');if(bl)get('/blog_posts?select=title,tag,description,url,published_on&is_published=eq.true&order=published_on.desc,created_at.desc').then(function(L){if(!L||!L.length)return;bl.replaceChildren.apply(bl,L.map(function(t){var c=el('article','card'),p=t.published_on.split('-'),k=el('div','blt');k.append(el('b','',t.tag),el('span','',+p[2]+' '+MON[p[1]-1]+' '+p[0]));c.append(k,el('h3','',t.title),el('p','',t.description||''));if(/^https?:\/\//i.test(t.url||'')){var a=el('a','btn w2','Poora padho');a.href=t.url;a.target='_blank';a.rel='noopener';c.append(a)}return c}))}).catch(function(){});
 })();
+
+/* Phone par social link seedha app me khulta hai; app na ho to website */
+(function(){var ph=Math.min(screen.width,screen.height)<=600&&navigator.maxTouchPoints>0,ua=navigator.userAgent,ok=ph&&/Android|X11; Linux/.test(ua)&&/Chrome\//.test(ua)&&!/; wv\)/.test(ua);
+function toApp(h){var u;try{u=new URL(h)}catch(e){return''}var d=u.hostname.replace(/^(www|m)\./,''),end=';S.browser_fallback_url='+encodeURIComponent(h)+';end';
+if(d==='instagram.com')return'intent://www.instagram.com'+u.pathname+'#Intent;scheme=https;package=com.instagram.android'+end;
+if(d==='youtube.com'||d==='youtu.be')return'intent://'+(d==='youtu.be'?d:'www.youtube.com')+u.pathname+u.search+'#Intent;scheme=https;package=com.google.android.youtube'+end;
+if(d==='wa.me')return'intent://send/?phone='+u.pathname.replace(/\D/g,'')+(u.search?'&'+u.search.slice(1):'')+'#Intent;scheme=whatsapp'+end;return''}
+window.ccApp=toApp;
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+if(ok){var t=toApp(a.href);if(t){e.preventDefault();location.href=t;return}}
+if(a.origin===location.origin&&a.pathname!==location.pathname&&!a.target&&!a.hasAttribute('download')){var b=document.getElementById('pgb')||document.body.appendChild(Object.assign(document.createElement('i'),{id:'pgb'}));b.className='';b.offsetWidth;b.className='on'}});
+addEventListener('pageshow',function(){var b=document.getElementById('pgb');if(b)b.className=''});
+/* agla page pehle se mangwa lo: ungli rakhte hi, aur menu wale page khaali samay me */
+var done={},c=navigator.connection||{};function pre(a){if(!a||a.origin!==location.origin||a.pathname===location.pathname||done[a.pathname]||/dashboard|admin/.test(a.pathname))return;done[a.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.pathname;document.head.append(l)}
+document.addEventListener('touchstart',function(e){pre(e.target.closest&&e.target.closest('a[href]'))},{passive:true});document.addEventListener('mouseover',function(e){pre(e.target.closest&&e.target.closest('a[href]'))},{passive:true});
+if(!c.saveData)addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#nav a').forEach(pre)},2500)})})();
