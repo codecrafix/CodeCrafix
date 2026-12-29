@@ -129,9 +129,12 @@ body{background:#eef3f0}
  .item{padding:14px}
 }
 </style>
+<style>#opening{display:none;max-width:420px;margin:70px auto;text-align:center}.has-login #login{display:none}.has-login #opening{display:block}</style>
+<script>try{if(localStorage.getItem('cf_sess')||sessionStorage.getItem('cf_sess')||location.hash.indexOf('access_token=')>=0)document.documentElement.classList.add('has-login')}catch(e){}</script>
 </head>
 <body>
 <div class="ad">
+  <div id="opening" class="card card-flat form-card"><p class="muted">Admin panel khul raha hai…</p></div>
   <div id="login" class="card card-flat form-card" style="max-width:420px;margin:70px auto">
     <h1>CodeCrafix Admin</h1>
     <p class="mt-1 muted">Sign in with your admin email and password.</p>
@@ -182,10 +185,10 @@ body{background:#eef3f0}
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="assets/js/config.js?v=20261005a"></script>
-<script src="assets/js/admin-page-1.js?v=20261229a"></script>
-<script src="assets/js/admin-page-2.js?v=20261227a"></script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="assets/js/admin-session.js?v=20261229b"></script><script src="assets/js/config.js?v=20261229b"></script>
+<script src="assets/js/admin-page-1.js?v=20261229b"></script>
+<script src="assets/js/admin-page-2.js?v=20261229b"></script>
 <script src="assets/js/admin-page-3.js?v=20261227a"></script>
-<script src="assets/js/admin-page-4.js?v=20261227a"></script>
+<script src="assets/js/admin-page-4.js?v=20261229b"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@
   var TPL = [['tutorials', 'Tutorials page'], ['home', 'Home page']];
   var CATS = [['game', 'Game'], ['app', 'App'], ['tool', 'Tool'], ['prompt', 'Prompt'], ['code', 'Code / Source'], ['other', 'Other']];
   var SETS = [['announcement', 'Announcement banner text (leave empty to hide)'], ['contact_email', 'Contact email'], ['whatsapp', 'WhatsApp link or number'], ['youtube', 'YouTube channel link'], ['instagram', 'Instagram link']];
-  var S = null; try { S = JSON.parse(sessionStorage.getItem('cf_sess') || 'null'); } catch (e) {}
+  var S = window.CF_ADMIN_SESSION.read();
   var tab = 'dash';
   var PRICE = { standard: 799, admob: 1499, starter: 799, creator: 999, growth: 1499, pro: 1999, renewal: 599, transfer: 599 };
   var PACKQ = { starter: { pub: 1, tr: 0, admob: false }, creator: { pub: 1, tr: 0, admob: false }, growth: { pub: 1, tr: 0, admob: true }, pro: { pub: 2, tr: 1, admob: true } };

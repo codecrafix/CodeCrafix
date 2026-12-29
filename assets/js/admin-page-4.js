@@ -10,4 +10,16 @@
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
     }
   }
-  if (S) { enter().catch(function () { save(null); }); }
+  var opening = $('#opening');
+  function start() {
+    if (!S) { document.documentElement.classList.remove('has-login'); return; }
+    document.documentElement.classList.add('has-login');
+    opening.innerHTML = '<p class="muted">Admin panel khul raha hai…</p>';
+    enter().then(function () { document.documentElement.classList.remove('has-login'); }).catch(function (er) {
+      if (er.ended || !S) { save(null); document.documentElement.classList.remove('has-login'); var m = $('#lm'); m.hidden = false; m.className = 'form-msg err'; m.textContent = er.message; return; }
+      /* network or server problem: keep the login, just offer to try again */
+      opening.innerHTML = '<p class="muted">' + esc(/fetch|network/i.test(er.message) ? 'Internet nahi chal raha. Login save hai.' : er.message) + '</p><button class="btn btn-primary btn-block" type="button" style="margin-top:14px">Dobara koshish karo</button>';
+      opening.querySelector('button').onclick = start;
+    });
+  }
+  start();

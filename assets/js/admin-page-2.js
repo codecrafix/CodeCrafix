@@ -84,17 +84,14 @@
       .catch(fail);
   }
 
-  function save(s) { S = s; try { s ? sessionStorage.setItem('cf_sess', JSON.stringify(s)) : sessionStorage.removeItem('cf_sess'); } catch (e) {} }
+  function save(s) { S = s; window.CF_ADMIN_SESSION.write(s); }
   function tok(r, d) { if (!r.ok) { throw new Error(d.error_description || d.msg || 'Login failed'); } d.exp = Date.now() + d.expires_in * 1000 - 60000; save(d); }
   function login(email, pw) {
     return fetch(U + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) })
       .then(function (r) { return r.json().then(function (d) { tok(r, d); }); });
   }
   function fresh() {
-    if (!S) { return Promise.reject(new Error('Not signed in')); }
-    if (Date.now() < S.exp) { return Promise.resolve(); }
-    return fetch(U + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: S.refresh_token }) })
-      .then(function (r) { return r.json().then(function (d) { try { tok(r, d); } catch (e) { save(null); location.reload(); throw e; } }); });
+    return window.CF_ADMIN_SESSION.fresh(U, K).then(function (d) { S = d; }, function (e) { if (e.ended && S) { S = null; location.reload(); } throw e; });
   }
   function api(path, o) {
     o = o || {};
@@ -131,7 +128,7 @@
   /* ---------- auth + navigation ---------- */
   function enter() {
     return api('/rest/v1/rpc/is_admin', { method: 'POST', body: {} }).then(function (ok) {
-      if (ok !== true) { save(null); throw new Error('This account is not an admin.'); }
+      if (ok !== true) { save(null); var na = new Error('This account is not an admin.'); na.ended = true; throw na; }
       $('#login').hidden = true; $('#app').hidden = false; $('#who').textContent = 'Signed in'; show();
     });
   }
@@ -139,7 +136,14 @@
     e.preventDefault(); var m = $('#lm'); m.hidden = false; m.className = 'form-msg'; m.textContent = 'Signing in…';
     login($('#em').value.trim(), $('#pw').value).then(enter).catch(function (er) { m.className = 'form-msg err'; m.textContent = er.message; });
   });
-  $('#out').onclick = function () { save(null); location.reload(); };
+  $('#out').onclick = function () {
+    var t = S && S.access_token, done = function () { save(null); location.reload(); };
+    if (!t) { done(); return; }
+    /* end this device's login on the server too; other devices stay signed in */
+    Promise.race([fetch(U + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t } }).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]).then(done);
+  };
+  /* logged out in another tab: this tab closes too */
+  window.addEventListener('storage', function (e) { if (e.key === window.CF_ADMIN_SESSION.key && !e.newValue && S) { S = null; location.reload(); } });
   function go(t) {
     tab = t;
     Array.prototype.forEach.call(document.querySelectorAll('#tabs .filter-btn'), function (x) { x.classList.toggle('active', x.getAttribute('data-t') === t); });

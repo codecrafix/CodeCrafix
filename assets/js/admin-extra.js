@@ -11,21 +11,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
   var when = function (d) { try { return new Date(d).toLocaleString(); } catch (e) { return ''; } };
-  function sess() { try { return JSON.parse(sessionStorage.getItem('cf_sess') || 'null'); } catch (e) { return null; } }
-  function fresh() {
-    var S = sess();
-    if (!S) { return Promise.reject(new Error('Please sign in again.')); }
-    if (Date.now() < S.exp) { return Promise.resolve(S); }
-    return fetch(U + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: S.refresh_token }) })
-      .then(function (r) {
-        return r.json().then(function (d) {
-          if (!r.ok) { throw new Error('Session expired. Please sign in again.'); }
-          d.exp = Date.now() + d.expires_in * 1000 - 60000;
-          try { sessionStorage.setItem('cf_sess', JSON.stringify(d)); } catch (e) {}
-          return d;
-        });
-      });
-  }
+  function sess() { return window.CF_ADMIN_SESSION.read(); }
+  function fresh() { return window.CF_ADMIN_SESSION.fresh(U, K); }
   function api(path, o) {
     o = o || {};
     return fresh().then(function (S) {

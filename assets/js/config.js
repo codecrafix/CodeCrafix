@@ -102,7 +102,7 @@ window.CODECRAFIX_CONFIG = {
 (function () {
   if (/admin/.test(location.pathname)) {
     /* admin page: Dashboard, Tutorials, Blog, Reviews, Subscribers and Settings tabs + product form guard */
-    try { document.write('<script src="/assets/js/admin-extra.js?v=20261005a"><\/script><script src="/assets/js/admin-guard.js?v=20261016a"><\/script>'); } catch (e) {}
+    try { document.write('<script src="/assets/js/admin-extra.js?v=20261229b"><\/script><script src="/assets/js/admin-guard.js?v=20261016a"><\/script>'); } catch (e) {}
     return;
   }
   if (document.documentElement.hasAttribute('data-v5')) { document.write('<script src="/assets/js/site-extras.js?v=20261229a"><\/script>'); return; }
