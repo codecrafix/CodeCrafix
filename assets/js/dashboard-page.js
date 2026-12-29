@@ -28,8 +28,8 @@
   /* 18 Dec 2026 11:45 IST se (Vivek ka order): Growth me 2 ki jagah 1 App/Game.
      Usse pehle kharide Growth pack par 2 publish hi rahega — purane buyer ke terms nahi badlenge. */
   var NEW_PACKS = {
-    starter: { price: 999, pub: 1, tr: 0, validity: 15, hosting: 599, trPrice: 599, upd: 1 },
-    creator: { price: 1499, pub: 1, tr: 0, validity: 15, hosting: 599, trPrice: 599, upd: 2 },
+    starter: { price: 999, pub: 1, tr: 0, validity: 30, hosting: 599, trPrice: 599, upd: 1 },
+    creator: { price: 1499, pub: 1, tr: 0, validity: 30, hosting: 599, trPrice: 599, upd: 2 },
     growth: { price: 1999, pub: 1, tr: 0, validity: 30, hosting: 599, trPrice: 599, upd: 3 },
     pro: { price: 2499, pub: 2, tr: 1, validity: 30, hosting: 599, trPrice: 599, upd: 5 }
   };
@@ -45,6 +45,8 @@
     if (!p || !NEW_PACKS[p.plan]) { return null; }
     var o = packTermsOld(p), t = {};
     for (var k in NEW_PACKS[p.plan]) { t[k] = NEW_PACKS[p.plan][k]; }
+    /* 29 Dec 2026 (Vivek): sab packs 30 din. Isse pehle kharide Starter/Creator ki validity 15 din hi rahegi. */
+    if ((p.plan === 'starter' || p.plan === 'creator') && new Date(p.created_at).getTime() < new Date('2026-12-29T13:30:00+05:30').getTime()) { t.validity = 15; }
     var paidM = descOf(p).match(/\[PAIDAMT:(\d+)\]/);
     t.price = paidM ? parseInt(paidM[1], 10) : ((o && o.price) ? o.price : PACKS[p.plan].price);
     /* Purane Creator buyers (13 Dec 2026 se pehle, Sayan/Anil) ko 2 publish quota mila tha —
