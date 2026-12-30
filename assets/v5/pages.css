@@ -33,3 +33,6 @@
 @media(max-width:860px){.lgx{padding:26px 18px;border-radius:28px}.lgx .lgi{width:68px;height:68px}}
 header.top a.cc-in{max-width:124px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:46px}
 /*dk*/.nlb p,.ytb p{color:#d3e8dc}
+
+/* LOGIN: page screen se chhota ho (phone par Desktop view) to bhi footer sabse niche rahe */
+body:has(.lgs){display:flex;flex-direction:column;min-height:calc(100*var(--vh,1vh))}body:has(.lgs)>main,.lgs{flex:1 0 auto;display:flex;flex-direction:column}.lgs{justify-content:center}body:has(.lgs)>.ft{flex:none}
