@@ -70,7 +70,7 @@
     <div class="book-grid">
       <div class="book-card plan-sum">
         <h3 id="plan-name">Standard Plan</h3>
-        <div class="price" id="plan-price">₹799<span style="font-size:.9rem;color:#42534a;font-weight:600">/month</span></div>
+        <div class="price" id="plan-price">₹999<span style="font-size:.9rem;color:#42534a;font-weight:600"> one-time</span></div>
         <ul id="plan-points"></ul>
         <p class="switch-plan" id="plan-switch"></p>
       </div>
@@ -114,7 +114,7 @@
         <div class="book-card" id="step-pay" style="display:none">
           <h3>💳 Step 2 — Payment</h3>
           <div class="saved-note">✅ Tumhari app details save ho gayi hain. Ab payment karte hi booking confirm ho jayegi.</div>
-          <div class="pay-amount"><span class="amt" id="pay-amt">₹799</span><span class="per" id="pay-per">/month</span></div>
+          <div class="pay-amount"><span class="amt" id="pay-amt">₹999</span><span class="per" id="pay-per">one-time</span></div>
           <ul class="pay-points">
             <li>UPI, cards, net banking aur wallets — sab chalega</li>
             <li>Payment ke turant baad dashboard me redirect</li>
@@ -138,10 +138,10 @@
   var plan = new URLSearchParams(location.search).get('plan') === 'admob' ? 'admob' : 'standard';
   try { if (!new URLSearchParams(location.search).get('plan') && sessionStorage.getItem('cf_book_plan')) { plan = sessionStorage.getItem('cf_book_plan'); } } catch (e) {}
   var PLANS = {
-    standard: { name: 'Standard — Play Publishing', price: '₹799<span style="font-size:.9rem;color:#42534a;font-weight:600">/month</span>', amt: '₹799', per: '/month', points: ['App live within 3 days', 'No $25 console fee for you', 'Listing, screenshots & ASO included', '1 app update every month', 'Personal reply within 24 hours'] },
+    standard: { name: 'Standard — Play Publishing', price: '₹999<span style="font-size:.9rem;color:#42534a;font-weight:600"> one-time</span>', amt: '₹999', per: 'one-time', points: ['App live within 3 days', 'No $25 console fee for you', 'Listing, screenshots & ASO included', '1 app update every month', 'Personal reply within 24 hours'] },
     admob: { name: 'AdMob Plan — Publishing + Ads', price: '₹1,499<span style="font-size:.9rem;color:#42534a;font-weight:600">/month</span>', amt: '₹1,499', per: '/month', points: ['Standard plan ki sab suvidha', 'AdMob account + ad units setup', 'Sahi jagah par ad placement', 'Revenue dashboard walkthrough', '3 app updates every month', 'Hosting included — monthly plan'] }
   };
-  var PAY_LINKS = { standard: 'https://rzp.io/rzp/codecrafix-standard', admob: 'https://rzp.io/rzp/codecrafix-admob' };
+  var PAY_LINKS = { standard: 'https://rzp.io/rzp/codecrafix-starter', admob: 'https://rzp.io/rzp/codecrafix-admob' };
   var P = PLANS[plan];
   document.getElementById('plan-name').textContent = P.name;
   document.getElementById('plan-price').innerHTML = P.price;
