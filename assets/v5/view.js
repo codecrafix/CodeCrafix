@@ -1,4 +1,6 @@
 /* Desktop view switch: phone par upar header me. Pasand yaad rehti hai aur har page par lagti hai. */
+/* 3D button: design aur kaam, har page par yahin se aata hai */
+document.write('<link rel="stylesheet" href="/assets/v5/btn3d.css?v=20270101a"><script src="/assets/v5/btn3d.js?v=20270101a" defer><\/script>');
 {const KEY='cc-view',phone=Math.min(screen.width,screen.height)<=600,framed=parent!==window,H=document.documentElement,meta=document.querySelector('meta[name=viewport]'),DW=1280,SW0=screen.width;
 if(phone)H.classList.add('lite');
 const scr=()=>Math.min(screen.width,screen.height)<=600?screen.width:SW0,pref=k=>{try{return localStorage.getItem(k)}catch(e){return null}};

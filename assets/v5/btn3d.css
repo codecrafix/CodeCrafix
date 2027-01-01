@@ -1,0 +1,49 @@
+/* 3D BUTTON: poori website ke button ek jaisa dabte hain. Rang aur text wahi jo pehle the; yahan sirf frame, gehrai, press aur loading hai.
+   ::before = metal frame (apni jagah rehta hai), ::after = button ka rangeen hissa (text ke saath andar jata hai).
+   :is(...,#b3#b3) sirf isliye hai ki ye rule page ke purane rules se upar rahe. Kaam btn3d.js me hai. */
+@property --b3a{syntax:"<angle>";inherits:true;initial-value:0deg}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#b3#b3),:is(#mb,#chat-send,#cf-auth-btn,#b3#b3){--c:#0a7443;--c2:#0d8f50;--w:#043d23;--e:inset 0 0 0 0 #0000;--r:16px;--f:#ffffff4d;--d:3px;background:none!important;box-shadow:none!important;border-color:transparent!important;transform:translateY(0);transition:transform .16s cubic-bezier(.3,1.4,.5,1)!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:none;overflow:visible!important}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#b3#b3),:is(#mb,#chat-send,#cf-auth-btn,#b3#b3){position:relative}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3)::before{content:"";position:absolute;inset:-2px;z-index:-2;height:auto;width:auto;border:2.5px solid transparent;border-radius:calc(var(--r) + 2px);background:linear-gradient(#04130c,#0b2417) padding-box,linear-gradient(180deg,#fbfdfc,#a9b9b1 32%,#73857c 60%,#dce5e0) border-box;box-shadow:0 1px 2px #0006,0 9px 16px -7px #04241580,inset 0 0 0 1px #6fe03a8c;transition:transform .16s cubic-bezier(.3,1.4,.5,1);animation:none;opacity:1;display:block;pointer-events:none}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3)::after{content:"";position:absolute;inset:1.5px 2px 5px;z-index:-1;display:block!important;width:auto;height:auto;border-radius:calc(var(--r) - 2px);background:linear-gradient(180deg,#fff3,#fff0 52%,#00000014),linear-gradient(var(--dg,180deg),var(--c2),var(--c));box-shadow:0 var(--d) 0 var(--w),inset 0 1px 0 #ffffff80,inset 0 -1.5px 2px #0003,var(--e);transition:box-shadow .16s;animation:none;opacity:1;pointer-events:none}
+/* dabne par */
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3):is(:active,.b3d,.b3l){--d:0px;transform:translateY(2px);transition-duration:.06s!important}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3):is(:active,.b3d,.b3l)::before{transform:translateY(-2px);transition-duration:.06s;box-shadow:0 1px 2px #0006,0 5px 10px -6px #04241580,inset 0 0 0 1.5px #7dff45}
+:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3):is(:active,.b3d,.b3l)::after{transition-duration:.06s}
+@media(hover:hover){:is(.btn,.tp,.apl,.btn-google,.vsw,.nx button,.dx,.dp,.dn,.sb button,.d2-wa-go,.d2-up-go,.d3-logout,[data-pack-link],#mb,#chat-send,#cf-auth-btn,#b3#b3):hover::after{filter:brightness(1.07)}}
+/* rang: har button ka wahi jo pehle tha */
+:is(.k,#b3#b3#b3).btn{--c:#07180f;--c2:#07180f;--w:#000}
+:is(.l,#b3#b3#b3).btn{--c:#a6ee5f;--c2:#a6ee5f;--w:#5c9a25;--f:#0a7a4b47}
+:is(.w2,#b3#b3#b3).btn{--c:#fff;--c2:#fff;--w:#93a59b;--e:inset 0 0 0 2px #07180f;--f:#0a7a4b38}
+:is(.bw,.cpy,#b3#b3#b3).btn{--c:#fff;--c2:#fff;--w:#93a59b;--e:inset 0 0 0 2px #0a7a4b;--f:#0a7a4b38}
+:is(.o,#b3#b3#b3).btn{--c:#0b3a27;--c2:#0b3a27;--w:#04170f;--e:inset 0 0 0 2px #ffffffbf}
+.hot :is(.bw,#b3#b3#b3).btn{--c:#0b3a27;--c2:#0b3a27;--w:#04170f;--e:inset 0 0 0 2px #ffffffb3;--f:#ffffff4d}
+:is(.tp,.apl,#b3#b3#b3){--c:#0a7a4b;--c2:#0a7a4b;--r:12px}
+.top :is(.btn,#b3#b3#b3){--r:14px}
+:is(.btn-google,#b3#b3#b3){--c:#fff;--c2:#fff;--w:#93a59b;--r:15px;--f:#0a7a4b38}
+:is(#mb,#b3#b3#b3){--c:#12382a;--c2:#12382a;--w:#04170f;--r:14px}
+:is(.vsw,#b3#b3#b3){--c:#12382a;--c2:#12382a;--w:#04170f;--r:13px}
+.nx :is(button,#b3#b3#b3),:is(.dp,.dn,#b3#b3#b3){--c:#fff;--c2:#fff;--w:#93a59b;--f:#0a7a4b38}
+:is(.dx,.dp,.dn,#b3#b3#b3),.sb :is(button,#b3#b3#b3){--r:99px}
+:is(.dx,#b3#b3#b3){--c:#0a7a4b;--c2:#0a7a4b}
+.sb :is(button,#b3#b3#b3){--c:#234c39;--c2:#234c39;--w:#04170f}
+/* dashboard aur booking */
+:is(.btn-primary,#b3#b3#b3).btn{--dg:135deg;--c:#22c55e;--c2:#10b981;--w:#08683f;--r:999px}
+:is(.btn-outline,#b3#b3#b3).btn{--c:#fff;--c2:#fff;--w:#93a59b;--e:inset 0 0 0 1.5px #0a7a4b;--f:#0a7a4b38;--r:999px}
+:is(.mini-btn,#b3#b3#b3).btn{--r:11px}
+:is(.d3-logout,#b3#b3#b3),:is(#btn-logout,#b3#b3#b3#b3).btn{--c:#fff;--c2:#fff;--w:#b79b98;--e:inset 0 0 0 1.5px #e5b4b0;--f:#b3261e2b;--r:11px;color:#b3261e!important}
+:is(#btn-logout,#b3#b3#b3#b3).btn{--r:999px}
+:is([data-pack-link],#chat-send,#b3#b3#b3){--c:#0a7a4b;--c2:#0a7a4b;--r:10px}
+:is(.d2-wa-go,#b3#b3#b3){--c:#25d366;--c2:#25d366;--w:#137a3a;--r:12px}
+:is(.d2-up-go,#b3#b3#b3){--c:#fff;--c2:#fff;--w:#93a59b;--e:inset 0 0 0 1.5px #c9d8ce;--f:#0a7a4b38;--r:12px}
+:is(#cf-auth-btn,#b3#b3#b3){--c:#0b1f16;--c2:#0b1f16;--w:#000;--e:inset 0 0 0 1.5px #22c55e;--r:10px}
+/* loading: button andar hi rehta hai, text ki jagah Loading, chalti light aur bharta hua rang. Kab rukna hai wo btn3d.js asli kaam dekhkar batata hai. */
+:is(.b3l,#b3#b3#b3#b3){color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;cursor:progress;opacity:1!important}
+:is(.b3l,#b3#b3#b3#b3)>*{visibility:hidden}
+:is(.b3l,#b3#b3#b3#b3)::before{background:conic-gradient(from var(--b3a) at 50% 50%,#0b2417 0 12%,#8dff4f 46%,#0b2417 50% 62%,#8dff4f 96%,#0b2417) padding-box,linear-gradient(180deg,#fbfdfc,#a9b9b1 32%,#73857c 60%,#dce5e0) border-box;animation:b3a 1.5s linear infinite}
+:is(.b3l,#b3#b3#b3#b3)::after{content:"Loading";display:flex!important;align-items:center;justify-content:center;padding-right:1.7em;color:var(--t,#fff);-webkit-text-fill-color:var(--t,#fff);font-size:min(1em,17px);font-weight:700;line-height:1;background:var(--s) calc(50% + 2.55em) 50%/1.2em 1.2em no-repeat,linear-gradient(180deg,#fff3,#fff0 52%,#00000014),linear-gradient(90deg,var(--f) calc(var(--p,0)*100% - 14px),#0000 calc(var(--p,0)*100%)),linear-gradient(var(--dg,180deg),var(--c2),var(--c))}
+:is(.b3l.b3c,#b3#b3#b3#b3)::after{content:"";padding:0;background-position:50% 50%,0 0,0 0,0 0}
+@keyframes b3a{to{--b3a:360deg}}
+#b3m{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9999;translate:-50% 0;width:max-content;max-width:min(430px,calc(100% - 32px));padding:14px 20px;border-radius:16px;background:#07180f;color:#fff;font-size:16px;font-weight:600;line-height:1.4;text-align:center;box-shadow:0 0 0 2px #a6ee5f,0 18px 34px -12px #0009}
+#b3m[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){:is(.b3l,#b3#b3#b3#b3)::before{animation:none}}
